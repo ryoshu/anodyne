@@ -1,6 +1,10 @@
 name = "anodyne"
-defaultTargets = ["Searle"]
+defaultTargets = ["Searle", "Kant"]
 
 [[lean_lib]]
 name = "Searle"
 srcDir = "research/structural-foundations-of-artificial-cognition/searle-chinese-room"
+
+[[lean_lib]]
+name = "Kant"
+srcDir = "research/structural-foundations-of-artificial-cognition/kant-categorical-imperative"

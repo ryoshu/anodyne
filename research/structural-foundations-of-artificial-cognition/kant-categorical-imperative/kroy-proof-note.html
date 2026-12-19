@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A Lean-checked countermodel to Kroy’s equivalence proof and a repair using fresh substitution and compactness.">
+  <title>Swapping names and substituting names in Kroy’s equivalence proof</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f6;
+      --ink: #252827;
+      --muted: #535a55;
+      --rule: #d8ddda;
+      --accent: #175646;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1.0625rem/1.65 system-ui, sans-serif;
+    }
+    main { max-width: 46rem; margin: auto; padding: clamp(2rem, 8vw, 5rem) 1.25rem; }
+    h1 {
+      margin: 0;
+      font: 600 clamp(2.1rem, 6vw, 3.4rem)/1.08 Georgia, serif;
+      text-wrap: balance;
+    }
+    h2 { margin: 2.2rem 0 0.6rem; font-size: 1.2rem; }
+    h3 { margin: 1.4rem 0 0.5rem; font-size: 1.05rem; }
+    p { margin: 0.75rem 0; }
+    .lede { color: var(--muted); font-size: 1.2rem; margin: 1.3rem 0; }
+    a { color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+    code { font-size: 0.87em; }
+    pre { overflow-x: auto; padding: 0.75rem; background: #edf1ed; border-radius: 0.25rem; }
+    footer { border-top: 1px solid var(--rule); margin-top: 2rem; color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <header>
+        <h1>Swapping names and substituting names in Kroy’s equivalence proof</h1>
+        <p class="lede">A Lean countermodel refutes one direction of Kroy’s claimed equivalence. With complete, jointly compact alternatives, permutation closure is equivalent to transport of semantic permission under fresh substitution.</p>
+      </header>
+
+      <h2>1. The gap</h2>
+      <p>In <cite>Moral Competence</cite> (1975), Moshe Kroy argues that two formalizations of Kant’s categorical imperative are equivalent. I1 requires that if a sentence <code>p</code> is permitted and contains the name <code>b</code>, then <code>∀x P(p[x/b])</code> holds, where the fresh variable <code>x</code> replaces <code>b</code>. I2 requires that applying any bijection of names throughout a deontic alternative produces another alternative of the same world. <a href="https://doi.org/10.1515/9783110899276">Kroy, pp. 217–221</a>.</p>
+      <p>To prove I2 ⇒ I1, Kroy obtains a witness name <code>a</code> for a failed instance. Between lines 23 and 25 on p. 221 he swaps <code>a</code> and <code>b</code> throughout <code>p</code> and identifies the result with replacing only <code>b</code> by <code>a</code>. The witness rule allows <code>a</code> to occur in <code>p</code>. For <code>p = (a ≠ b)</code>, the swap gives <code>b ≠ a</code> and the substitution gives <code>a ≠ a</code>. <a href="https://www.scribd.com/document/824396730/Moral-Competence-An-Application-of-Modal-Logic-to-Rationalistic-Psychology-Moshe-Kroy-Z-Library">Kroy, pp. 213–214, 221</a>.</p>
+
+      <h2>2. A countermodel to I2 ⇒ I1</h2>
+      <p>Take a single world that is its own deontic alternative. Each name denotes its corresponding natural number, and a binary predicate <code>R</code> holds exactly when its arguments are distinct. The other predicates are empty. Every bijection of names preserves this interpretation up to isomorphism, so I2 holds. Yet <code>P R(a,b)</code> holds for distinct names, and <code>∀x P R(a,x)</code> fails at <code>x = a</code>.</p>
+      <p>Lean checks the 18 encoded model-set conditions and the failure of I1. The failed permission instance is verified using both identity and the binary predicate. <a href="Kant/KroyModelSet.lean">Lean countermodel and encoding</a>.</p>
+      <pre><code>import Kant.KroyModelSet
+
+open Kant.KroyModelSet
+
+example : ∃ S : ModelSystem Unit, S.Conditions ∧ S.I2 ∧ ¬ S.I1 :=
+  modelSetCounterexample</code></pre>
+
+      <h2>3. The repaired equivalence</h2>
+      <p>A sentence is possible at a world if some deontic alternative contains it. Fresh permission transport preserves possibility when the replacement name is absent from the original sentence. An alternative is complete if it contains either <code>p</code> or <code>¬p</code> for every sentence. Joint compactness says that a set of sentences is contained in some alternative whenever each of its finite subsets has a common witness among the alternatives.</p>
+      <p><strong>Theorem.</strong> Under Kroy’s model-set conditions, if the alternatives at each world are complete and jointly compact, then I2 is equivalent to fresh permission transport. <a href="Kant/KroyJointPermissions.lean">Lean proof of the equivalence</a>.</p>
+      <p>For the forward direction, a swap agrees with substitution when the destination name is absent. For the reverse, completeness allows a joint permission to be expressed by the conjunction of its claims. A bijection can then be applied to any finite list by moving its names first to distinct temporary names, then to their final names. Joint compactness yields one alternative containing the entire renamed set. Completeness of the renamed set and consistency of the witness force equality.</p>
+      <p>Lean also verifies the equivalence with closure under finite membership patterns in place of joint compactness. For literal membership of <code>Pp</code>, the checked compactness theorem additionally assumes that each world where permission is evaluated decides <code>Pp</code>. <a href="Kant/KroyJointPermissions.lean">Lean variants</a>.</p>
+
+      <h3>Why completeness alone falls short</h3>
+      <p>In a second countermodel, each world has a complete theory and a unary predicate that agrees with the even numbers except at finitely many names. Every two-name swap preserves this class, so fresh permission transport holds. Swapping every adjacent even–odd pair sends the even-number theory to the odd-number theory, which is absent. I2 fails. <a href="Kant/KroyCompleteAlternatives.lean">Lean countermodel with complete alternatives</a>.</p>
+
+      <h2>Check it in Lean</h2>
+      <p>From the workspace root, build the Kant library and run the <a href="Audit.lean">axiom audit</a>.</p>
+      <pre><code>lake build Kant
+lake env lean research/structural-foundations-of-artificial-cognition/kant-categorical-imperative/Audit.lean</code></pre>
+
+      <footer>
+        <h2>Relation to prior work</h2>
+        <p>The distinction between substitutions and permutations is standard in nominal logic, and joint compactness is a successor-set saturation condition familiar from modal logic. <a href="https://arxiv.org/abs/1906.00763">Moerman and Rot</a> · <a href="https://arxiv.org/abs/2105.01855">de Groot and Pattinson</a>.</p>
+        <p>The sources checked yielded no earlier discussion of the inference on p. 221. Singh and Olson criticize Kroy on other grounds. The full text of Kroy’s 1976 article was unavailable for comparison, so priority for this observation remains open. <a href="https://arxiv.org/abs/2207.10152">Singh</a> · <a href="https://arxiv.org/html/2604.14254v1">Olson</a> · <a href="https://doi.org/10.1515/kant.1976.67.1-4.192">Kroy’s 1976 article</a>.</p>
+        <p><a href="kroy-proof-note.md">Markdown note</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
