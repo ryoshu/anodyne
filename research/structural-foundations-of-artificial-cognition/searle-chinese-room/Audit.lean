@@ -1,0 +1,92 @@
+import Searle
+
+#print axioms Searle.Arguments.wholeFailsWithBridge
+#print axioms Searle.Arguments.originalFailsWithInternalization
+#print axioms Searle.Arguments.partWholeCountermodel
+#print axioms Searle.Arguments.bridgePremisesSatisfiable
+#print axioms Searle.Arguments.failedRealizationRefutesSufficiency
+#print axioms Searle.Arguments.oneFailureCompatibleWithAnotherProgramSufficient
+#print axioms Searle.compatibleAfterRelabeling
+#print axioms Searle.singletonIdentifiesWithoutEvidence
+#print axioms Searle.adaptiveHistoriesAgree
+#print axioms Searle.statefulHistoriesAgree
+#print axioms Searle.Symmetry.invariantFeedbackPreventsUniformIdentification
+#print axioms Searle.Square.alignmentEnumerated
+#print axioms Searle.Square.alignmentsNoDuplicates
+#print axioms Searle.Square.memCandidates
+#print axioms Searle.Square.sameInternalHistory
+#print axioms Searle.Square.bothAdmissible
+#print axioms Searle.Square.internalDoesNotIdentify
+#print axioms Searle.Square.internalCount
+#print axioms Searle.Square.sensorCount
+#print axioms Searle.Square.recordCount
+#print axioms Searle.Square.oppositeCount
+#print axioms Searle.Square.jointIdentifies
+#print axioms Searle.Square.contradictionDoesNotIdentify
+
+#print axioms Searle.Symmetry.stabilizerOne
+#print axioms Searle.Symmetry.stabilizerMul
+#print axioms Searle.Symmetry.stabilizerInv
+#print axioms Searle.Symmetry.matches_iff_stabilizerOrbit
+#print axioms Searle.Symmetry.fullMapIdentifies_iff_trivialStabilizer
+#print axioms Searle.MultipleOrbits.equivariant
+#print axioms Searle.MultipleOrbits.actionIsFree
+#print axioms Searle.MultipleOrbits.sameOrbit_iff_sameWiring
+#print axioms Searle.MultipleOrbits.exactlyTwoCompatible
+#print axioms Searle.MultipleOrbits.residualTrivial
+#print axioms Searle.MultipleOrbits.differentOrbits
+#print axioms Searle.MultipleOrbits.anchorDoesNotIdentify
+
+#print axioms Searle.Wiring.agreeOnReachable
+#print axioms Searle.Wiring.alternativeWhenUnreachable
+#print axioms Searle.Wiring.identifiesPort_iff
+#print axioms Searle.WiringExample.differentOrbits
+#print axioms Searle.WiringExample.fullIdentifiesEast
+#print axioms Searle.WiringExample.rewiredFitsMissing
+#print axioms Searle.WiringExample.rewiredBreaksFull
+#print axioms Searle.WiringExample.missingRecordDoesNotIdentify
+#print axioms Searle.WiringExample.liveAloneDoesNotIdentify
+#print axioms Searle.WiringExample.historyAloneDoesNotIdentify
+
+#print axioms Searle.EvidenceRegimes.Toggle.samePublicBehaviorDifferentClampResponse
+#print axioms Searle.EvidenceRegimes.exactAbstractionStillLeavesReferenceAmbiguous
+#print axioms Searle.EvidenceRegimes.northSensorRemovesSomeAmbiguity
+#print axioms Searle.EvidenceRegimes.adaptiveRelativeWorldProbesAgree
+#print axioms Searle.EvidenceRegimes.symmetricInterfaceDoesNotIdentify
+#print axioms Searle.EvidenceRegimes.historicalRecordsAloneIdentify
+
+#print axioms Searle.Active.separating_iff_uniformIdentification
+#print axioms Searle.Active.Tree.leafBound
+#print axioms Searle.Active.Tree.targetCountBound
+#print axioms Searle.ActiveExample.adaptiveCorrect
+#print axioms Searle.ActiveExample.adaptiveMinimum
+#print axioms Searle.ActiveExample.fixedMinimum
+#print axioms Searle.ActiveExample.fullSuiteSeparates
+#print axioms Searle.ActiveExample.enumerationResults
+
+#print axioms Searle.Arguments.Computation.lacksUnderstandingOfMissingContent
+#print axioms Searle.Arguments.Computation.withoutExclusionTheOtherPremisesAllowUnderstanding
+#print axioms Searle.Arguments.Computation.withoutContentRequirementTheOtherPremisesAllowUnderstanding
+#print axioms Searle.Arguments.Computation.everyProgramFailsGivenCoverage
+#print axioms Searle.Arguments.Computation.fineGrainedRealization
+#print axioms Searle.Arguments.Computation.fineGrainedDistinction
+#print axioms Searle.Arguments.Computation.sameActualRunNoImplementation
+#print axioms Searle.Arguments.Grounding.couplingWithoutIdentification
+#print axioms Searle.Arguments.Grounding.detectorDiscrimination
+#print axioms Searle.Arguments.Grounding.preservesRelationChains
+#print axioms Searle.Arguments.Grounding.relationalRoleWithoutUniqueReference
+#print axioms Searle.Arguments.Grounding.operationalFactsUnderdetermineIntentionality
+#print axioms Searle.Arguments.Reference.referenceWithTransmissionBridge
+#print axioms Searle.Arguments.Reference.sharedHistoryDifferentUse
+#print axioms Searle.Arguments.Reference.copyingNeedNotPreserveReference
+#print axioms Searle.Arguments.Reference.sameExpressionDifferentContext
+#print axioms Searle.Arguments.Reference.bridgePremisesSatisfiable
+
+#print axioms Searle.EvidenceComparison.memPossibleReferents
+#print axioms Searle.EvidenceComparison.exactProfiles
+#print axioms Searle.EvidenceComparison.northIdentifiesP0
+#print axioms Searle.EvidenceComparison.northDoesNotIdentifyP1
+#print axioms Searle.EvidenceComparison.eastRecordIdentifiesP1
+#print axioms Searle.EvidenceComparison.eastRecordDoesNotIdentifyP0
+#print axioms Searle.EvidenceComparison.oppositeRecordIsRedundant
+#print axioms Searle.EvidenceComparison.relativeAndInternalHaveSameCandidates
