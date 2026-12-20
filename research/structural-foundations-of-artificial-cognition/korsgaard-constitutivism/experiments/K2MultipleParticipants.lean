@@ -59,6 +59,27 @@ structure Lottery (n : Nat) where
   nonnegative : ∀ i, 0 ≤ probability i
   normalized : total probability = 1
 
+private theorem probability_le_one {n : Nat} (lottery : Lottery n) (person : People n) :
+    lottery.probability person ≤ 1 := by
+  rw [← lottery.normalized]
+  have h : ∀ xs : List (People n), person ∈ xs → lottery.probability person ≤ sumOn xs lottery.probability := by
+    intro xs member
+    induction xs with
+    | nil => simp at member
+    | cons i rest ih =>
+      simp only [sumOn, List.map_cons, List.sum_cons]
+      have nonnegative := lottery.nonnegative i
+      rcases List.mem_cons.mp member with same | inRest
+      · subst i
+        have tail := sumOn_le rest (fun _ => 0) lottery.probability lottery.nonnegative
+        rw [sumOn_const, Rat.mul_zero] at tail
+        unfold sumOn at tail
+        grind
+      · have tail := ih inRest
+        unfold sumOn at tail
+        grind
+  exact h _ (List.mem_finRange person)
+
 private theorem lottery_above_of_total_lt {n : Nat} (floor : People n → Rat)
     (floorNonnegative : ∀ person, 0 ≤ floor person) (room : total floor < 1) :
     ∃ lottery : Lottery n, ∀ person, floor person < lottery.probability person := by
@@ -305,27 +326,6 @@ theorem unanimity_requires_two {n : Nat} {profile : Profile n} {lottery : Lotter
     simp [expectedAdvantage, weightsZero, total, sumOn_const, Rat.mul_zero, Rat.sub_eq_add_neg,
       Rat.zero_add] at positive
 
-private theorem probability_le_one {n : Nat} (lottery : Lottery n) (person : People n) :
-    lottery.probability person ≤ 1 := by
-  rw [← lottery.normalized]
-  have h : ∀ xs : List (People n), person ∈ xs → lottery.probability person ≤ sumOn xs lottery.probability := by
-    intro xs member
-    induction xs with
-    | nil => simp at member
-    | cons i rest ih =>
-      simp only [sumOn, List.map_cons, List.sum_cons]
-      have nonnegative := lottery.nonnegative i
-      rcases List.mem_cons.mp member with same | inRest
-      · subst i
-        have tail := sumOn_le rest (fun _ => 0) lottery.probability lottery.nonnegative
-        rw [sumOn_const, Rat.mul_zero] at tail
-        unfold sumOn at tail
-        grind
-      · have tail := ih inRest
-        unfold sumOn at tail
-        grind
-  exact h _ (List.mem_finRange person)
-
 theorem advantage_of_two {n : Nat} (profile : Profile n) (lottery : Lottery n)
     (two : TwoRefusers profile) (person : People n) :
     expectedAdvantage profile lottery person = lottery.probability person * profile.gain person -
@@ -445,4 +445,186 @@ theorem assentWithZeroProposerChance : StrictUnanimity threePeople refusersOnlyL
 #print axioms assentWithZeroProposerChance
 
 end MixedReplies
+
+namespace IndividualInclusion
+
+structure Profile (n : Nat) where
+  contribution : People n → People n → Rat
+  loss : People n → Rat
+
+abbrev Refuses {n : Nat} (profile : Profile n) (person : People n) : Prop := 0 ≤ profile.loss person
+
+def includes {n : Nat} (profile : Profile n) (policy : Policy) (proposer participant : People n) : Bool :=
+  match policy with
+  | .alwaysInclude => decide (participant ≠ proposer)
+  | .respectReplies => decide (participant ≠ proposer ∧ ¬ Refuses profile participant)
+
+def extraContribution {n : Nat} (profile : Profile n) (proposer participant : People n) : Rat :=
+  if participant ≠ proposer ∧ Refuses profile participant then profile.contribution proposer participant else 0
+
+def marginalGain {n : Nat} (profile : Profile n) (proposer : People n) : Rat :=
+  total (extraContribution profile proposer)
+
+def proposerPayoff {n : Nat} (profile : Profile n) (policy : Policy) (proposer : People n) : Rat :=
+  total fun participant =>
+    if includes profile policy proposer participant then profile.contribution proposer participant else 0
+
+theorem proposerPayoff_difference {n : Nat} (profile : Profile n) (proposer : People n) :
+    proposerPayoff profile .alwaysInclude proposer =
+      proposerPayoff profile .respectReplies proposer + marginalGain profile proposer := by
+  unfold proposerPayoff marginalGain total
+  rw [← sumOn_add]
+  congr 1
+  funext participant
+  by_cases different : participant ≠ proposer <;> by_cases refuses : Refuses profile participant <;>
+    simp [includes, extraContribution, different, refuses, Rat.zero_add, Rat.add_zero]
+
+def bypassLoss {n : Nat} (profile : Profile n) (person : People n) : Rat :=
+  if Refuses profile person then profile.loss person else 0
+
+def participantPayoff {n : Nat} (profile : Profile n) (policy : Policy)
+    (proposer participant : People n) : Rat :=
+  if includes profile policy proposer participant then -profile.loss participant else 0
+
+theorem participantPayoff_difference {n : Nat} (profile : Profile n) (proposer participant : People n)
+    (different : participant ≠ proposer) :
+    participantPayoff profile .alwaysInclude proposer participant =
+      participantPayoff profile .respectReplies proposer participant - bypassLoss profile participant := by
+  by_cases refuses : Refuses profile participant <;>
+    simp [participantPayoff, includes, bypassLoss, different, refuses, Rat.sub_eq_add_neg,
+      Rat.zero_add, Rat.add_zero]
+
+def expectedAdvantage {n : Nat} (profile : Profile n) (lottery : Lottery n) (person : People n) : Rat :=
+  lottery.probability person * marginalGain profile person -
+    (1 - lottery.probability person) * bypassLoss profile person
+
+def StrictUnanimity {n : Nat} (profile : Profile n) (lottery : Lottery n) : Prop :=
+  ∀ person, 0 < expectedAdvantage profile lottery person
+
+def requiredShare {n : Nat} (profile : Profile n) (person : People n) : Rat :=
+  bypassLoss profile person / (marginalGain profile person + bypassLoss profile person)
+
+private theorem bypassLoss_nonnegative {n : Nat} (profile : Profile n) (person : People n) :
+    0 ≤ bypassLoss profile person := by
+  by_cases h : Refuses profile person <;> simp [bypassLoss, h]
+
+private theorem positiveAdvantage_requires_gain {n : Nat} (profile : Profile n) (lottery : Lottery n)
+    (person : People n) (advantage : 0 < expectedAdvantage profile lottery person) :
+    0 < marginalGain profile person := by
+  apply Rat.not_le.mp
+  intro gainNonpositive
+  have lossNonnegative := bypassLoss_nonnegative profile person
+  have probabilityNonnegative := lottery.nonnegative person
+  have probabilityBound := probability_le_one lottery person
+  have gainNegated : 0 ≤ -marginalGain profile person := by
+    simpa [Rat.neg_zero] using Rat.neg_le_neg gainNonpositive
+  have proposerTerm := Rat.mul_nonneg probabilityNonnegative gainNegated
+  have participantTerm : 0 ≤ (1 - lottery.probability person) * bypassLoss profile person :=
+    Rat.mul_nonneg (by grind) lossNonnegative
+  simp only [Rat.mul_neg] at proposerTerm
+  unfold expectedAdvantage at advantage
+  grind
+
+private theorem preference_iff_share {n : Nat} (profile : Profile n) (lottery : Lottery n)
+    (person : People n) (gainPositive : 0 < marginalGain profile person) :
+    0 < expectedAdvantage profile lottery person ↔ requiredShare profile person < lottery.probability person := by
+  have lossNonnegative := bypassLoss_nonnegative profile person
+  have denom : 0 < marginalGain profile person + bypassLoss profile person := by grind
+  rw [requiredShare, Rat.div_lt_iff denom]
+  simp [expectedAdvantage, Rat.mul_add, Rat.sub_eq_add_neg]
+  grind
+
+theorem strictUnanimity_iff {n : Nat} (profile : Profile n) (lottery : Lottery n) :
+    StrictUnanimity profile lottery ↔ ∀ person,
+      0 < marginalGain profile person ∧ requiredShare profile person < lottery.probability person := by
+  constructor
+  · intro unanimous person
+    have gainPositive := positiveAdvantage_requires_gain profile lottery person (unanimous person)
+    exact ⟨gainPositive, (preference_iff_share profile lottery person gainPositive).mp (unanimous person)⟩
+  · intro thresholds person
+    exact (preference_iff_share profile lottery person (thresholds person).1).mpr (thresholds person).2
+
+private theorem positiveGain_requires_other_refuser {n : Nat} (profile : Profile n) (proposer : People n)
+    (gainPositive : 0 < marginalGain profile proposer) : ∃ i, i ≠ proposer ∧ Refuses profile i := by
+  by_cases h : ∃ i, i ≠ proposer ∧ Refuses profile i
+  · exact h
+  · have nothingExtra : extraContribution profile proposer = fun _ => 0 := by
+      funext i
+      have ineligible : ¬ (i ≠ proposer ∧ Refuses profile i) := fun hi => h ⟨i, hi⟩
+      simp [extraContribution, ineligible]
+    have zero : marginalGain profile proposer = 0 := by
+      simp [marginalGain, nothingExtra, total, sumOn_const, Rat.mul_zero]
+    simp [zero] at gainPositive
+
+theorem unanimity_requires_two {n : Nat} (profile : Profile n) (lottery : Lottery n)
+    (unanimous : StrictUnanimity profile lottery) : ∃ a b, a ≠ b ∧ Refuses profile a ∧ Refuses profile b := by
+  have thresholds := (strictUnanimity_iff profile lottery).mp unanimous
+  obtain ⟨a, _, refusesA⟩ := positiveGain_requires_other_refuser profile 0 (thresholds 0).1
+  obtain ⟨b, different, refusesB⟩ := positiveGain_requires_other_refuser profile a (thresholds a).1
+  exact ⟨b, a, different, refusesB, refusesA⟩
+
+theorem someLottery_iff {n : Nat} (profile : Profile n) :
+    (∃ lottery, StrictUnanimity profile lottery) ↔
+      (∀ person, 0 < marginalGain profile person) ∧ total (requiredShare profile) < 1 := by
+  constructor
+  · rintro ⟨lottery, unanimous⟩
+    have thresholds := (strictUnanimity_iff profile lottery).mp unanimous
+    refine ⟨fun i => (thresholds i).1, ?_⟩
+    rw [← lottery.normalized]
+    exact sumOn_lt_at_member (List.mem_finRange (0 : People n)) _ _
+      (fun i => Rat.le_of_lt (thresholds i).2) (thresholds 0).2
+  · rintro ⟨gains, room⟩
+    have shares (person : People n) : 0 ≤ requiredShare profile person := by
+      have positive := gains person
+      have nonnegative := bypassLoss_nonnegative profile person
+      have denom : 0 < marginalGain profile person + bypassLoss profile person := by grind
+      apply Rat.not_lt.mp
+      rw [requiredShare, Rat.div_lt_iff denom, Rat.zero_mul]
+      exact Rat.not_lt.mpr nonnegative
+    obtain ⟨lottery, above⟩ := lottery_above_of_total_lt _ shares room
+    exact ⟨lottery, (strictUnanimity_iff profile lottery).mpr (fun i => ⟨gains i, above i⟩)⟩
+
+theorem zeroChance_precludes_strictUnanimity {n : Nat} (profile : Profile n) (lottery : Lottery n)
+    (person : People n) (zeroChance : lottery.probability person = 0) : ¬ StrictUnanimity profile lottery := by
+  intro unanimous
+  have positive := unanimous person
+  have loss := bypassLoss_nonnegative profile person
+  simp [expectedAdvantage, zeroChance, Rat.sub_eq_add_neg, Rat.add_zero, Rat.zero_add] at positive
+  grind
+
+def threePeople : Profile 1 where
+  contribution proposer _ := if proposer = 0 then 3 else 2
+  loss i := if i = 2 then -1 else 1
+
+theorem threePerson_counterexample : StrictUnanimity threePeople threePersonLottery ∧
+    includes threePeople .alwaysInclude 0 1 = true ∧ includes threePeople .respectReplies 0 1 = false ∧
+    includes threePeople .respectReplies 0 2 = true := by
+  unfold StrictUnanimity
+  decide +kernel
+
+theorem threePerson_advantages :
+    expectedAdvantage threePeople threePersonLottery 0 = 1 / 5 ∧
+    expectedAdvantage threePeople threePersonLottery 1 = 1 / 5 ∧
+    expectedAdvantage threePeople threePersonLottery 2 = 6 / 5 := by decide +kernel
+
+theorem assentWithZeroProposerChance_fails : ¬ StrictUnanimity threePeople MixedReplies.refusersOnlyLottery :=
+  zeroChance_precludes_strictUnanimity threePeople _ 2 (by decide +kernel)
+
+def breakEven : Profile 1 := ⟨fun _ _ => 1, threePeople.loss⟩
+
+theorem breakEven_noLottery : ¬ ∃ lottery, StrictUnanimity breakEven lottery := by
+  rw [someLottery_iff]
+  decide +kernel
+
+#print axioms proposerPayoff_difference
+#print axioms participantPayoff_difference
+#print axioms strictUnanimity_iff
+#print axioms unanimity_requires_two
+#print axioms someLottery_iff
+#print axioms threePerson_counterexample
+#print axioms threePerson_advantages
+#print axioms assentWithZeroProposerChance_fails
+#print axioms breakEven_noLottery
+
+end IndividualInclusion
 end Korsgaard.K2.MultipleParticipants
