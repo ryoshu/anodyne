@@ -114,10 +114,32 @@ At probabilities `(3/10, 2/5, 3/10)`, Lean verifies expected advantages `(2/5, 1
 
 Lean also checks a control with positive extra gains `(1, 2, 1)` in which no lottery works. A’s inequality requires `p_A > p_B + p_C`, while B’s requires `2p_B > 2p_A`. These are incompatible. Positive proposer gains alone are therefore insufficient when the participants’ exposure depends on who proposes.
 
+## Spectral-radius criterion
+
+For positive extra proposer gains, set `M_ij = D_ji / G_i`. The row is the person who bears the loss, and the column is the proposer whose action incurs it. A strictly unanimous lottery then satisfies `Mp < p` componentwise. Lean proves that such a rational lottery exists **exactly when** the spectral radius of `M`, viewed as a complex matrix, is strictly below one. The full theorem includes `G_i > 0` for every person as a separate conjunct. If any extra proposer gain is nonpositive, strict unanimity is impossible and the model supplies no positive-gain normalization for that row. [Spectral-radius Lean proof](K2SpectralRadius.lean)
+
+For the forward implication, Lean rescales the matrix by the diagonal of the strictly positive lottery. Every row sum of the rescaled nonnegative matrix is below one, so its maximum row-sum norm and hence its spectral radius are below one. Diagonal similarity preserves the radius. In the reverse direction, the radius bound guarantees a positive power `k` with maximum row-sum norm below one. Lean constructs the rational vector `x = 1 + M1 + ⋯ + M^(k−1)1`. Its slack `x − Mx = 1 − M^k1` is strictly positive componentwise. Normalizing `x` gives a rational lottery. The proof uses Mathlib’s Gelfand formula over the complex numbers and needs no irreducibility or strict positivity of the loss entries. [Mathlib’s Gelfand formula](https://github.com/leanprover-community/mathlib4/blob/v4.37.0/Mathlib/Analysis/Normed/Algebra/GelfandFormula.lean)
+
+Lean checks the spectral bound for the existing proposer-dependent witness and verifies that the reciprocal-loss control has radius at least one. The strict inequality rules out the boundary `ρ(M) = 1`.
+
 From the project root, run both proofs and the original table with the pinned Lean 4.37.0 toolchain on `PATH`.
 
 ```sh
 k2=research/structural-foundations-of-artificial-cognition/korsgaard-constitutivism/experiments
 lake env lean "$k2/K2PriorPolicyApproval.lean"
 lake env lean "$k2/K2MultipleParticipants.lean"
+```
+
+The spectral proof was checked with Mathlib `v4.37.0` at `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`. Use a separate checkout so the root Lean project can still run its existing checks without Mathlib. With the repository’s Lean toolchain on `PATH`, run the following from the project root.
+
+```sh
+k2="$PWD/research/structural-foundations-of-artificial-cognition/korsgaard-constitutivism/experiments"
+k2_build=$(mktemp -d)
+lean -o "$k2_build/K2MultipleParticipants.olean" "$k2/K2MultipleParticipants.lean"
+git clone --depth 1 --branch v4.37.0 https://github.com/leanprover-community/mathlib4.git "$k2_build/mathlib"
+(cd "$k2_build/mathlib" &&
+  lake exe cache get Mathlib/Analysis/Matrix/GelfandRadius.lean \
+    Mathlib/Analysis/Normed/Algebra/GelfandFormula.lean \
+    Mathlib/Tactic/LinearCombination.lean Mathlib/Tactic/Positivity.lean &&
+  lake env sh -c 'LEAN_PATH="$1:$LEAN_PATH" lean "$2"' sh "$k2_build" "$k2/K2SpectralRadius.lean")
 ```
