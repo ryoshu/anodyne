@@ -8,3 +8,4 @@ Which persistence criteria survive copying, branching, memory change, or merging
 - [P1 brief · Persistence axioms and Lewis–Parfit duality](experiments/01-branching-identity-brief.md)
 - [P1 results](experiments/01-branching-identity-results.md)
 - [P2 · Prudential concern and dynamic consistency under fission and fusion](experiments/02-branching-prudence.md)
+- [P3 · Exact fractional tiling characterization of dynamically consistent kernels](experiments/03-kernel-existence.md)
