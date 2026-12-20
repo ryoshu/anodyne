@@ -172,6 +172,14 @@ For sufficiency, take `S` to be the union of all subcritical components. The no-
 
 `someFullSupportWithGain_iff_criticalComponents` checks the lottery statement. In the successful radius-one example, the reciprocal pair is critical and sends a loss to the subcritical third person. That edge points away from the critical component, so full support remains possible. In the four-person control, a subcritical proposer sends a loss into the critical pair. Lean verifies that a subcritical component still exists and that the incoming-edge condition fails.
 
+## Simultaneous gains across subcritical components
+
+The SCC criterion yields one lottery that realizes the whole payoff pattern. At radius one, with positive extra proposer gains, `fullSupport_componentPayoffs_iff` proves that a full-support rational lottery gives **every person in a subcritical component a strict gain and every person in a critical component a tie** exactly when no critical component has an incoming loss edge from another component. If at least one subcritical component exists, that lottery has at least one strict gain. When every component is critical, the payoff pattern consists entirely of ties.
+
+The construction takes `S` to be the union of **all** subcritical components. It keeps a positive fixed vector on the critical complement and scales one strictly improving vector on `S` so its slack exceeds the incoming losses at every row of `S` simultaneously. It then normalizes the combined positive vector. `critical_person_ties_of_weak_preference` also proves that ties on critical components hold in every weakly unanimous lottery, even when some proposer probabilities are zero.
+
+In a four-person radius-one check, A and B form a reciprocal pair. A also imposes a loss on C, and B imposes a loss on D. C and D have no outgoing positive loss edges and are in distinct subcritical singleton components. The equal lottery gives payoff advantages `(0, 0, 1/2, 1/2)`. Both subcritical components gain under the same lottery. [Lean proof](K2SpectralRadius.lean)
+
 From the project root, run both proofs and the original table with the pinned Lean 4.37.0 toolchain on `PATH`.
 
 ```sh
