@@ -180,6 +180,20 @@ The construction takes `S` to be the union of **all** subcritical components. It
 
 In a four-person radius-one check, A and B form a reciprocal pair. A also imposes a loss on C, and B imposes a loss on D. C and D have no outgoing positive loss edges and are in distinct subcritical singleton components. The equal lottery gives payoff advantages `(0, 0, 1/2, 1/2)`. Both subcritical components gain under the same lottery. [Lean proof](K2SpectralRadius.lean)
 
+## Exactly which subsets can gain
+
+At radius one, with positive extra proposer gains, let `W` be the proposed set of strict winners. `someFullSupportExactWinners_iff` proves that a rational full-support lottery gives a strict gain to exactly `W` and a tie to everyone else if and only if all three conditions hold.
+
+- No critical strongly connected component has an incoming loss edge from a different component.
+- Every person in `W` is in a subcritical component.
+- `W` contains at least one person from each **subcritical source component**. A source has no incoming loss edge from another component.
+
+Equivalently, the critical vertices together with the chosen winners must reach every person along directed loss edges. A subcritical component reached from a critical component, or from a selected winner elsewhere, can have all its own members tie. In particular, the empty winner set is feasible exactly when all critical components are sources and there is no subcritical source component.
+
+The necessity argument uses reachability. If some vertices are unreachable from the critical components and the winners, their block has no incoming loss from the reachable set, is subcritical, and has no strict gains. It would therefore need a strictly positive fixed vector despite having radius below one. For sufficiency, write `S` for the subcritical vertices and `T` for the critical vertices. Start with a positive fixed vector `u` on `T`. Lean solves the rational system `(I − M_SS)y = M_ST u + 1_W` on `S`, where `1_W` is one exactly at the selected winners. The solution is nonnegative, and positivity propagates from the critical vertices and selected winners to every reachable vertex. Normalizing the combined vector gives full support and preserves the strict gains and ties.
+
+Lean checks that the four-person example above admits the lottery `(3/10, 3/10, 3/10, 1/10)` with advantages `(0, 0, 3/5, 0)`. C alone gains, even though D is also subcritical and can gain under a different lottery. In the three-person example with the isolated subcritical person, Lean checks that this person must gain under every full-support lottery that realizes a specified winner set. [Lean proof](K2SpectralRadius.lean)
+
 From the project root, run both proofs and the original table with the pinned Lean 4.37.0 toolchain on `PATH`.
 
 ```sh
