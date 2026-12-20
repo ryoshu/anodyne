@@ -251,75 +251,196 @@ private theorem slack_follows_edge (M : Matrix ι ι ℚ) (nonnegative : ∀ i j
   · rw [delta, other i same]
     linarith [weak i, mul_pos edge dPositive]
 
+private noncomputable def slackRows (M : Matrix ι ι ℚ) : Finset ι := by
+  classical
+  exact Finset.univ.filter (AttainableSlack M)
+
+omit [DecidableEq ι] in
+private theorem mem_slackRows (M : Matrix ι ι ℚ) (i : ι) : i ∈ slackRows M ↔ AttainableSlack M i := by
+  classical
+  simp [slackRows]
+
+omit [Fintype ι] in
+private theorem maskedLoss_nonnegative (M : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ M i j)
+    (S : Finset ι) (r j : ι) : 0 ≤ maskedLoss M S r j := by
+  by_cases h : r ∈ S ∧ j ∈ S <;> simp [maskedLoss, h, nonnegative]
+
+private theorem slackRows_closed_subcritical (M : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ M i j) :
+    ClosedForLosses M (slackRows M) ∧
+      spectralRadius ℂ ((Rat.castHom ℂ).mapMatrix (maskedLoss M (slackRows M))) < 1 := by
+  classical
+  let S := slackRows M
+  have mem (j : ι) : j ∈ S ↔ AttainableSlack M j := mem_slackRows M j
+  have closed : ClosedForLosses M S := by
+    intro j hj r hr
+    by_contra h
+    have edge := lt_of_le_of_ne (nonnegative r j) (Ne.symm h)
+    exact hr ((mem r).mpr (slack_follows_edge M nonnegative ((mem j).mp hj) edge))
+  have witness (j : S) := (mem j).mp j.property
+  let v (j : S) := Classical.choose (witness j)
+  have hv (j : S) := Classical.choose_spec (witness j)
+  let z := ∑ j : S, v j
+  have hz (r : ι) : 0 ≤ z r := by
+    simp only [z, Finset.sum_apply]
+    exact Finset.sum_nonneg fun j _ => (hv j).1 r
+  have zStrict (r : ι) (hr : r ∈ S) : (M *ᵥ z) r < z r := by
+    simp only [z, Matrix.mulVec_sum, Finset.sum_apply]
+    exact Finset.sum_lt_sum (fun j _ => (hv j).2.1 r)
+      ⟨⟨r, hr⟩, Finset.mem_univ _, (hv ⟨r, hr⟩).2.2⟩
+  let w (r : ι) := if r ∈ S then z r else 1
+  refine ⟨closed, (gelfandRadius_lt_one_iff_complex _).mp ?_⟩
+  apply gelfandRadius_lt_of_subinvariant _ (maskedLoss_nonnegative M nonnegative S) w
+  · intro r
+    by_cases hr : r ∈ S
+    · have lower : 0 ≤ (M *ᵥ z) r := Finset.sum_nonneg fun j _ => mul_nonneg (nonnegative r j) (hz j)
+      simpa [w, hr] using lower.trans_lt (zStrict r hr)
+    · simp [w, hr]
+  · intro r
+    by_cases hr : r ∈ S
+    · have comparison : (maskedLoss M S *ᵥ w) r ≤ (M *ᵥ z) r := by
+        apply Finset.sum_le_sum
+        intro j _
+        by_cases hj : j ∈ S
+        · simp [maskedLoss, hr, hj, w]
+        · simpa [maskedLoss, hr, hj] using mul_nonneg (nonnegative r j) (hz j)
+      simpa [w, hr] using comparison.trans_lt (zStrict r hr)
+    · simp [Matrix.mulVec, dotProduct, maskedLoss, w, hr]
+
+private def restrict (S : Finset ι) (x : ι → ℚ) (r : ι) : ℚ := if r ∈ S then x r else 0
+
+private theorem mulVec_restrict_in (M : Matrix ι ι ℚ) (S : Finset ι) (x : ι → ℚ) {r : ι} (hr : r ∈ S) :
+    (M *ᵥ restrict S x) r = (maskedLoss M S *ᵥ x) r := by
+  apply Finset.sum_congr rfl
+  intro j _
+  by_cases hj : j ∈ S <;> simp [maskedLoss, hr, hj, restrict]
+
+private theorem mulVec_restrict_out (M : Matrix ι ι ℚ) (S : Finset ι) (x : ι → ℚ)
+    (closed : ClosedForLosses M S) {r : ι} (hr : r ∉ S) : (M *ᵥ restrict S x) r = 0 := by
+  apply Finset.sum_eq_zero
+  intro j _
+  by_cases hj : j ∈ S
+  · simp [closed j hj r hr]
+  · simp [restrict, hj]
+
 theorem weakWithGain_iff_closed_subcritical (M : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ M i j) :
     (∃ x, WeakWithGain M x) ↔ ∃ S : Finset ι, S.Nonempty ∧ ClosedForLosses M S ∧
       spectralRadius ℂ ((Rat.castHom ℂ).mapMatrix (maskedLoss M S)) < 1 := by
-  classical
   constructor
   · rintro ⟨x, hx, weak, i, strict⟩
-    let S := Finset.univ.filter (AttainableSlack M)
-    have mem (j : ι) : j ∈ S ↔ AttainableSlack M j := by simp [S]
-    have closed : ClosedForLosses M S := by
-      intro j hj r hr
-      by_contra h
-      have edge := lt_of_le_of_ne (nonnegative r j) (Ne.symm h)
-      exact hr ((mem r).mpr (slack_follows_edge M nonnegative ((mem j).mp hj) edge))
-    have witness (j : S) := (mem j).mp j.property
-    let v (j : S) := Classical.choose (witness j)
-    have hv (j : S) := Classical.choose_spec (witness j)
-    let z := ∑ j : S, v j
-    have hz (r : ι) : 0 ≤ z r := by
-      simp only [z, Finset.sum_apply]
-      exact Finset.sum_nonneg fun j _ => (hv j).1 r
-    have zStrict (r : ι) (hr : r ∈ S) : (M *ᵥ z) r < z r := by
-      simp only [z, Matrix.mulVec_sum, Finset.sum_apply]
-      exact Finset.sum_lt_sum (fun j _ => (hv j).2.1 r)
-        ⟨⟨r, hr⟩, Finset.mem_univ _, (hv ⟨r, hr⟩).2.2⟩
-    let w (r : ι) := if r ∈ S then z r else 1
-    have maskedNonnegative (r j : ι) : 0 ≤ maskedLoss M S r j := by
-      by_cases h : r ∈ S ∧ j ∈ S <;> simp [maskedLoss, h, nonnegative]
-    refine ⟨S, ⟨i, (mem i).mpr ⟨x, hx, weak, strict⟩⟩, closed, ?_⟩
-    apply (gelfandRadius_lt_one_iff_complex _).mp
-    apply gelfandRadius_lt_of_subinvariant _ maskedNonnegative w
-    · intro r
-      by_cases hr : r ∈ S
-      · have lower : 0 ≤ (M *ᵥ z) r := Finset.sum_nonneg fun j _ => mul_nonneg (nonnegative r j) (hz j)
-        simpa [w, hr] using lower.trans_lt (zStrict r hr)
-      · simp [w, hr]
-    · intro r
-      by_cases hr : r ∈ S
-      · have comparison : (maskedLoss M S *ᵥ w) r ≤ (M *ᵥ z) r := by
-          apply Finset.sum_le_sum
-          intro j _
-          by_cases hj : j ∈ S
-          · simp [maskedLoss, hr, hj, w]
-          · simpa [maskedLoss, hr, hj] using mul_nonneg (nonnegative r j) (hz j)
-        simpa [w, hr] using comparison.trans_lt (zStrict r hr)
-      · simp [Matrix.mulVec, dotProduct, maskedLoss, w, hr]
+    exact ⟨slackRows M, ⟨i, (mem_slackRows M i).mpr ⟨x, hx, weak, strict⟩⟩,
+      slackRows_closed_subcritical M nonnegative⟩
   · rintro ⟨S, ⟨i, hi⟩, closed, radius⟩
-    have maskedNonnegative (r j : ι) : 0 ≤ maskedLoss M S r j := by
-      by_cases h : r ∈ S ∧ j ∈ S <;> simp [maskedLoss, h, nonnegative]
-    obtain ⟨z, hz, strict⟩ := subinvariant_of_gelfandRadius_lt _ maskedNonnegative
+    obtain ⟨z, hz, strict⟩ := subinvariant_of_gelfandRadius_lt _ (maskedLoss_nonnegative M nonnegative S)
       ((gelfandRadius_lt_one_iff_complex _).mpr radius)
-    let x (r : ι) := if r ∈ S then z r else 0
-    have inside (r : ι) (hr : r ∈ S) : (M *ᵥ x) r = (maskedLoss M S *ᵥ z) r := by
-      apply Finset.sum_congr rfl
-      intro j _
-      by_cases hj : j ∈ S <;> simp [maskedLoss, hr, hj, x]
-    have outside (r : ι) (hr : r ∉ S) : (M *ᵥ x) r = 0 := by
-      apply Finset.sum_eq_zero
-      intro j _
-      by_cases hj : j ∈ S
-      · simp [closed j hj r hr]
-      · simp [x, hj]
-    refine ⟨x, ?_, ?_, i, ?_⟩
+    refine ⟨restrict S z, ?_, ?_, i, ?_⟩
     · intro r
-      by_cases hr : r ∈ S <;> simp [x, hr, hz]
+      by_cases hr : r ∈ S <;> simp [restrict, hr, hz]
     · intro r
       by_cases hr : r ∈ S
-      · simpa [inside r hr, x, hr] using (strict r).le
-      · simp [outside r hr, x, hr]
-    · simpa [inside i hi, x, hi] using strict i
+      · simpa [mulVec_restrict_in M S z hr, restrict, hr] using (strict r).le
+      · simp [mulVec_restrict_out M S z closed hr, restrict, hr]
+    · simpa [mulVec_restrict_in M S z hi, restrict, hi] using strict i
+
+/-- A fixed vector of the complementary principal block, extended by zero on `S`. -/
+def PositiveComplementFixed (M : Matrix ι ι ℚ) (S : Finset ι) : Prop :=
+  ∃ u : ι → ℚ, (∀ i ∈ S, u i = 0) ∧ (∀ i ∉ S, 0 < u i) ∧ maskedLoss M Sᶜ *ᵥ u = u
+
+private theorem complement_rows (M : Matrix ι ι ℚ) (S : Finset ι) (u : ι → ℚ)
+    (zeroOn : ∀ i ∈ S, u i = 0) {r : ι} (hr : r ∉ S) :
+    (maskedLoss M Sᶜ *ᵥ u) r = (M *ᵥ u) r := by
+  apply Finset.sum_congr rfl
+  intro j _
+  by_cases hj : j ∈ S
+  · simp [maskedLoss, hj, zeroOn j hj]
+  · simp [maskedLoss, hr, hj]
+
+theorem positiveWeakWithGain_iff_closed_subcritical_and_complement
+    (M : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ M i j) :
+    (∃ x, (∀ i, 0 < x i) ∧ WeakWithGain M x) ↔
+      ∃ S : Finset ι, S.Nonempty ∧ ClosedForLosses M S ∧
+        spectralRadius ℂ ((Rat.castHom ℂ).mapMatrix (maskedLoss M S)) < 1 ∧
+        PositiveComplementFixed M S := by
+  constructor
+  · rintro ⟨x, positive, hx, weak, i, strict⟩
+    let S := slackRows M
+    obtain ⟨closed, stable⟩ := slackRows_closed_subcritical M nonnegative
+    refine ⟨S, ⟨i, (mem_slackRows M i).mpr ⟨x, hx, weak, strict⟩⟩, closed, stable, ?_⟩
+    let u := restrict Sᶜ x
+    have zeroOn (r : ι) (hr : r ∈ S) : u r = 0 := by simp [u, restrict, hr]
+    have partition : restrict S x + u = x := by
+      funext r
+      by_cases hr : r ∈ S <;> simp [u, restrict, hr]
+    refine ⟨u, zeroOn, fun r hr => by simpa [u, restrict, hr] using positive r, ?_⟩
+    funext r
+    by_cases hr : r ∈ S
+    · simp [Matrix.mulVec, dotProduct, maskedLoss, hr, zeroOn r hr]
+    · have tight : (M *ᵥ x) r = x r := by
+        apply le_antisymm (weak r)
+        by_contra! slack
+        exact hr ((mem_slackRows M r).mpr ⟨x, hx, weak, slack⟩)
+      have sameRow := congrFun (Matrix.mulVec_add M (restrict S x) u) r
+      rw [partition, Pi.add_apply, mulVec_restrict_out M S x closed hr, zero_add, tight] at sameRow
+      rw [complement_rows M S u zeroOn hr, ← sameRow]
+      simp [u, restrict, hr]
+  · rintro ⟨S, ⟨i, hi⟩, closed, stable, u, zeroOn, positiveOff, fixed⟩
+    obtain ⟨z, hz, strict⟩ := subinvariant_of_gelfandRadius_lt _ (maskedLoss_nonnegative M nonnegative S)
+      ((gelfandRadius_lt_one_iff_complex _).mpr stable)
+    let y := restrict S z
+    have splitRow (r : ι) (hr : r ∈ S) : (M *ᵥ y) r = (maskedLoss M S *ᵥ z) r :=
+      mulVec_restrict_in M S z hr
+    have yStrict (r : ι) (hr : r ∈ S) : (M *ᵥ y) r < y r := by
+      simpa [splitRow r hr, y, restrict, hr] using strict r
+    have yNonnegative (r : ι) : 0 ≤ y r := by
+      by_cases hr : r ∈ S <;> simp [y, restrict, hr, hz]
+    have yPositive (r : ι) (hr : r ∈ S) : 0 < y r :=
+      (Finset.sum_nonneg fun j _ => mul_nonneg (nonnegative r j) (yNonnegative j)).trans_lt (yStrict r hr)
+    have uNonnegative (r : ι) : 0 ≤ u r := by
+      by_cases hr : r ∈ S
+      · simp [zeroOn r hr]
+      · exact (positiveOff r hr).le
+    let gap (r : ι) := y r - (M *ᵥ y) r
+    let ratio (r : ι) := (M *ᵥ u) r / gap r
+    have ratioNonnegative (r : ι) (hr : r ∈ S) : 0 ≤ ratio r :=
+      div_nonneg (Finset.sum_nonneg fun j _ => mul_nonneg (nonnegative r j) (uNonnegative j))
+        (sub_pos.mpr (yStrict r hr)).le
+    let c := 1 + ∑ r ∈ S, ratio r
+    have cPositive : 0 < c := by
+      have h := Finset.sum_nonneg ratioNonnegative
+      dsimp [c]
+      linarith
+    have scaledGap (r : ι) (hr : r ∈ S) : (M *ᵥ u) r < c * gap r := by
+      apply (div_lt_iff₀ (sub_pos.mpr (yStrict r hr))).mp
+      have bound := Finset.single_le_sum ratioNonnegative hr
+      change ratio r < c
+      dsimp [c]
+      linarith
+    let x : ι → ℚ := u + c • y
+    have xPositive (r : ι) : 0 < x r := by
+      change 0 < u r + c * y r
+      by_cases hr : r ∈ S
+      · rw [zeroOn r hr, zero_add]
+        exact mul_pos cPositive (yPositive r hr)
+      · simpa [y, restrict, hr] using positiveOff r hr
+    have xMul (r : ι) : (M *ᵥ x) r = (M *ᵥ u) r + c * (M *ᵥ y) r := by
+      rw [Matrix.mulVec_add, Matrix.mulVec_smul]
+      rfl
+    have strictOn (r : ι) (hr : r ∈ S) : (M *ᵥ x) r < x r := by
+      rw [xMul]
+      change (M *ᵥ u) r + c * (M *ᵥ y) r < u r + c * y r
+      have inequality := scaledGap r hr
+      dsimp [gap] at inequality
+      rw [mul_sub] at inequality
+      linarith [zeroOn r hr]
+    refine ⟨x, xPositive, fun r => (xPositive r).le, ?_, i, strictOn i hi⟩
+    intro r
+    by_cases hr : r ∈ S
+    · exact (strictOn r hr).le
+    · have uFixed : (M *ᵥ u) r = u r := by
+        rw [← complement_rows M S u zeroOn hr, fixed]
+      have yZero : (M *ᵥ y) r = 0 := mulVec_restrict_out M S z closed hr
+      rw [xMul, uFixed, yZero]
+      change u r + c * 0 ≤ u r + c * y r
+      simp [y, restrict, hr]
 
 end WeakPreference
 
@@ -344,37 +465,65 @@ theorem unanimousWithGain_iff {n : ℕ} (profile : Profile n) (lottery : Lottery
   simp only [UnanimousWithGain, WeakWithGain, weak, strict]
   exact ⟨fun h => ⟨lottery.nonnegative, h⟩, And.right⟩
 
+private theorem normalizedLoss_nonnegative {n : ℕ} (profile : Profile n)
+    (gains : ∀ i, 0 < marginalGain profile i) (i j : People n) : 0 ≤ normalizedLoss profile i j := by
+  apply div_nonneg _ (gains i).le
+  unfold bypassLoss IndividualInclusion.bypassLoss
+  split
+  · exact le_refl _
+  · split
+    · assumption
+    · exact le_refl _
+
+private theorem positive_mass_of_weakWithGain {n : ℕ} (M : Matrix (People n) (People n) ℚ)
+    (nonnegative : ∀ i j, 0 ≤ M i j) {x : People n → ℚ} (weak : WeakWithGain M x) : 0 < total x := by
+  obtain ⟨hx, _, winner, strict⟩ := weak
+  have positive : 0 < x winner :=
+    (Finset.sum_nonneg fun j _ => mul_nonneg (nonnegative winner j) (hx j)).trans_lt strict
+  rw [total_eq_sum]
+  exact lt_of_lt_of_le positive (Finset.single_le_sum (fun j _ => hx j) (Finset.mem_univ winner))
+
+private theorem weakWithGain_normalized {n : ℕ} {M : Matrix (People n) (People n) ℚ}
+    {x : People n → ℚ} (weak : WeakWithGain M x) (mass : 0 < total x) :
+    WeakWithGain M (normalizeLottery x weak.1 mass).probability := by
+  obtain ⟨hx, comparable, winner, strict⟩ := weak
+  refine ⟨(normalizeLottery x hx mass).nonnegative, ?_, winner, ?_⟩
+  · intro i
+    rw [mulVec_normalize]
+    exact div_le_div_of_nonneg_right (comparable i) mass.le
+  · rw [mulVec_normalize]
+    exact div_lt_div_of_pos_right strict mass
+
 theorem someUnanimousWithGain_iff_closed_subcritical {n : ℕ} (profile : Profile n)
     (gains : ∀ i, 0 < marginalGain profile i) :
     (∃ lottery, UnanimousWithGain profile lottery) ↔ ∃ S : Finset (People n),
       S.Nonempty ∧ ClosedForLosses (normalizedLoss profile) S ∧
       spectralRadius ℂ ((Rat.castHom ℂ).mapMatrix (maskedLoss (normalizedLoss profile) S)) < 1 := by
-  have nonnegative (i j : People n) : 0 ≤ normalizedLoss profile i j := by
-    apply div_nonneg _ (gains i).le
-    unfold bypassLoss IndividualInclusion.bypassLoss
-    split
-    · exact le_refl _
-    · split
-      · assumption
-      · exact le_refl _
+  have nonnegative := normalizedLoss_nonnegative profile gains
   rw [← weakWithGain_iff_closed_subcritical _ nonnegative]
   constructor
   · rintro ⟨lottery, preferred⟩
     exact ⟨lottery.probability, (unanimousWithGain_iff profile lottery gains).mp preferred⟩
-  · rintro ⟨x, hx, weak, winner, strict⟩
-    have positive : 0 < x winner :=
-      (Finset.sum_nonneg fun j _ => mul_nonneg (nonnegative winner j) (hx j)).trans_lt strict
-    have mass : 0 < total x := by
-      rw [total_eq_sum]
-      exact lt_of_lt_of_le positive (Finset.single_le_sum (fun j _ => hx j) (Finset.mem_univ winner))
-    refine ⟨normalizeLottery x hx mass, ?_⟩
-    apply (unanimousWithGain_iff profile _ gains).mpr
-    refine ⟨(normalizeLottery x hx mass).nonnegative, ?_, winner, ?_⟩
-    · intro i
-      rw [mulVec_normalize]
-      exact div_le_div_of_nonneg_right (weak i) mass.le
-    · rw [mulVec_normalize]
-      exact div_lt_div_of_pos_right strict mass
+  · rintro ⟨x, weak⟩
+    have mass := positive_mass_of_weakWithGain _ nonnegative weak
+    exact ⟨normalizeLottery x weak.1 mass, (unanimousWithGain_iff profile _ gains).mpr
+      (weakWithGain_normalized weak mass)⟩
+
+theorem someFullSupportWithGain_iff {n : ℕ} (profile : Profile n)
+    (gains : ∀ i, 0 < marginalGain profile i) :
+    (∃ lottery, (∀ i, 0 < lottery.probability i) ∧ UnanimousWithGain profile lottery) ↔
+      ∃ S : Finset (People n), S.Nonempty ∧ ClosedForLosses (normalizedLoss profile) S ∧
+        spectralRadius ℂ ((Rat.castHom ℂ).mapMatrix (maskedLoss (normalizedLoss profile) S)) < 1 ∧
+        PositiveComplementFixed (normalizedLoss profile) S := by
+  have nonnegative := normalizedLoss_nonnegative profile gains
+  rw [← positiveWeakWithGain_iff_closed_subcritical_and_complement _ nonnegative]
+  constructor
+  · rintro ⟨lottery, positive, preferred⟩
+    exact ⟨lottery.probability, positive, (unanimousWithGain_iff profile lottery gains).mp preferred⟩
+  · rintro ⟨x, positive, weak⟩
+    have mass := positive_mass_of_weakWithGain _ nonnegative weak
+    refine ⟨normalizeLottery x weak.1 mass, fun i => div_pos (positive i) mass, ?_⟩
+    exact (unanimousWithGain_iff profile _ gains).mpr (weakWithGain_normalized weak mass)
 
 theorem no_gain_at_radius_one_of_no_closed_proper_set {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ M i j)
@@ -553,11 +702,51 @@ theorem zeroRequired_forces_third_chance_zero (lottery : Lottery 2)
   change p 2 = 0
   linarith
 
+theorem boundary_fullSupport_with_gain :
+    ∃ lottery, (∀ i, 0 < lottery.probability i) ∧ UnanimousWithGain boundaryWithGain lottery :=
+  ⟨equalBoundaryLottery, by decide +kernel, boundary_with_gain⟩
+
+def boundaryWithIncomingLoss : Profile 1 where
+  contribution proposer participant :=
+    if proposer = 0 ∧ participant = 2 then 0 else boundaryWithGain.contribution proposer participant
+  loss proposer participant :=
+    if proposer = 0 ∧ participant = 2 then 1 else boundaryWithGain.loss proposer participant
+
+theorem incomingLoss_boundary_with_fullSupport :
+    spectralRadius ℂ ((Rat.castHom ℂ).mapMatrix (normalizedLoss boundaryWithIncomingLoss)) = 1 ∧
+      (∀ i, 0 < equalBoundaryLottery.probability i) ∧
+      UnanimousWithGain boundaryWithIncomingLoss equalBoundaryLottery := by
+  let M := normalizedLoss boundaryWithIncomingLoss
+  let v : People 1 → ℚ := fun i => if i = 2 then 1 / 2 else 1
+  have cube : ∀ i j : Fin 3, (M ^ 3) i j = M i j := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> decide +kernel
+  have fixed : ∀ i, (M *ᵥ v) i = v i := by decide +kernel
+  have nonzero : v ≠ 0 := by
+    intro h
+    have atZero := congrFun h 0
+    norm_num [v] at atZero
+  refine ⟨radius_one_of_cube_and_fixed M (Matrix.ext cube) v nonzero (funext fixed), by decide +kernel, ?_⟩
+  unfold UnanimousWithGain
+  decide +kernel
+
+theorem incomingLoss_boundary_payoffs :
+    advantage boundaryWithIncomingLoss equalBoundaryLottery.probability 0 = 0 ∧
+    advantage boundaryWithIncomingLoss equalBoundaryLottery.probability 1 = 0 ∧
+    advantage boundaryWithIncomingLoss equalBoundaryLottery.probability 2 = 1 / 3 := by decide +kernel
+
+theorem zeroRequired_no_fullSupport :
+    ¬ ∃ lottery, (∀ i, 0 < lottery.probability i) ∧ UnanimousWithGain boundaryWithZeroRequired lottery := by
+  rintro ⟨lottery, positive, weak, _⟩
+  exact (ne_of_gt (positive 2)) (zeroRequired_forces_third_chance_zero lottery weak)
+
 #print axioms someLottery_iff_spectralRadius_lt_one
 #print axioms threePerson_spectralRadius_lt_one
 #print axioms reciprocalControl_spectralRadius_ge_one
 #print axioms weakWithGain_iff_closed_subcritical
 #print axioms someUnanimousWithGain_iff_closed_subcritical
+#print axioms positiveWeakWithGain_iff_closed_subcritical_and_complement
+#print axioms someFullSupportWithGain_iff
 #print axioms no_gain_at_radius_one_of_no_closed_proper_set
 #print axioms boundary_radii
 #print axioms boundary_with_gain
@@ -567,5 +756,9 @@ theorem zeroRequired_forces_third_chance_zero (lottery : Lottery 2)
 #print axioms zeroRequired_radius
 #print axioms zeroRequired_has_gain
 #print axioms zeroRequired_forces_third_chance_zero
+#print axioms boundary_fullSupport_with_gain
+#print axioms incomingLoss_boundary_with_fullSupport
+#print axioms incomingLoss_boundary_payoffs
+#print axioms zeroRequired_no_fullSupport
 
 end Korsgaard.K2.MultipleParticipants.ProposerDependent

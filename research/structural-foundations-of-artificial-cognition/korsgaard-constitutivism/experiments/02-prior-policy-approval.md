@@ -145,6 +145,18 @@ Lean checks three boundary cases, each with radius exactly one.
 
 The statements `someUnanimousWithGain_iff_closed_subcritical` and `no_gain_at_radius_one_of_no_closed_proper_set` check the model-level characterization and the radius-one obstruction. The examples check both the spectral boundary and the payoff comparisons under rational role lotteries. [Lean proof](K2SpectralRadius.lean)
 
+## Full-support lotteries
+
+A full-support lottery gives each person a strictly positive chance of proposing. With positive proposer gains, Lean proves that such a lottery gives everyone weak preference and someone strict preference **if and only if** the people can be partitioned into a nonempty set `S` and its complement `T` with these properties.
+
+- `S` sends no refusal losses to `T`, so `M_TS = 0` in the convention with affected people in rows and proposers in columns.
+- The block on `S` is subcritical, so `ρ(M_SS) < 1`.
+- The block on `T` has a fixed vector strictly positive on `T`: `M_TT u_T = u_T` and `u_i > 0` for each `i` in `T`. Lean represents this vector as zero on `S`. When `T` is empty the condition is vacuous. At radius one, `T` must be nonempty.
+
+For necessity, take `S` to be all the rows where strict slack is attainable by a nonnegative weak solution. It is closed to outgoing losses and subcritical by the preceding result. In any full-support solution, every remaining row ties by definition of `S`. Those rows receive no losses from `S`, so the positive weights restricted to `T` solve the fixed-vector equation. For sufficiency, start with that fixed vector on `T`. The subcritical block supplies a positive vector with strict slack on `S`. Scale it until each row’s slack exceeds the incoming loss from `T`, then combine the vectors and normalize. The resulting lottery yields strict gains on `S` and ties on `T`.
+
+The condition permits losses from `T` into `S`. Lean checks a radius-one variant where one member of the reciprocal pair imposes a loss on the third person. Equal proposer probabilities still give the pair ties and the third person an expected gain of `1/3`. Lean also checks that the four-person example requiring a zero proposer probability fails the full-support test. The result is formalized in `someFullSupportWithGain_iff`. [Lean proof](K2SpectralRadius.lean)
+
 From the project root, run both proofs and the original table with the pinned Lean 4.37.0 toolchain on `PATH`.
 
 ```sh
