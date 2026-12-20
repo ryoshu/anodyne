@@ -1,6 +1,6 @@
 # Structural foundations of cognition and agency
 
-The [research map](structural_foundations_research_map.md) describes the research questions and experiment record format.
+Start with the [HTML portfolio summary](index.html) or the [research map](structural_foundations_research_map.md) for the full research questions and experiment record format.
 
 ## Existing projects
 
