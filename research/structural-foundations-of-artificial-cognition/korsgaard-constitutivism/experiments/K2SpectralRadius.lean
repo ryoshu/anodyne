@@ -52,6 +52,46 @@ private theorem gelfandRadius_lt_of_subinvariant {ι : Type*} [Fintype ι] [Deci
   have h := (mul_lt_mul_of_pos_left (contractive i) (inv_pos.mpr (positive i)))
   simpa [Matrix.mulVec, dotProduct, ne_of_gt (positive i)] using h
 
+private theorem rowNorm_le_one_iff {ι : Type*} [Fintype ι] (M : Matrix ι ι ℚ)
+    (nonnegative : ∀ i j, 0 ≤ M i j) :
+    ‖M‖ ≤ 1 ↔ ∀ i, (M *ᵥ (fun _ => 1)) i ≤ 1 := by
+  have normComparison : ‖M‖ ≤ 1 ↔ ‖M‖₊ ≤ 1 := by
+    simpa only [coe_nnNorm, NNReal.coe_one] using (@NNReal.coe_le_coe ‖M‖₊ 1)
+  rw [normComparison, Matrix.linfty_opNNNorm_def, Finset.sup_le_iff]
+  simp only [Finset.mem_univ, true_implies]
+  apply forall_congr'
+  intro i
+  rw [← NNReal.coe_le_coe]
+  simp only [NNReal.coe_sum, coe_nnNorm, NNReal.coe_one, Matrix.mulVec, dotProduct, mul_one]
+  have entryNorm (j : ι) : ‖M i j‖ = (M i j : ℝ) := by
+    rw [← Rat.norm_cast_real, Real.norm_eq_abs, abs_of_nonneg (Rat.cast_nonneg.mpr (nonnegative i j))]
+  simp only [entryNorm, ← Rat.cast_sum]
+  norm_cast
+
+private theorem gelfandRadius_le_of_weak_subinvariant {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ M i j)
+    (x : ι → ℚ) (positive : ∀ i, 0 < x i) (weak : ∀ i, (M *ᵥ x) i ≤ x i) :
+    gelfandRadius M ≤ 1 := by
+  let D := Matrix.diagonal x
+  let E := Matrix.diagonal fun i => (x i)⁻¹
+  have inv : D * E = 1 := by
+    rw [Matrix.diagonal_mul_diagonal]
+    simp [ne_of_gt (positive _)]
+  have radius : gelfandRadius (E * M * D) = gelfandRadius M := by
+    rw [Matrix.gelfandRadius_mul_comm, ← mul_assoc, inv, one_mul]
+  rw [← radius]
+  apply (gelfandRadius_le_norm _).trans
+  have entries (i j : ι) : (E * M * D) i j = (x i)⁻¹ * (M i j * x j) := by
+    simp [E, D, Matrix.mul_diagonal, Matrix.diagonal_mul, mul_assoc]
+  have scaledNonnegative (i j : ι) : 0 ≤ (E * M * D) i j := by
+    rw [entries]
+    exact mul_nonneg (inv_nonneg.mpr (positive i).le) (mul_nonneg (nonnegative i j) (positive j).le)
+  apply (rowNorm_le_one_iff _ scaledNonnegative).mpr
+  intro i
+  simp only [Matrix.mulVec, dotProduct, mul_one, entries, ← Finset.mul_sum]
+  have h := mul_le_mul_of_nonneg_left (weak i) (inv_nonneg.mpr (positive i).le)
+  simpa [Matrix.mulVec, dotProduct, ne_of_gt (positive i)] using h
+
 private theorem exists_norm_pow_lt_one {A : Type*} [NormedRing A]
     (M : A) (stable : gelfandRadius M < 1) : ∃ k : ℕ, 0 < k ∧ ‖M ^ k‖ < 1 := by
   have eventual := (tendsto_gelfandRadius M).eventually (gt_mem_nhds stable)
@@ -1448,9 +1488,80 @@ private theorem stable_solve_nonnegative (M : Matrix ι ι ℚ) (nn : ∀ i j, 0
 def GainsExactly (M : Matrix ι ι ℚ) (W : Finset ι) (x : ι → ℚ) : Prop :=
   (∀ i, 0 < x i) ∧ (∀ i ∈ W, (M *ᵥ x) i < x i) ∧ (∀ i ∉ W, (M *ᵥ x) i = x i)
 
+def RealizesSlack (M : Matrix ι ι ℚ) (s : ι → ℚ) (x : ι → ℚ) : Prop :=
+  (∀ i, 0 < x i) ∧ ∀ i, x i - (M *ᵥ x) i = s i
+
 /-- The starting vertices are the critical components and the selected winners. -/
 def ReachableFromGains (M : Matrix ι ι ℚ) (W : Finset ι) (i : ι) : Prop :=
   ∃ j, (componentRadius M j = 1 ∨ j ∈ W) ∧ LossReach M j i
+
+private theorem realizesSlack_of_reachability (M : Matrix ι ι ℚ) (nn : ∀ i j, 0 ≤ M i j)
+    (boundary : lossRadius M = 1) (s : ι → ℚ) (hs : ∀ i, 0 ≤ s i)
+    (sources : ∀ i, componentRadius M i = 1 → NoIncomingLoss M (component M i))
+    (onlySubcritical : ∀ i, 0 < s i → componentRadius M i < 1)
+    (reaches : ∀ i, ReachableFromGains M (Finset.univ.filter fun j => 0 < s j) i) :
+    ∃ x, RealizesSlack M s x := by
+  classical
+  obtain ⟨S, mem, closed, stable, u, zeroOn, positiveOff, uFixed⟩ :=
+    subcritical_block_and_critical_complement M nn boundary sources
+  have sZeroOff (r : ι) (hr : r ∉ S) : s r = 0 := by
+    by_contra h
+    exact hr ((mem r).mpr (onlySubcritical r (lt_of_le_of_ne (hs r) (Ne.symm h))))
+  have hu (r : ι) : 0 ≤ u r := by
+    by_cases h : r ∈ S
+    · simp [zeroOn r h]
+    · exact (positiveOff r h).le
+  let b (r : ι) := (if r ∈ S then (M *ᵥ u) r else 0) + s r
+  have hb (r : ι) : 0 ≤ b r := by
+    have term : 0 ≤ (M *ᵥ u) r := Finset.sum_nonneg fun j _ => mul_nonneg (nn r j) (hu j)
+    by_cases hr : r ∈ S
+    · simpa [b, hr] using add_nonneg term (hs r)
+    · simpa [b, hr] using hs r
+  obtain ⟨y, hy, solve⟩ := stable_solve_nonnegative _ (maskedLoss_nonnegative M nn S) stable b hb
+  have yZero (r : ι) (hr : r ∉ S) : y r = 0 := by
+    simpa [b, Matrix.mulVec, dotProduct, maskedLoss, hr, sZeroOff r hr] using congrFun solve r
+  have yRestricted : restrict S y = y := by
+    funext r
+    by_cases hr : r ∈ S <;> simp [restrict, hr, yZero]
+  let x := u + y
+  have slack (r : ι) : x r - (M *ᵥ x) r = s r := by
+    rw [Matrix.mulVec_add]
+    change u r + y r - ((M *ᵥ u) r + (M *ᵥ y) r) = s r
+    by_cases hr : r ∈ S
+    · have masked := mulVec_restrict_in M S y hr
+      rw [yRestricted] at masked
+      have yRow := congrFun solve r
+      change y r = (maskedLoss M S *ᵥ y) r + b r at yRow
+      rw [← masked] at yRow
+      rw [zeroOn r hr, zero_add, yRow]
+      simp only [b, ite_eq_left hr]
+      ring
+    · have uRow : (M *ᵥ u) r = u r := by rw [← complement_rows M S u zeroOn hr, uFixed]
+      have yRow := mulVec_restrict_out M S y closed hr
+      rw [yRestricted] at yRow
+      simp [uRow, yRow, yZero r hr, sZeroOff r hr]
+  have xNonnegative (r : ι) : 0 ≤ x r := add_nonneg (hu r) (hy r)
+  have weak (r : ι) : (M *ᵥ x) r ≤ x r := by
+    have h := slack r
+    linarith [hs r]
+  have seedPositive (r : ι)
+      (seed : componentRadius M r = 1 ∨ r ∈ Finset.univ.filter fun j => 0 < s j) : 0 < x r := by
+    rcases seed with critical | win
+    · have off : r ∉ S := fun hr => (lt_irrefl (1 : ENNReal)) (critical ▸ (mem r).mp hr)
+      exact add_pos_of_pos_of_nonneg (positiveOff r off) (hy r)
+    · have pos : 0 < s r := (Finset.mem_filter.mp win).2
+      have h := slack r
+      have below : 0 ≤ (M *ᵥ x) r := Finset.sum_nonneg fun j _ => mul_nonneg (nn r j) (xNonnegative j)
+      linarith
+  have positive (r : ι) : 0 < x r := by
+    obtain ⟨j, seed, path⟩ := reaches r
+    induction path with
+    | refl => exact seedPositive j seed
+    | @tail a c _ edge ih =>
+      have lower : M c a * x a ≤ (M *ᵥ x) c :=
+        Finset.single_le_sum (fun j _ => mul_nonneg (nn c j) (xNonnegative j)) (Finset.mem_univ a)
+      exact (mul_pos edge ih).trans_le (lower.trans (weak c))
+  exact ⟨x, positive, slack⟩
 
 theorem gainsExactly_iff_reachability (M : Matrix ι ι ℚ) (nn : ∀ i j, 0 ≤ M i j)
     (boundary : lossRadius M = 1) (W : Finset ι) :
@@ -1507,69 +1618,45 @@ theorem gainsExactly_iff_reachability (M : Matrix ι ι ℚ) (nn : ∀ i j, 0 �
       have impossible : x i = 0 := by simpa [y, restrict, hi] using atI
       exact (ne_of_gt (hx i)) impossible
   · rintro ⟨sources, onlySubcritical, reaches⟩
-    obtain ⟨S, mem, closed, stable, u, zeroOn, positiveOff, uFixed⟩ :=
-      subcritical_block_and_critical_complement M nn boundary sources
-    have winnersIn (r : ι) (hr : r ∈ W) : r ∈ S := (mem r).mpr (onlySubcritical r hr)
-    have hu (r : ι) : 0 ≤ u r := by
-      by_cases h : r ∈ S
-      · simp [zeroOn r h]
-      · exact (positiveOff r h).le
-    let b (r : ι) := (if r ∈ S then (M *ᵥ u) r else 0) + (if r ∈ W then 1 else 0)
-    have hb (r : ι) : 0 ≤ b r := by
-      have term : 0 ≤ (M *ᵥ u) r := Finset.sum_nonneg fun j _ => mul_nonneg (nn r j) (hu j)
-      by_cases hs : r ∈ S <;> by_cases hw : r ∈ W <;> simp [b, hs, hw, term, add_nonneg term zero_le_one]
-    obtain ⟨y, hy, solve⟩ := stable_solve_nonnegative _ (maskedLoss_nonnegative M nn S) stable b hb
-    have yZero (r : ι) (hr : r ∉ S) : y r = 0 := by
-      have noGain : r ∉ W := fun win => hr (winnersIn r win)
-      simpa [b, Matrix.mulVec, dotProduct, maskedLoss, hr, noGain] using congrFun solve r
-    have yRestricted : restrict S y = y := by
-      funext r
-      by_cases hr : r ∈ S <;> simp [restrict, hr, yZero]
-    let x := u + y
-    have slack (r : ι) : x r - (M *ᵥ x) r = if r ∈ W then 1 else 0 := by
-      rw [Matrix.mulVec_add]
-      change u r + y r - ((M *ᵥ u) r + (M *ᵥ y) r) = _
-      by_cases hr : r ∈ S
-      · have masked := mulVec_restrict_in M S y hr
-        rw [yRestricted] at masked
-        have yRow := congrFun solve r
-        change y r = (maskedLoss M S *ᵥ y) r + b r at yRow
-        rw [← masked] at yRow
-        rw [zeroOn r hr, zero_add, yRow]
-        simp only [b, ite_eq_left hr]
-        ring
-      · have uRow : (M *ᵥ u) r = u r := by rw [← complement_rows M S u zeroOn hr, uFixed]
-        have yRow := mulVec_restrict_out M S y closed hr
-        rw [yRestricted] at yRow
-        simp [uRow, yRow, yZero r hr, show r ∉ W from fun win => hr (winnersIn r win)]
-    have xNonnegative (r : ι) : 0 ≤ x r := add_nonneg (hu r) (hy r)
-    have weak (r : ι) : (M *ᵥ x) r ≤ x r := by
-      apply sub_nonneg.mp
-      rw [slack]
-      split <;> norm_num
-    have seedPositive (r : ι) (seed : componentRadius M r = 1 ∨ r ∈ W) : 0 < x r := by
-      rcases seed with critical | win
-      · have off : r ∉ S := fun hr => (lt_irrefl (1 : ENNReal)) (critical ▸ (mem r).mp hr)
-        exact add_pos_of_pos_of_nonneg (positiveOff r off) (hy r)
-      · have h := slack r
-        rw [ite_eq_left win] at h
-        have below : 0 ≤ (M *ᵥ x) r := Finset.sum_nonneg fun j _ => mul_nonneg (nn r j) (xNonnegative j)
-        linarith
-    have positive (r : ι) : 0 < x r := by
-      obtain ⟨j, seed, path⟩ := reaches r
-      induction path with
-      | refl => exact seedPositive j seed
-      | @tail a c _ edge ih =>
-        have lower : M c a * x a ≤ (M *ᵥ x) c :=
-          Finset.single_le_sum (fun j _ => mul_nonneg (nn c j) (xNonnegative j)) (Finset.mem_univ a)
-        exact (mul_pos edge ih).trans_le (lower.trans (weak c))
+    let s : ι → ℚ := fun r => if r ∈ W then 1 else 0
+    have hs (r : ι) : 0 ≤ s r := by by_cases hr : r ∈ W <;> simp [s, hr]
+    have support : (Finset.univ.filter fun j => 0 < s j) = W := by
+      ext j
+      by_cases hj : j ∈ W <;> simp [s, hj]
+    have sub (r : ι) (hr : 0 < s r) : componentRadius M r < 1 := by
+      apply onlySubcritical r
+      by_contra h
+      simp [s, h] at hr
+    obtain ⟨x, positive, slack⟩ := realizesSlack_of_reachability M nn boundary s hs sources sub (support ▸ reaches)
     refine ⟨x, positive, ?_, ?_⟩
     · intro r hr
       have h := slack r
-      rw [ite_eq_left hr] at h
+      simp [s, hr] at h
       linarith
     · intro r hr
-      exact (sub_eq_zero.mp (by simpa [hr] using slack r)).symm
+      exact (sub_eq_zero.mp (by simpa [s, hr] using slack r)).symm
+
+theorem realizesSlack_iff_reachability (M : Matrix ι ι ℚ) (nn : ∀ i j, 0 ≤ M i j)
+    (boundary : lossRadius M = 1) (s : ι → ℚ) (hs : ∀ i, 0 ≤ s i) :
+    (∃ x, RealizesSlack M s x) ↔
+      (∀ i, componentRadius M i = 1 → NoIncomingLoss M (component M i)) ∧
+      (∀ i, 0 < s i → componentRadius M i < 1) ∧
+      ∀ i, ReachableFromGains M (Finset.univ.filter fun j => 0 < s j) i := by
+  let W := Finset.univ.filter fun j => 0 < s j
+  constructor
+  · rintro ⟨x, positive, slack⟩
+    have exact : GainsExactly M W x := by
+      refine ⟨positive, ?_, ?_⟩
+      · intro i hi
+        have pos : 0 < s i := (Finset.mem_filter.mp hi).2
+        linarith [slack i]
+      · intro i hi
+        have zero : s i = 0 := le_antisymm (not_lt.mp (by simpa [W] using hi)) (hs i)
+        linarith [slack i]
+    obtain ⟨sources, onlySubcritical, reaches⟩ := (gainsExactly_iff_reachability M nn boundary W).mp ⟨x, exact⟩
+    exact ⟨sources, fun i hi => onlySubcritical i (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩), reaches⟩
+  · rintro ⟨sources, onlySubcritical, reaches⟩
+    exact realizesSlack_of_reachability M nn boundary s hs sources onlySubcritical reaches
 
 omit [DecidableEq ι] in
 private theorem reaches_from_source_component (M : Matrix ι ι ℚ) (nn : ∀ i j, 0 ≤ M i j) (i : ι) :
@@ -1620,6 +1707,302 @@ theorem reachableFromGains_iff_source_hits (M : Matrix ι ι ℚ) (nn : ∀ i j,
     · obtain ⟨k, inside, win⟩ := hit j subcritical source
       exact ⟨k, Or.inr win, ((mem_component M j k).mp inside).2.trans path⟩
     · exact ⟨j, Or.inl critical, path⟩
+
+theorem lossRadius_le_one_of_positive_weak (M : Matrix ι ι ℚ) (nn : ∀ i j, 0 ≤ M i j)
+    (x : ι → ℚ) (positive : ∀ i, 0 < x i) (weak : ∀ i, (M *ᵥ x) i ≤ x i) :
+    lossRadius M ≤ 1 := by
+  rw [lossRadius, spectrum.spectralRadius_eq_gelfandRadius, gelfandRadius_eq_complex, ← ENNReal.ofReal_one]
+  exact ENNReal.ofReal_le_ofReal (gelfandRadius_le_of_weak_subinvariant M nn x positive weak)
+
+noncomputable def subcriticalSet (M : Matrix ι ι ℚ) : Finset ι := by
+  classical
+  exact Finset.univ.filter fun i => componentRadius M i < 1
+
+private theorem mem_subcriticalSet (M : Matrix ι ι ℚ) (i : ι) :
+    i ∈ subcriticalSet M ↔ componentRadius M i < 1 := by
+  classical
+  simp [subcriticalSet]
+
+private theorem exists_critical_of_radius_one (M : Matrix ι ι ℚ) (nn : ∀ i j, 0 ≤ M i j)
+    (boundary : lossRadius M = 1) : ∃ i, i ∉ subcriticalSet M := by
+  by_contra allSub
+  push Not at allSub
+  have union (r : ι) (_ : r ∈ (Finset.univ : Finset ι)) : component M r ⊆ Finset.univ :=
+    fun _ _ => Finset.mem_univ _
+  have sub (r : ι) (_ : r ∈ (Finset.univ : Finset ι)) : componentRadius M r < 1 :=
+    (mem_subcriticalSet M r).mp (allSub r)
+  have stable := radius_mask_lt_of_components M nn Finset.univ union sub
+  have fullMask : maskedLoss M Finset.univ = M := by ext i j; simp [maskedLoss]
+  rw [fullMask, boundary] at stable
+  exact lt_irrefl _ stable
+
+private theorem stable_unique_solve (M : Matrix ι ι ℚ) (stable : lossRadius M < 1)
+    {x b : ι → ℚ} (h : (1 - M) *ᵥ x = b) : x = (1 - M)⁻¹ *ᵥ b := by
+  have inv : (1 - M)⁻¹ * (1 - M) = 1 :=
+    Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (det_one_sub_ne_zero M stable))
+  rw [← h, Matrix.mulVec_mulVec, inv, Matrix.one_mulVec]
+
+theorem realizesSlack_exactScale_iff (M : Matrix ι ι ℚ) (nn : ∀ i j, 0 ≤ M i j)
+    (boundary : lossRadius M = 1) (s : ι → ℚ) (hs : ∀ i, 0 ≤ s i)
+    (sources : ∀ i, componentRadius M i = 1 → NoIncomingLoss M (component M i))
+    (onlySubcritical : ∀ i, 0 < s i → componentRadius M i < 1)
+    (reaches : ∀ i, ReachableFromGains M (Finset.univ.filter fun j => 0 < s j) i)
+    (c : ℚ) (cPos : 0 < c) :
+    (∃ x, RealizesSlack M (c • s) x ∧ ∑ i, x i = 1) ↔
+      c * ∑ i, ((1 - maskedLoss M (subcriticalSet M))⁻¹ *ᵥ s) i < 1 := by
+  classical
+  obtain ⟨S, mem, closed, stable, u, zeroOn, positiveOff, uFixed⟩ :=
+    subcritical_block_and_critical_complement M nn boundary sources
+  have sameS : S = subcriticalSet M := by
+    ext i
+    rw [mem i, mem_subcriticalSet M i]
+  rw [← sameS]
+  let y₀ := (1 - maskedLoss M S)⁻¹ *ᵥ s
+  have sZeroOff (r : ι) (hr : r ∉ S) : s r = 0 := by
+    by_contra h
+    exact hr ((mem r).mpr (onlySubcritical r (lt_of_le_of_ne (hs r) (Ne.symm h))))
+  have hy₀_ex := stable_solve_nonnegative _ (maskedLoss_nonnegative M nn S) stable s hs
+  obtain ⟨y₀', hy₀'_nn, hy₀'_eq⟩ := hy₀_ex
+  have y₀_eq_y₀' : y₀ = y₀' := by
+    apply (stable_unique_solve _ stable _).symm
+    rw [Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_iff_eq_add]
+    simpa [add_comm] using hy₀'_eq
+  have hy₀ (r : ι) : 0 ≤ y₀ r := y₀_eq_y₀' ▸ hy₀'_nn r
+  have y₀_solve : y₀ = maskedLoss M S *ᵥ y₀ + s := y₀_eq_y₀' ▸ hy₀'_eq
+  have y₀_kernel : (1 - maskedLoss M S) *ᵥ y₀ = s := by
+    rw [Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_iff_eq_add]
+    simpa [add_comm] using y₀_solve
+  have y₀Zero (r : ι) (hr : r ∉ S) : y₀ r = 0 := by
+    simpa [Matrix.mulVec, dotProduct, maskedLoss, hr, sZeroOff r hr] using congrFun y₀_solve r
+  have y₀Restricted : restrict S y₀ = y₀ := by
+    funext r
+    by_cases hr : r ∈ S <;> simp [restrict, hr, y₀Zero]
+  have y₀Slack (r : ι) : y₀ r - (M *ᵥ y₀) r = s r := by
+    by_cases hr : r ∈ S
+    · have masked := mulVec_restrict_in M S y₀ hr
+      rw [y₀Restricted] at masked
+      have row := congrFun y₀_solve r
+      change y₀ r = (maskedLoss M S *ᵥ y₀) r + s r at row
+      rw [← masked] at row
+      linarith
+    · have row := mulVec_restrict_out M S y₀ closed hr
+      rw [y₀Restricted] at row
+      simp [row, y₀Zero r hr, sZeroOff r hr]
+  obtain ⟨k, hk⟩ := exists_critical_of_radius_one M nn boundary
+  rw [← sameS] at hk
+  constructor
+  · rintro ⟨x, ⟨positive, slack⟩, sumOne⟩
+    let xS := restrict S x
+    let xT := restrict Sᶜ x
+    have xSplit : x = xS + xT := by
+      funext r
+      by_cases hr : r ∈ S <;> simp [xS, xT, restrict, hr]
+    let bT (r : ι) := if r ∈ S then (M *ᵥ xT) r else 0
+    have hbT (r : ι) : 0 ≤ bT r := by
+      by_cases hr : r ∈ S
+      · simp only [bT, hr, ↓reduceIte]
+        exact Finset.sum_nonneg fun j _ =>
+          mul_nonneg (nn r j) (by by_cases hj : j ∈ Sᶜ <;> simp [xT, restrict, hj, (positive j).le])
+      · simp [bT, hr]
+    have diffEq : (1 - maskedLoss M S) *ᵥ (xS - c • y₀) = bT := by
+      rw [Matrix.mulVec_sub, Matrix.mulVec_smul, y₀_kernel]
+      funext r
+      by_cases hr : r ∈ S
+      · have mSplit : (M *ᵥ x) r = (maskedLoss M S *ᵥ x) r + (M *ᵥ xT) r := by
+          have h1 : (M *ᵥ x) r = (M *ᵥ xS) r + (M *ᵥ xT) r := by
+            rw [xSplit, Matrix.mulVec_add]; rfl
+          rw [h1, mulVec_restrict_in M S x hr]
+        have xRow : (1 - maskedLoss M S) *ᵥ xS = fun q => xS q - (maskedLoss M S *ᵥ xS) q := by
+          rw [Matrix.sub_mulVec, Matrix.one_mulVec]; rfl
+        have mSame : (maskedLoss M S *ᵥ xS) r = (maskedLoss M S *ᵥ x) r := by
+          apply Finset.sum_congr rfl
+          intro j _
+          by_cases hj : j ∈ S <;> simp [maskedLoss, xS, restrict, hr, hj]
+        have hRow := congrFun xRow r
+        have hSlack := slack r
+        simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, bT, hr, ↓reduceIte] at hRow hSlack ⊢
+        rw [hRow, mSame]
+        simp only [xS, restrict, hr, ↓reduceIte]
+        linarith
+      · have zeroMask : (maskedLoss M S *ᵥ xS) r = 0 := by
+          simp [Matrix.mulVec, dotProduct, maskedLoss, hr]
+        simp [Matrix.sub_mulVec, Matrix.one_mulVec, xS, restrict, hr, zeroMask, sZeroOff r hr, bT]
+    obtain ⟨w, hw, wEq⟩ := stable_solve_nonnegative _ (maskedLoss_nonnegative M nn S) stable bT hbT
+    have diffNonneg (r : ι) : 0 ≤ (xS - c • y₀) r := by
+      have eq1 : xS - c • y₀ = (1 - maskedLoss M S)⁻¹ *ᵥ bT := stable_unique_solve _ stable diffEq
+      have eq2 : w = (1 - maskedLoss M S)⁻¹ *ᵥ bT := by
+        apply stable_unique_solve _ stable
+        rw [Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_iff_eq_add]
+        simpa [add_comm] using wEq
+      rw [eq1, ← eq2]
+      exact hw r
+    have leS (r : ι) : c * y₀ r ≤ xS r := by
+      have h := diffNonneg r
+      simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sub_nonneg] at h
+      exact h
+    have sumBound : c * ∑ i, y₀ i ≤ ∑ i, xS i := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_le_sum fun i _ => leS i
+    have xT_nonneg (i : ι) : 0 ≤ xT i := by
+      by_cases hi : i ∈ Sᶜ <;> simp [xT, restrict, hi, (positive i).le]
+    have xT_pos : 0 < ∑ i, xT i := by
+      have hk' : k ∈ Sᶜ := Finset.mem_compl.mpr hk
+      have lower : xT k ≤ ∑ i, xT i := Finset.single_le_sum (fun i _ => xT_nonneg i) (Finset.mem_univ k)
+      have posK : 0 < xT k := by simpa [xT, restrict, hk'] using positive k
+      exact posK.trans_le lower
+    have totalSplit : ∑ i, x i = (∑ i, xS i) + ∑ i, xT i := by
+      rw [← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl
+      intro i _
+      exact congrFun xSplit i
+    change c * ∑ i, y₀ i < 1
+    linarith
+  · intro bound
+    have hu (r : ι) : 0 ≤ u r := by
+      by_cases h : r ∈ S
+      · simp [zeroOn r h]
+      · exact (positiveOff r h).le
+    let b₀ (r : ι) := if r ∈ S then (M *ᵥ u) r else 0
+    have hb₀ (r : ι) : 0 ≤ b₀ r := by
+      by_cases hr : r ∈ S
+      · simp only [b₀, hr, ↓reduceIte]
+        exact Finset.sum_nonneg fun j _ => mul_nonneg (nn r j) (hu j)
+      · simp [b₀, hr]
+    obtain ⟨yu, hyu, yuSolve⟩ := stable_solve_nonnegative _ (maskedLoss_nonnegative M nn S) stable b₀ hb₀
+    have yuZero (r : ι) (hr : r ∉ S) : yu r = 0 := by
+      simpa [b₀, Matrix.mulVec, dotProduct, maskedLoss, hr] using congrFun yuSolve r
+    have yuRestricted : restrict S yu = yu := by
+      funext r
+      by_cases hr : r ∈ S <;> simp [restrict, hr, yuZero]
+    let x₀ := u + yu
+    have hx₀ (r : ι) : 0 ≤ x₀ r := add_nonneg (hu r) (hyu r)
+    have x₀Fixed (r : ι) : x₀ r - (M *ᵥ x₀) r = 0 := by
+      rw [Matrix.mulVec_add]
+      change u r + yu r - ((M *ᵥ u) r + (M *ᵥ yu) r) = 0
+      by_cases hr : r ∈ S
+      · have masked := mulVec_restrict_in M S yu hr
+        rw [yuRestricted] at masked
+        have row := congrFun yuSolve r
+        change yu r = (maskedLoss M S *ᵥ yu) r + b₀ r at row
+        rw [← masked] at row
+        rw [zeroOn r hr, zero_add, row]
+        simp only [b₀, hr, ↓reduceIte]
+        ring
+      · have uRow : (M *ᵥ u) r = u r := by rw [← complement_rows M S u zeroOn hr, uFixed]
+        have yRow := mulVec_restrict_out M S yu closed hr
+        rw [yuRestricted] at yRow
+        simp [uRow, yRow, yuZero r hr]
+    have mass₀Pos : 0 < ∑ i, x₀ i := by
+      have lower : x₀ k ≤ ∑ i, x₀ i := Finset.single_le_sum (fun i _ => hx₀ i) (Finset.mem_univ k)
+      have posK : 0 < x₀ k := add_pos_of_pos_of_nonneg (positiveOff k hk) (hyu k)
+      exact posK.trans_le lower
+    let t := (1 - c * ∑ i, y₀ i) / ∑ i, x₀ i
+    have tPos : 0 < t := div_pos (sub_pos.mpr bound) mass₀Pos
+    let x := t • x₀ + c • y₀
+    have hx (r : ι) : 0 ≤ x r :=
+      add_nonneg (mul_nonneg tPos.le (hx₀ r)) (mul_nonneg cPos.le (hy₀ r))
+    have xSlack (r : ι) : x r - (M *ᵥ x) r = (c • s) r := by
+      rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul]
+      change t * x₀ r + c * y₀ r - (t * (M *ᵥ x₀) r + c * (M *ᵥ y₀) r) = c * s r
+      have h0 := x₀Fixed r
+      have h1 := y₀Slack r
+      linear_combination t * h0 + c * h1
+    have weak (r : ι) : (M *ᵥ x) r ≤ x r := by
+      have h := xSlack r
+      have hcs : 0 ≤ (c • s) r := mul_nonneg cPos.le (hs r)
+      linarith
+    have seedPositive (r : ι)
+        (seed : componentRadius M r = 1 ∨ r ∈ Finset.univ.filter fun j => 0 < s j) : 0 < x r := by
+      rcases seed with critical | win
+      · have off : r ∉ S := fun hr => (lt_irrefl (1 : ENNReal)) (critical ▸ (mem r).mp hr)
+        have txPos : 0 < t * x₀ r := mul_pos tPos (add_pos_of_pos_of_nonneg (positiveOff r off) (hyu r))
+        exact add_pos_of_pos_of_nonneg txPos (mul_nonneg cPos.le (hy₀ r))
+      · have pos : 0 < s r := (Finset.mem_filter.mp win).2
+        have h := xSlack r
+        have hcs : 0 < (c • s) r := mul_pos cPos pos
+        have below : 0 ≤ (M *ᵥ x) r := Finset.sum_nonneg fun j _ => mul_nonneg (nn r j) (hx j)
+        linarith
+    have positive (r : ι) : 0 < x r := by
+      obtain ⟨j, seed, path⟩ := reaches r
+      induction path with
+      | refl => exact seedPositive j seed
+      | @tail a d _ edge ih =>
+        have lower : M d a * x a ≤ (M *ᵥ x) d :=
+          Finset.single_le_sum (fun j _ => mul_nonneg (nn d j) (hx j)) (Finset.mem_univ a)
+        exact (mul_pos edge ih).trans_le (lower.trans (weak d))
+    refine ⟨x, ⟨positive, xSlack⟩, ?_⟩
+    have sumX : ∑ i, x i = t * (∑ i, x₀ i) + c * ∑ i, y₀ i := by
+      simp only [x, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib, ← Finset.mul_sum]
+    rw [sumX]
+    dsimp [t]
+    rw [div_mul_cancel₀ _ (ne_of_gt mass₀Pos)]
+    ring
+
+theorem weakRealizesSlack_iff_reachable_subcritical (M : Matrix ι ι ℚ) (nn : ∀ i j, 0 ≤ M i j)
+    (s : ι → ℚ) (hs : ∀ i, 0 ≤ s i) :
+    (∃ x : ι → ℚ, (∀ i, 0 ≤ x i) ∧ ∀ i, x i - (M *ᵥ x) i = s i) ↔
+      ∀ j, 0 < s j → ∀ i, LossReach M j i → componentRadius M i < 1 := by
+  classical
+  let R := Finset.univ.filter fun i => ∃ j, 0 < s j ∧ LossReach M j i
+  have memR (i : ι) : i ∈ R ↔ ∃ j, 0 < s j ∧ LossReach M j i := by simp [R]
+  have closedR : ClosedForLosses M R := by
+    intro j hj i hi
+    by_contra h
+    obtain ⟨k, hsk, path⟩ := (memR j).mp hj
+    exact hi ((memR i).mpr ⟨k, hsk, path.tail (lt_of_le_of_ne (nn i j) (Ne.symm h))⟩)
+  have unionR (r : ι) (hr : r ∈ R) : component M r ⊆ R := by
+    intro q hq
+    obtain ⟨k, hsk, path⟩ := (memR r).mp hr
+    exact (memR q).mpr ⟨k, hsk, path.trans ((mem_component M r q).mp hq).1⟩
+  constructor
+  · rintro ⟨x, hx, slack⟩ j hsj i path
+    have weak (r : ι) : (M *ᵥ x) r ≤ x r := by linarith [slack r, hs r]
+    have attJ : AttainableSlack M j := ⟨x, hx, weak, by linarith [slack j]⟩
+    have attI : AttainableSlack M i := by
+      induction path with
+      | refl => exact attJ
+      | tail _ edge ih => exact slack_follows_edge M nn ih edge
+    obtain ⟨closedA, stableA⟩ := slackRows_closed_subcritical M nn
+    have compSub : component M i ⊆ slackRows M := by
+      intro q hq
+      have travel : LossReach M i q := ((mem_component M i q).mp hq).1
+      have attQ : AttainableSlack M q := by
+        clear hq
+        induction travel with
+        | refl => exact attI
+        | tail _ edge ih => exact slack_follows_edge M nn ih edge
+      exact (mem_slackRows M q).mpr attQ
+    have entryLe (a b : ι) : maskedLoss M (component M i) a b ≤ maskedLoss M (slackRows M) a b := by
+      by_cases h : a ∈ component M i ∧ b ∈ component M i
+      · simp [maskedLoss, h, compSub h.1, compSub h.2]
+      · simp only [maskedLoss, h, ↓reduceIte]
+        exact maskedLoss_nonnegative M nn (slackRows M) a b
+    exact (lossRadius_mono _ _ (maskedLoss_nonnegative M nn _) entryLe).trans_lt stableA
+  · intro sub
+    have subR (r : ι) (hr : r ∈ R) : componentRadius M r < 1 := by
+      obtain ⟨j, hsj, path⟩ := (memR r).mp hr
+      exact sub j hsj r path
+    have stableR := radius_mask_lt_of_components M nn R unionR subR
+    obtain ⟨y, hy, solve⟩ := stable_solve_nonnegative _ (maskedLoss_nonnegative M nn R) stableR s hs
+    have sZeroOff (r : ι) (hr : r ∉ R) : s r = 0 := by
+      by_contra h
+      exact hr ((memR r).mpr ⟨r, lt_of_le_of_ne (hs r) (Ne.symm h), .refl⟩)
+    have yZero (r : ι) (hr : r ∉ R) : y r = 0 := by
+      simpa [Matrix.mulVec, dotProduct, maskedLoss, hr, sZeroOff r hr] using congrFun solve r
+    have yRestricted : restrict R y = y := by
+      funext r
+      by_cases hr : r ∈ R <;> simp [restrict, hr, yZero]
+    refine ⟨y, hy, fun r => ?_⟩
+    by_cases hr : r ∈ R
+    · have masked := mulVec_restrict_in M R y hr
+      rw [yRestricted] at masked
+      have row := congrFun solve r
+      change y r = (maskedLoss M R *ᵥ y) r + s r at row
+      rw [← masked] at row
+      linarith
+    · have row := mulVec_restrict_out M R y closedR hr
+      rw [yRestricted] at row
+      simp [row, yZero r hr, sZeroOff r hr]
 
 end Components
 
@@ -1721,6 +2104,217 @@ theorem someFullSupportExactWinners_iff {n : ℕ} (profile : Profile n)
       rw [advantage_eq_slack _ _ _ (gains i), mulVec_normalize, tie i hi]
       simp [lottery, normalizeLottery]
 
+def winnerSet {n : ℕ} (g : People n → ℚ) : Finset (People n) :=
+  Finset.univ.filter fun i => 0 < g i
+
+def RealizesScaledGains {n : ℕ} (profile : Profile n) (g : People n → ℚ) (lottery : Lottery n) : Prop :=
+  (∀ i, 0 < lottery.probability i) ∧ ∃ c : ℚ, 0 < c ∧ ∀ i, advantage profile lottery.probability i = c * g i
+
+theorem someFullSupportScaledGains_iff_exactWinners {n : ℕ} (profile : Profile n)
+    (gains : ∀ i, 0 < marginalGain profile i) (boundary : lossRadius (normalizedLoss profile) = 1)
+    (g : People n → ℚ) (nonnegative : ∀ i, 0 ≤ g i) :
+    (∃ lottery, RealizesScaledGains profile g lottery) ↔
+      ∃ lottery, ExactWinners profile (winnerSet g) lottery := by
+  constructor
+  · rintro ⟨lottery, positive, c, cPos, scaled⟩
+    refine ⟨lottery, positive, ?_, ?_⟩
+    · intro i hi
+      rw [scaled i]
+      exact mul_pos cPos (Finset.mem_filter.mp hi).2
+    · intro i hi
+      have zero : g i = 0 := le_antisymm (not_lt.mp (by simpa [winnerSet] using hi)) (nonnegative i)
+      rw [scaled i, zero, mul_zero]
+  · intro feasible
+    have nn := normalizedLoss_nonnegative profile gains
+    obtain ⟨sources, onlySubcritical, hits⟩ :=
+      (someFullSupportExactWinners_iff profile gains boundary (winnerSet g)).mp feasible
+    have reaches := (reachableFromGains_iff_source_hits _ nn boundary (winnerSet g)).mpr hits
+    let s : People n → ℚ := fun i => g i / marginalGain profile i
+    have hs (i : People n) : 0 ≤ s i := div_nonneg (nonnegative i) (gains i).le
+    have sameWinners : (Finset.univ.filter fun j => 0 < s j) = winnerSet g := by
+      ext j
+      simp [s, winnerSet, div_pos_iff_of_pos_right (gains j)]
+    have sub (i : People n) (hi : 0 < s i) : componentRadius (normalizedLoss profile) i < 1 :=
+      onlySubcritical i (sameWinners ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩)
+    obtain ⟨x, positive, slack⟩ :=
+      (realizesSlack_iff_reachability _ nn boundary s hs).mpr ⟨sources, sub, sameWinners.symm ▸ reaches⟩
+    have mass : 0 < total x := by
+      rw [total_eq_sum]
+      exact Finset.sum_pos (fun i _ => positive i) Finset.univ_nonempty
+    let lottery := normalizeLottery x (fun i => (positive i).le) mass
+    refine ⟨lottery, fun i => div_pos (positive i) mass, 1 / total x, div_pos one_pos mass, fun i => ?_⟩
+    rw [advantage_eq_slack _ _ _ (gains i), mulVec_normalize]
+    change (x i / total x - (normalizedLoss profile *ᵥ x) i / total x) * marginalGain profile i =
+      1 / total x * g i
+    rw [← sub_div, slack i]
+    dsimp [s]
+    have hgain : marginalGain profile i ≠ 0 := ne_of_gt (gains i)
+    have hmass : total x ≠ 0 := ne_of_gt mass
+    field_simp [hgain, hmass]
+
+theorem someFullSupportScaledGains_iff {n : ℕ} (profile : Profile n)
+    (gains : ∀ i, 0 < marginalGain profile i) (boundary : lossRadius (normalizedLoss profile) = 1)
+    (g : People n → ℚ) (nonnegative : ∀ i, 0 ≤ g i) :
+    (∃ lottery, RealizesScaledGains profile g lottery) ↔
+      (∀ i, componentRadius (normalizedLoss profile) i = 1 →
+        NoIncomingLoss (normalizedLoss profile) (component (normalizedLoss profile) i)) ∧
+      (∀ i, 0 < g i → componentRadius (normalizedLoss profile) i < 1) ∧
+      ∀ i, componentRadius (normalizedLoss profile) i < 1 →
+        NoIncomingLoss (normalizedLoss profile) (component (normalizedLoss profile) i) →
+        ∃ j ∈ component (normalizedLoss profile) i, 0 < g j := by
+  rw [someFullSupportScaledGains_iff_exactWinners profile gains boundary g nonnegative,
+    someFullSupportExactWinners_iff profile gains boundary (winnerSet g)]
+  simp [winnerSet]
+
+theorem no_fullSupport_weak_of_radius_gt_one {n : ℕ} (profile : Profile n)
+    (gains : ∀ i, 0 < marginalGain profile i) (supercritical : 1 < lossRadius (normalizedLoss profile)) :
+    ¬ ∃ lottery : Lottery n, (∀ i, 0 < lottery.probability i) ∧
+      ∀ i, 0 ≤ advantage profile lottery.probability i := by
+  rintro ⟨lottery, positive, weak⟩
+  have weakRows (i : People n) : (normalizedLoss profile *ᵥ lottery.probability) i ≤ lottery.probability i := by
+    have h := weak i
+    rwa [advantage_eq_slack _ _ _ (gains i), mul_nonneg_iff_of_pos_right (gains i), sub_nonneg] at h
+  have bound := lossRadius_le_one_of_positive_weak _ (normalizedLoss_nonnegative profile gains)
+    lottery.probability positive weakRows
+  exact not_lt_of_ge bound supercritical
+
+noncomputable def minimumGainMass {n : ℕ} (profile : Profile n) (g : People n → ℚ) : ℚ :=
+  total ((1 - maskedLoss (normalizedLoss profile) (subcriticalSet (normalizedLoss profile)))⁻¹ *ᵥ
+    fun i => g i / marginalGain profile i)
+
+theorem fullSupport_exactScale_iff {n : ℕ} (profile : Profile n)
+    (gains : ∀ i, 0 < marginalGain profile i) (boundary : lossRadius (normalizedLoss profile) = 1)
+    (g : People n → ℚ) (nonnegative : ∀ i, 0 ≤ g i)
+    (feasible : ∃ lottery, ExactWinners profile (winnerSet g) lottery)
+    (c : ℚ) (cPos : 0 < c) :
+    (∃ lottery : Lottery n, (∀ i, 0 < lottery.probability i) ∧
+      ∀ i, advantage profile lottery.probability i = c * g i) ↔
+      c * minimumGainMass profile g < 1 := by
+  have nn := normalizedLoss_nonnegative profile gains
+  obtain ⟨sources, onlySubcritical, hits⟩ :=
+    (someFullSupportExactWinners_iff profile gains boundary (winnerSet g)).mp feasible
+  have reaches := (reachableFromGains_iff_source_hits _ nn boundary (winnerSet g)).mpr hits
+  let s : People n → ℚ := fun i => g i / marginalGain profile i
+  have hs (i : People n) : 0 ≤ s i := div_nonneg (nonnegative i) (gains i).le
+  have sameWinners : (Finset.univ.filter fun j => 0 < s j) = winnerSet g := by
+    ext j
+    simp [s, winnerSet, div_pos_iff_of_pos_right (gains j)]
+  have sub (i : People n) (hi : 0 < s i) : componentRadius (normalizedLoss profile) i < 1 :=
+    onlySubcritical i (sameWinners ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩)
+  rw [minimumGainMass, total_eq_sum]
+  rw [← realizesSlack_exactScale_iff _ nn boundary s hs sources sub (sameWinners.symm ▸ reaches) c cPos]
+  constructor
+  · rintro ⟨lottery, positive, scaled⟩
+    refine ⟨lottery.probability, ⟨positive, fun i => ?_⟩, ?_⟩
+    · have h := scaled i
+      rw [advantage_eq_slack _ _ _ (gains i)] at h
+      have hgain : marginalGain profile i ≠ 0 := ne_of_gt (gains i)
+      simp only [Pi.smul_apply, smul_eq_mul, s]
+      field_simp [hgain]
+      linarith
+    · rw [← total_eq_sum]
+      exact lottery.normalized
+  · rintro ⟨x, ⟨positive, slack⟩, sumOne⟩
+    let lottery : Lottery n := ⟨x, fun i => (positive i).le, by rw [total_eq_sum]; exact sumOne⟩
+    refine ⟨lottery, positive, fun i => ?_⟩
+    rw [advantage_eq_slack _ _ _ (gains i)]
+    change (x i - (normalizedLoss profile *ᵥ x) i) * marginalGain profile i = c * g i
+    rw [slack i]
+    simp only [Pi.smul_apply, smul_eq_mul, s]
+    have hgain : marginalGain profile i ≠ 0 := ne_of_gt (gains i)
+    field_simp [hgain]
+
+def WeakExactWinners {n : ℕ} (profile : Profile n) (W : Finset (People n)) (lottery : Lottery n) : Prop :=
+  (∀ i ∈ W, 0 < advantage profile lottery.probability i) ∧
+    ∀ i ∉ W, advantage profile lottery.probability i = 0
+
+def WeakRealizesScaledGains {n : ℕ} (profile : Profile n) (g : People n → ℚ) (lottery : Lottery n) : Prop :=
+  ∃ c : ℚ, 0 < c ∧ ∀ i, advantage profile lottery.probability i = c * g i
+
+theorem someWeakScaledGains_iff {n : ℕ} (profile : Profile n)
+    (gains : ∀ i, 0 < marginalGain profile i)
+    (g : People n → ℚ) (nonnegative : ∀ i, 0 ≤ g i) (someGain : ∃ i, 0 < g i) :
+    (∃ lottery, WeakRealizesScaledGains profile g lottery) ↔
+      ∀ j, 0 < g j → ∀ i, LossReach (normalizedLoss profile) j i →
+        componentRadius (normalizedLoss profile) i < 1 := by
+  have nn := normalizedLoss_nonnegative profile gains
+  let s : People n → ℚ := fun i => g i / marginalGain profile i
+  have hs (i : People n) : 0 ≤ s i := div_nonneg (nonnegative i) (gains i).le
+  have posIff (j : People n) : 0 < s j ↔ 0 < g j := div_pos_iff_of_pos_right (gains j)
+  constructor
+  · rintro ⟨lottery, c, cPos, scaled⟩ j hgj i path
+    have slack (r : People n) :
+        lottery.probability r - (normalizedLoss profile *ᵥ lottery.probability) r = c * s r := by
+      have h := scaled r
+      rw [advantage_eq_slack _ _ _ (gains r)] at h
+      have hgain : marginalGain profile r ≠ 0 := ne_of_gt (gains r)
+      dsimp [s]
+      field_simp [hgain]
+      linarith
+    have hcs (r : People n) : 0 ≤ c * s r := mul_nonneg cPos.le (hs r)
+    have h := (weakRealizesSlack_iff_reachable_subcritical _ nn (fun r => c * s r) hcs).mp
+      ⟨lottery.probability, lottery.nonnegative, slack⟩
+    exact h j (mul_pos cPos ((posIff j).mpr hgj)) i path
+  · intro sub
+    have subS (j : People n) (hsj : 0 < s j) (i : People n) (path : LossReach (normalizedLoss profile) j i) :
+        componentRadius (normalizedLoss profile) i < 1 := sub j ((posIff j).mp hsj) i path
+    obtain ⟨x, hx, slack⟩ := (weakRealizesSlack_iff_reachable_subcritical _ nn s hs).mpr subS
+    obtain ⟨k, hgk⟩ := someGain
+    have xkPos : 0 < x k := by
+      have hsk : 0 < s k := (posIff k).mpr hgk
+      have below : 0 ≤ (normalizedLoss profile *ᵥ x) k :=
+        Finset.sum_nonneg fun j _ => mul_nonneg (nn k j) (hx j)
+      linarith [slack k]
+    have mass : 0 < total x := by
+      rw [total_eq_sum]
+      exact xkPos.trans_le (Finset.single_le_sum (fun i _ => hx i) (Finset.mem_univ k))
+    let lottery := normalizeLottery x hx mass
+    refine ⟨lottery, 1 / total x, div_pos one_pos mass, fun i => ?_⟩
+    rw [advantage_eq_slack _ _ _ (gains i), mulVec_normalize]
+    change (x i / total x - (normalizedLoss profile *ᵥ x) i / total x) * marginalGain profile i =
+      1 / total x * g i
+    rw [← sub_div, slack i]
+    dsimp [s]
+    have hgain : marginalGain profile i ≠ 0 := ne_of_gt (gains i)
+    have hmass : total x ≠ 0 := ne_of_gt mass
+    field_simp [hgain, hmass]
+
+theorem someWeakExactWinners_iff {n : ℕ} (profile : Profile n)
+    (gains : ∀ i, 0 < marginalGain profile i)
+    (W : Finset (People n)) (nonempty : W.Nonempty) :
+    (∃ lottery, WeakExactWinners profile W lottery) ↔
+      ∀ j ∈ W, ∀ i, LossReach (normalizedLoss profile) j i →
+        componentRadius (normalizedLoss profile) i < 1 := by
+  classical
+  constructor
+  · rintro ⟨lottery, strict, tie⟩ j hj i path
+    let g : People n → ℚ := fun r => advantage profile lottery.probability r
+    have hnn (r : People n) : 0 ≤ g r := by
+      by_cases hr : r ∈ W
+      · exact (strict r hr).le
+      · exact (tie r hr).ge
+    have someGain : ∃ r, 0 < g r := ⟨j, strict j hj⟩
+    have realized : ∃ l, WeakRealizesScaledGains profile g l :=
+      ⟨lottery, 1, one_pos, fun r => by simp [g]⟩
+    exact (someWeakScaledGains_iff profile gains g hnn someGain).mp realized j (strict j hj) i path
+  · intro sub
+    let g : People n → ℚ := fun r => if r ∈ W then 1 else 0
+    have hnn (r : People n) : 0 ≤ g r := by by_cases hr : r ∈ W <;> simp [g, hr]
+    obtain ⟨w₀, hw₀⟩ := nonempty
+    have someGain : ∃ r, 0 < g r := ⟨w₀, by simp [g, hw₀]⟩
+    have subG (j : People n) (hgj : 0 < g j) (i : People n) (path : LossReach (normalizedLoss profile) j i) :
+        componentRadius (normalizedLoss profile) i < 1 := by
+      apply sub j _ i path
+      by_contra h
+      simp [g, h] at hgj
+    obtain ⟨lottery, c, cPos, scaled⟩ := (someWeakScaledGains_iff profile gains g hnn someGain).mpr subG
+    refine ⟨lottery, ?_, ?_⟩
+    · intro i hi
+      rw [scaled i]
+      simpa [g, hi] using mul_pos cPos one_pos
+    · intro i hi
+      simp [scaled i, g, hi]
+
 def twoSubcriticalPeople : Profile 2 where
   contribution proposer participant :=
     if proposer = 0 then (if participant = 1 then 1 else 0)
@@ -1756,6 +2350,25 @@ theorem onlyThirdGains_payoffs :
     advantage twoSubcriticalPeople onlyThirdGainsLottery.probability 1 = 0 ∧
     advantage twoSubcriticalPeople onlyThirdGainsLottery.probability 2 = 3 / 5 ∧
     advantage twoSubcriticalPeople onlyThirdGainsLottery.probability 3 = 0 := by decide +kernel
+
+def twoToOneGains : People 2 → ℚ :=
+  fun i => if i = 2 then 2 else if i = 3 then 1 else 0
+
+def twoToOneLottery : Lottery 2 where
+  probability i := if i = 3 then 2 / 11 else 3 / 11
+  nonnegative := by decide +kernel
+  normalized := by decide +kernel
+
+theorem twoToOneGains_realized :
+    RealizesScaledGains twoSubcriticalPeople twoToOneGains twoToOneLottery := by
+  refine ⟨by decide +kernel, 3 / 11, by norm_num, ?_⟩
+  decide +kernel
+
+theorem twoToOneGains_payoffs :
+    advantage twoSubcriticalPeople twoToOneLottery.probability 0 = 0 ∧
+    advantage twoSubcriticalPeople twoToOneLottery.probability 1 = 0 ∧
+    advantage twoSubcriticalPeople twoToOneLottery.probability 2 = 6 / 11 ∧
+    advantage twoSubcriticalPeople twoToOneLottery.probability 3 = 3 / 11 := by decide +kernel
 
 theorem isolatedSubcriticalPerson_must_gain (W : Finset (People 1)) (lottery : Lottery 1)
     (preferred : ExactWinners boundaryWithGain W lottery) : 2 ∈ W := by
@@ -1874,10 +2487,22 @@ theorem zeroRequired_example_incoming_critical_component :
 #print axioms fullSupport_componentPayoffs_iff
 #print axioms critical_person_ties_of_weak_preference
 #print axioms gainsExactly_iff_reachability
+#print axioms realizesSlack_iff_reachability
 #print axioms reachableFromGains_iff_source_hits
 #print axioms someFullSupportExactWinners_iff
+#print axioms someFullSupportScaledGains_iff_exactWinners
+#print axioms someFullSupportScaledGains_iff
+#print axioms lossRadius_le_one_of_positive_weak
+#print axioms no_fullSupport_weak_of_radius_gt_one
+#print axioms realizesSlack_exactScale_iff
+#print axioms fullSupport_exactScale_iff
+#print axioms weakRealizesSlack_iff_reachable_subcritical
+#print axioms someWeakScaledGains_iff
+#print axioms someWeakExactWinners_iff
 #print axioms onlyThirdGains
 #print axioms onlyThirdGains_payoffs
+#print axioms twoToOneGains_realized
+#print axioms twoToOneGains_payoffs
 #print axioms isolatedSubcriticalPerson_must_gain
 #print axioms twoSubcriticalPeople_payoffs
 #print axioms twoSubcriticalPeople_radius_and_components
