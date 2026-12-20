@@ -122,6 +122,29 @@ For the forward implication, Lean rescales the matrix by the diagonal of the str
 
 Lean checks the spectral bound for the existing proposer-dependent witness and verifies that the reciprocal-loss control has radius at least one. The strict inequality rules out the boundary `ρ(M) = 1`.
 
+## Weak preference at radius one
+
+Keep positive extra proposer gains. A lottery `p` gives everyone weak preference and someone strict preference when `Mp ≤ p` componentwise with strict inequality in at least one row. A lottery may assign zero probability to some people. At `ρ(M) = 1`, strict improvement for everyone is impossible, but a gain for at least one person depends on the loss graph.
+
+**Exact condition.** Lean proves that a weakly unanimous lottery with at least one strict gain exists exactly when there is a nonempty set `S` with both properties below.
+
+- **No losses leave `S`.** For every proposer `j` in `S` and affected person `i` outside `S`, `M_ij = 0`.
+- **The loss block on `S` has radius below one.** The Lean statement uses the matrix with every entry outside `S × S` set to zero. These added zero rows and columns do not affect whether the radius is below one.
+
+At radius one this set must be proper. Thus a strongly connected loss graph permits no strict gain under weak unanimity. The condition itself applies to any nonnegative normalized loss matrix, even away from radius one.
+
+For necessity, take the set of rows at which strict slack can be attained by some nonnegative vector satisfying `Mx ≤ x`. If a row has slack, reducing that person’s weight slightly preserves the weak inequalities and creates slack at any row reached by a positive outgoing loss. The attainable set is therefore closed. Adding a witness for each attainable row gives strict slack on the whole set at once. After restricting to that block, the strict spectral criterion gives radius below one. Conversely, take a strict vector for a closed subcritical block, extend it by zero, and normalize. The people on the block gain strictly and everyone outside it breaks even. The closed block need not be the entire support of every lottery that yields a gain.
+
+Lean checks three boundary cases, each with radius exactly one.
+
+| Model | What weak unanimity allows |
+| --- | --- |
+| Reciprocal-loss control | Every weakly unanimous lottery leaves everyone indifferent. The third person must receive zero proposer probability. |
+| Reciprocal pair and a third person with no losses to or from the pair | Equal proposer probabilities leave the pair indifferent and give the third person an expected gain of `2/3`. |
+| Reciprocal pair, a third person whose proposals impose loss on the pair, and an isolated fourth person | Having the fourth person always propose yields a strict gain. Every weakly unanimous lottery must give the third person zero probability, so positive proposer probability for everyone is impossible. |
+
+The statements `someUnanimousWithGain_iff_closed_subcritical` and `no_gain_at_radius_one_of_no_closed_proper_set` check the model-level characterization and the radius-one obstruction. The examples check both the spectral boundary and the payoff comparisons under rational role lotteries. [Lean proof](K2SpectralRadius.lean)
+
 From the project root, run both proofs and the original table with the pinned Lean 4.37.0 toolchain on `PATH`.
 
 ```sh
