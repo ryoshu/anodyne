@@ -225,4 +225,166 @@ theorem witness_outside_interval :
 #print axioms witness_endpoint_indifference
 #print axioms witness_outside_interval
 
+def Person.other : Person → Person
+  | .a => .b
+  | .b => .a
+
+/-- Each role gets the payoff parameters of the person assigned to it. -/
+def assignedProfile (profiles : Person → Profile) (proposer : Person) : Profile :=
+  { profiles proposer with participantAppraisal := (profiles proposer.other).participantAppraisal }
+
+def personalWeightedPayoff (profiles : Person → Profile) (weights : RoleWeights)
+    (policy : Policy) (person : Person) : Int :=
+  weights.a * payoff (assignedProfile profiles .a) policy person .a +
+    weights.b * payoff (assignedProfile profiles .b) policy person .b
+
+def PersonalUnanimity (profiles : Person → Profile) (weights : RoleWeights) : Prop :=
+  ∀ person, personalWeightedPayoff profiles weights .respectReply person <
+    personalWeightedPayoff profiles weights .alwaysInclude person
+
+abbrev gain (profiles : Person → Profile) (person : Person) : Int :=
+  (profiles person).projectGain
+
+abbrev loss (profiles : Person → Profile) (person : Person) : Int :=
+  -(profiles person).participantAppraisal
+
+theorem personal_unanimity_requires_refusals (profiles : Person → Profile) (weights : RoleWeights)
+    (preferred : PersonalUnanimity profiles weights) :
+    ∀ person, assents (profiles person) = false := by
+  intro person
+  cases ha : assents (profiles .a) <;> cases hb : assents (profiles .b)
+  · cases person <;> assumption
+  · have bAccepts : 0 < (profiles .b).participantAppraisal := by simpa [assents] using hb
+    have aRefuses : (profiles .a).participantAppraisal ≤ 0 := by simpa [assents] using ha
+    have aPreferred := preferred .a
+    have bound := Int.mul_nonpos_of_nonneg_of_nonpos weights.bNonnegative aRefuses
+    simp [personalWeightedPayoff, assignedProfile, Person.other, payoff, includes, assents,
+      bAccepts, Int.not_lt.mpr aRefuses] at aPreferred
+    omega
+  · have aAccepts : 0 < (profiles .a).participantAppraisal := by simpa [assents] using ha
+    have bRefuses : (profiles .b).participantAppraisal ≤ 0 := by simpa [assents] using hb
+    have bPreferred := preferred .b
+    have bound := Int.mul_nonpos_of_nonneg_of_nonpos weights.aNonnegative bRefuses
+    simp [personalWeightedPayoff, assignedProfile, Person.other, payoff, includes, assents,
+      aAccepts, Int.not_lt.mpr bRefuses] at bPreferred
+    omega
+  · have aAccepts : 0 < (profiles .a).participantAppraisal := by simpa [assents] using ha
+    have bAccepts : 0 < (profiles .b).participantAppraisal := by simpa [assents] using hb
+    have aPreferred := preferred .a
+    simp [personalWeightedPayoff, assignedProfile, Person.other, payoff, includes, assents,
+      aAccepts, bAccepts] at aPreferred
+
+theorem personal_unanimity_iff (profiles : Person → Profile) (weights : RoleWeights)
+    (refusals : ∀ person, assents (profiles person) = false) :
+    PersonalUnanimity profiles weights ↔
+      weights.b * loss profiles .a < weights.a * gain profiles .a ∧
+      weights.a * loss profiles .b < weights.b * gain profiles .b := by
+  have aRefuses : ¬ 0 < (profiles .a).participantAppraisal := by
+    simpa [assents] using refusals .a
+  have bRefuses : ¬ 0 < (profiles .b).participantAppraisal := by
+    simpa [assents] using refusals .b
+  have aCondition : (personalWeightedPayoff profiles weights .respectReply .a <
+      personalWeightedPayoff profiles weights .alwaysInclude .a) ↔
+      weights.b * loss profiles .a < weights.a * gain profiles .a := by
+    simp [personalWeightedPayoff, assignedProfile, Person.other, payoff, includes, assents,
+      aRefuses, bRefuses, gain, loss, Int.mul_add, Int.mul_neg]
+    omega
+  have bCondition : (personalWeightedPayoff profiles weights .respectReply .b <
+      personalWeightedPayoff profiles weights .alwaysInclude .b) ↔
+      weights.a * loss profiles .b < weights.b * gain profiles .b := by
+    simp [personalWeightedPayoff, assignedProfile, Person.other, payoff, includes, assents,
+      aRefuses, bRefuses, gain, loss, Int.mul_add, Int.mul_neg]
+    omega
+  constructor
+  · intro preferred
+    exact ⟨aCondition.mp (preferred .a), bCondition.mp (preferred .b)⟩
+  · rintro ⟨aPreferred, bPreferred⟩ person
+    cases person
+    · exact aCondition.mpr aPreferred
+    · exact bCondition.mpr bPreferred
+
+/-- Cross-multiplied bounds for A's proposal probability. -/
+theorem personal_unanimity_iff_interval (profiles : Person → Profile) (weights : RoleWeights)
+    (refusals : ∀ person, assents (profiles person) = false) :
+    PersonalUnanimity profiles weights ↔
+      (weights.a + weights.b) * loss profiles .a <
+        weights.a * (gain profiles .a + loss profiles .a) ∧
+      weights.a * (gain profiles .b + loss profiles .b) <
+        (weights.a + weights.b) * gain profiles .b := by
+  rw [personal_unanimity_iff profiles weights refusals]
+  simp only [Int.add_mul, Int.mul_add]
+  omega
+
+theorem personal_unanimity_exists_iff (profiles : Person → Profile)
+    (refusals : ∀ person, assents (profiles person) = false)
+    (positiveGains : ∀ person, 0 < gain profiles person) :
+    (∃ weights, PersonalUnanimity profiles weights) ↔
+      loss profiles .a * loss profiles .b < gain profiles .a * gain profiles .b := by
+  have nonnegativeLoss (person : Person) : 0 ≤ loss profiles person := by
+    have refused := refusals person
+    simp [assents] at refused
+    exact Int.neg_nonneg_of_nonpos refused
+  constructor
+  · rintro ⟨weights, preferred⟩
+    obtain ⟨aPrefers, bPrefers⟩ := (personal_unanimity_iff profiles weights refusals).mp preferred
+    apply Int.not_le.mp
+    intro insufficient
+    have first := Int.mul_lt_mul_of_pos_right aPrefers (positiveGains .b)
+    have second := Int.mul_le_mul_of_nonneg_right (Int.le_of_lt bPrefers) (nonnegativeLoss .a)
+    have bound := Int.mul_le_mul_of_nonneg_left insufficient weights.aNonnegative
+    simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm] at first second bound
+    omega
+  · intro product
+    let a := loss profiles .a + gain profiles .b
+    let b := gain profiles .a + loss profiles .b
+    have aPositive : 0 < a := Int.add_pos_of_nonneg_of_pos (nonnegativeLoss .a) (positiveGains .b)
+    have bPositive : 0 < b := Int.add_pos_of_pos_of_nonneg (positiveGains .a) (nonnegativeLoss .b)
+    let weights : RoleWeights :=
+      ⟨a, b, Int.le_of_lt aPositive, Int.le_of_lt bPositive, Int.add_pos aPositive bPositive⟩
+    refine ⟨weights, (personal_unanimity_iff profiles weights refusals).mpr ?_⟩
+    change b * loss profiles .a < a * gain profiles .a ∧ a * loss profiles .b < b * gain profiles .b
+    dsimp [a, b]
+    simp only [Int.add_mul, Int.mul_add, Int.mul_comm] at product ⊢
+    omega
+
+def asymmetricProfiles : Person → Profile
+  | .a => witness
+  | .b => ⟨1, 3, -4⟩
+
+theorem asymmetric_refusals (person : Person) : assents (asymmetricProfiles person) = false := by
+  cases person <;> decide
+
+theorem asymmetric_threshold (weights : RoleWeights) :
+    PersonalUnanimity asymmetricProfiles weights ↔
+      weights.a + weights.b < 3 * weights.a ∧ 7 * weights.a < 3 * (weights.a + weights.b) := by
+  rw [personal_unanimity_iff_interval asymmetricProfiles weights asymmetric_refusals]
+  simp [gain, loss, asymmetricProfiles, witness, Int.mul_comm]
+
+theorem asymmetric_counterexample :
+    PersonalUnanimity asymmetricProfiles weightsTwoThree ∧
+      ∀ proposer, ¬ NonOverride (assignedProfile asymmetricProfiles proposer) .alwaysInclude := by
+  refine ⟨(asymmetric_threshold _).mpr (by decide), ?_⟩
+  intro proposer
+  cases proposer <;> unfold NonOverride <;> decide
+
+theorem asymmetric_payoff_gains :
+    personalWeightedPayoff asymmetricProfiles weightsTwoThree .alwaysInclude .a -
+      personalWeightedPayoff asymmetricProfiles weightsTwoThree .respectReply .a = 1 ∧
+    personalWeightedPayoff asymmetricProfiles weightsTwoThree .alwaysInclude .b -
+      personalWeightedPayoff asymmetricProfiles weightsTwoThree .respectReply .b = 1 := by
+  decide
+
+theorem asymmetric_equal_roles_fail :
+    ¬ PersonalUnanimity asymmetricProfiles ⟨1, 1, by decide, by decide, by decide⟩ := by
+  rw [asymmetric_threshold]
+  decide
+
+#print axioms personal_unanimity_iff
+#print axioms personal_unanimity_requires_refusals
+#print axioms personal_unanimity_iff_interval
+#print axioms personal_unanimity_exists_iff
+#print axioms asymmetric_counterexample
+#print axioms asymmetric_payoff_gains
+#print axioms asymmetric_equal_roles_fail
+
 end Korsgaard.K2

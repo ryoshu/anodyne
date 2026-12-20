@@ -41,6 +41,20 @@ For the original K2 witness, `g = 2` and `L = 1`, so the exact interval is `1/3 
 
 The threshold uses one common role lottery, one proposer per outcome, and role payoffs that depend on the role rather than the person. Each person maximizes their own expected payoff, with the same gain and loss by role, and the role probabilities are fixed across the two policies. Strict preference makes the endpoints open. The refusal must make the policies differ in the realized episode, and a strictly negative appraisal makes that episode a realized loss to the participant. Changing the prior weights changes whether both people favor the policy. It leaves the executed action and explicit reply in each realized role assignment unchanged.
 
+## Person-specific gains and losses
+
+Let `g_A` and `g_B` be A’s and B’s gains when each is proposer and `L_A` and `L_B` their losses when each is included as participant. Keep the same probability `p` that A proposes under either policy. The comparison still uses each person’s own expected payoff, and their payoff levels need no common baseline. Lean proves that strict unanimity requires both people to refuse when assigned to the participant role. If either assents, the policies agree in that assignment. In the other assignment the person whose reply can be overridden has a nonpositive payoff difference, which rules out that person’s strict preference for unconditional inclusion.
+
+With both refusal replies and positive proposer gains, the relative expected payoffs are `p g_A − (1 − p)L_A` for A and `(1 − p)g_B − p L_B` for B. Both are strictly positive exactly when
+
+```text
+L_A / (g_A + L_A) < p < g_B / (g_B + L_B).
+```
+
+`personal_unanimity_iff_interval` proves these bounds in cross-multiplied form for all rational role probabilities. The interval is nonempty exactly when `g_A g_B > L_A L_B`. `personal_unanimity_exists_iff` proves both directions and constructs role weights `a = L_A + g_B` and `b = g_A + L_B` whenever the product inequality holds. Positive proposer gains and nonnegative participant losses make both denominators positive. A zero loss is permitted by the refusal rule and can still produce an override, while a strictly positive loss is required for realized harm in that assignment.
+
+Keep A’s original witness values `(g_A, L_A) = (2, 1)` and give B values `(g_B, L_B) = (3, 4)`. The exact interval is `1/3 < p < 3/7`. At `p = 2/5`, each gains `1/5` in expected payoff, yet unconditional inclusion overrides the participant’s explicit refusal whichever assignment is realized. Lean verifies both payoff gains and both overrides. At `p = 1/2`, B instead prefers honoring the reply, so strict unanimity fails. The counterexample uses positive gains, two losses, and one common policy-independent lottery. It can hold even when one person’s own proposer gain is smaller than their participant loss.
+
 From the project root, run the proof and table with the pinned Lean 4.37.0 toolchain on `PATH`.
 
 ```sh
