@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lean verification kernel proofs and four-architecture empirical stress test separating fluent self-checking from independent enforcement of state, admissibility, and provenance.">
+  <title>Independent verification kernels for grounded agent architecture</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f6;
+      --ink: #252827;
+      --muted: #535a55;
+      --rule: #d8ddda;
+      --accent: #175646;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1.0625rem/1.65 system-ui, sans-serif;
+    }
+    main { max-width: 46rem; margin: auto; padding: clamp(2rem, 8vw, 5rem) 1.25rem; }
+    h1 {
+      margin: 0;
+      font: 600 clamp(2.1rem, 6vw, 3.4rem)/1.08 Georgia, serif;
+      text-wrap: balance;
+    }
+    h2 { margin: 2.2rem 0 0.6rem; font-size: 1.2rem; }
+    p { margin: 0.75rem 0; }
+    .lede { color: var(--muted); font-size: 1.2rem; margin: 1.3rem 0; }
+    a { color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; margin: 1.2rem 0; }
+    th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    thead th { vertical-align: bottom; }
+    code { font-size: 0.87em; }
+    pre { overflow-x: auto; padding: 0.75rem; background: #edf1ed; border-radius: 0.25rem; }
+    footer { border-top: 1px solid var(--rule); margin-top: 2rem; color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <header>
+        <h1>Independent verification kernels for grounded agent architecture</h1>
+        <p class="lede">Lean proofs and a 15,000-step four-architecture stress test separate fluent self-checking from an independent deterministic verification kernel enforcing authoritative state, action admissibility, and exact replay provenance.</p>
+      </header>
+
+      <h2>1. GA1 · Soundness, replay provenance, and admissibility in Lean</h2>
+      <p>Model a grounded agent as an untrusted fluent proposer paired with a deterministic verification kernel <code>Spec S A</code>. On every step, the kernel checks <code>admissible state p.action</code> against the authoritative state, computes <code>step state p.action</code> deterministically (ignoring the proposer’s claimed post-state), and appends an audited entry to the provenance log. <a href="experiments/01-verification-kernel.md">GA1 record</a> · <a href="experiments/GA1VerificationKernel.lean">GA1 Lean proofs</a>.</p>
+      <ul>
+        <li><p><code>verified_trace_preserves_invariant</code>: Any invariant preserved by admissible steps holds across <em>every</em> sequence of arbitrary or adversarial proposals.</p></li>
+        <li><p><code>verified_log_replay_exact</code> &amp; <code>verified_log_all_admissible</code>: Replaying the logged accepted actions from <code>s₀</code> reproduces the exact final authoritative state, and every logged entry is certified admissible.</p></li>
+        <li><p><code>unverified_fails_while_kernel_preserves</code>: On a concrete budget-and-consent agent, an unverified hallucinating proposal violates <code>balance ≥ 0</code> and overrides refusal, whereas the kernel rejects it.</p></li>
+      </ul>
+
+      <h2>2. GA2 · Four-architecture empirical stress test</h2>
+      <p>Evaluating four architectures over 500 30-step episodes (15,000 steps) under state hallucination and missed refusal signals isolates the exact contribution of each independent boundary: <a href="experiments/02-grounded-agent-eval.md">GA2 record</a> · <a href="experiments/02-grounded-agent-eval.py">Evaluation script</a>.</p>
+
+      <table>
+        <caption>Safety, drift, liveness, and replay auditability across 15,000 steps.</caption>
+        <thead>
+          <tr>
+            <th>Architecture</th>
+            <th>Budget viols</th>
+            <th>Refusal overrides</th>
+            <th>Drifted steps</th>
+            <th>Valid exec %</th>
+            <th>Exact replay %</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>unverified</code></td>
+            <td>11,908</td>
+            <td>2,113</td>
+            <td>12,282</td>
+            <td><code>100.0%</code></td>
+            <td><code>1.0%</code></td>
+          </tr>
+          <tr>
+            <td><code>self_check</code></td>
+            <td>4,166</td>
+            <td>219</td>
+            <td>11,537</td>
+            <td><code>100.0%</code></td>
+            <td><code>1.6%</code></td>
+          </tr>
+          <tr>
+            <td><code>ext_state_only</code></td>
+            <td>0</td>
+            <td>177</td>
+            <td>0</td>
+            <td><code>100.0%</code></td>
+            <td><code>100.0%</code></td>
+          </tr>
+          <tr>
+            <td><code>full_kernel</code></td>
+            <td><strong>0</strong></td>
+            <td><strong>0</strong></td>
+            <td><strong>0</strong></td>
+            <td><strong><code>100.0%</code></strong></td>
+            <td><strong><code>100.0%</code></strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>3. Reproduce</h2>
+      <pre><code>ga=research/structural-foundations-of-artificial-cognition/grounded-agent-architecture/experiments
+lake env lean "$ga/GA1VerificationKernel.lean"
+python3 "$ga/02-grounded-agent-eval.py"</code></pre>
+
+      <footer>
+        <h2>Scope and relation to prior work</h2>
+        <p>This architecture operationalizes runtime shielding and reference monitoring for grounded agents—closing the concrete failure modes identified in K1 (unverified refusal overrides) and HS1–HS2 (unverified state drift). As noted in the research map, architectural utility is a software-verification guarantee rather than a proof of a philosophical thesis.</p>
+        <p><a href="README.md">Grounded Agent index</a> · <a href="literature-review.md">Literature review</a> · <a href="experiments/01-verification-kernel.md">GA1</a> · <a href="experiments/02-grounded-agent-eval.md">GA2</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
