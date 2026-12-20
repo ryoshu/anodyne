@@ -88,6 +88,32 @@ Let `G_i` be person `i`’s additional payoff as proposer from including the oth
 
 The three-person counterexample survives. A and B refuse, with losses of `1`, and C assents. Each included participant contributes `3` to A’s proposal or `2` to B’s or C’s. The extra proposer gains from including refusers are therefore `(3, 2, 4)`. With proposer probabilities `(3/10, 2/5, 3/10)`, Lean verifies expected advantages `(1/5, 1/5, 6/5)`. When A proposes, the reply-respecting policy includes C and honors B’s refusal. The unconditional policy includes both. Lean also verifies that giving C zero proposer probability defeats strict unanimity here, even though that lottery worked under bundled inclusion. In a boundary control with unit contributions, the two refusers’ thresholds sum to one, so no lottery yields strict unanimity.
 
+## Proposer-dependent losses and replies
+
+Keep individual inclusion, but use a signed participant loss `L_{ji}` specific to proposer `j` and participant `i`. The participant assents under `j` exactly when `L_{ji} < 0`. Define `D_{ji}` to be the loss when `j` overrides `i`’s refusal, and zero when `i` assents or `i = j`. Let `G_i` be the extra gain when `i` proposes and includes that proposal’s refusers, compared with including only its assenters. The proposer’s contributions remain additive. Each participant’s outcome depends on who proposes and whether they themselves are included.
+
+`ProposerDependent.strictUnanimity_iff` proves that a given lottery `p` yields strict unanimity exactly when every person satisfies
+
+```text
+p_i G_i > Σ_{j ≠ i} p_j D_{ji}.
+```
+
+The left side is the prior gain from overriding refusals as proposer. The right side is the prior loss from having one’s own refusals overridden as participant. Every `G_i` and `p_i` must be positive. The threshold for each `p_i` is its expected loss divided by `G_i`, so each threshold now depends on the other proposer probabilities.
+
+`ProposerDependent.someLottery_iff_unitSlack` gives an exact feasibility test using rational linear inequalities. A lottery works if and only if there are nonnegative weights `x_i` with `x_i G_i − Σ_{j ≠ i} x_j D_{ji} ≥ 1` for every person. A strict lottery can be scaled up to give all inequalities unit slack. Any solution to the unit-slack system has positive total weight and can be normalized into a strict lottery.
+
+The counterexample survives. In the table, negative loss yields assent. Under unconditional inclusion, an included participant contributes `5` to A’s proposal, `2` to B’s, or `3` to C’s. Thus the extra gains from including refusers are `(5, 4, 3)`.
+
+| Proposer | Loss to A | Loss to B | Loss to C |
+| --- | ---: | ---: | ---: |
+| A | — | 1 | −1 |
+| B | 2 | — | 1 |
+| C | 1 | −1 | — |
+
+At probabilities `(3/10, 2/5, 3/10)`, Lean verifies expected advantages `(2/5, 13/10, 1/2)`. B refuses when A proposes and assents when C proposes. The unconditional policy overrides B’s refusal under A, while the reply-respecting policy honors that refusal and includes B under C.
+
+Lean also checks a control with positive extra gains `(1, 2, 1)` in which no lottery works. A’s inequality requires `p_A > p_B + p_C`, while B’s requires `2p_B > 2p_A`. These are incompatible. Positive proposer gains alone are therefore insufficient when the participants’ exposure depends on who proposes.
+
 From the project root, run both proofs and the original table with the pinned Lean 4.37.0 toolchain on `PATH`.
 
 ```sh

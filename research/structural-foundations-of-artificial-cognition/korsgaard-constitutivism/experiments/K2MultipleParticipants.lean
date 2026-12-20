@@ -59,19 +59,18 @@ structure Lottery (n : Nat) where
   nonnegative : ∀ i, 0 ≤ probability i
   normalized : total probability = 1
 
-private theorem probability_le_one {n : Nat} (lottery : Lottery n) (person : People n) :
-    lottery.probability person ≤ 1 := by
-  rw [← lottery.normalized]
-  have h : ∀ xs : List (People n), person ∈ xs → lottery.probability person ≤ sumOn xs lottery.probability := by
+private theorem value_le_total_of_nonnegative {n : Nat} (value : People n → Rat)
+    (nonnegative : ∀ i, 0 ≤ value i) (person : People n) : value person ≤ total value := by
+  have h : ∀ xs : List (People n), person ∈ xs → value person ≤ sumOn xs value := by
     intro xs member
     induction xs with
     | nil => simp at member
     | cons i rest ih =>
       simp only [sumOn, List.map_cons, List.sum_cons]
-      have nonnegative := lottery.nonnegative i
+      have here := nonnegative i
       rcases List.mem_cons.mp member with same | inRest
       · subst i
-        have tail := sumOn_le rest (fun _ => 0) lottery.probability lottery.nonnegative
+        have tail := sumOn_le rest (fun _ => 0) value nonnegative
         rw [sumOn_const, Rat.mul_zero] at tail
         unfold sumOn at tail
         grind
@@ -79,6 +78,10 @@ private theorem probability_le_one {n : Nat} (lottery : Lottery n) (person : Peo
         unfold sumOn at tail
         grind
   exact h _ (List.mem_finRange person)
+
+private theorem probability_le_one {n : Nat} (lottery : Lottery n) (person : People n) :
+    lottery.probability person ≤ 1 :=
+  lottery.normalized ▸ value_le_total_of_nonnegative lottery.probability lottery.nonnegative person
 
 private theorem lottery_above_of_total_lt {n : Nat} (floor : People n → Rat)
     (floorNonnegative : ∀ person, 0 ≤ floor person) (room : total floor < 1) :
@@ -627,4 +630,213 @@ theorem breakEven_noLottery : ¬ ∃ lottery, StrictUnanimity breakEven lottery 
 #print axioms breakEven_noLottery
 
 end IndividualInclusion
+
+namespace ProposerDependent
+
+structure Profile (n : Nat) where
+  contribution : People n → People n → Rat
+  loss : People n → People n → Rat
+
+/-- Positive participant appraisal gives assent, with the loss evaluated for the actual proposer. -/
+def atProposer {n : Nat} (profile : Profile n) (proposer : People n) : IndividualInclusion.Profile n :=
+  ⟨profile.contribution, profile.loss proposer⟩
+
+def marginalGain {n : Nat} (profile : Profile n) (proposer : People n) : Rat :=
+  IndividualInclusion.marginalGain (atProposer profile proposer) proposer
+
+def bypassLoss {n : Nat} (profile : Profile n) (proposer participant : People n) : Rat :=
+  if participant = proposer then 0 else IndividualInclusion.bypassLoss (atProposer profile proposer) participant
+
+theorem proposerPayoff_difference {n : Nat} (profile : Profile n) (proposer : People n) :
+    IndividualInclusion.proposerPayoff (atProposer profile proposer) .alwaysInclude proposer =
+      IndividualInclusion.proposerPayoff (atProposer profile proposer) .respectReplies proposer +
+        marginalGain profile proposer :=
+  IndividualInclusion.proposerPayoff_difference (atProposer profile proposer) proposer
+
+theorem participantPayoff_difference {n : Nat} (profile : Profile n) (proposer participant : People n)
+    (different : participant ≠ proposer) :
+    IndividualInclusion.participantPayoff (atProposer profile proposer) .alwaysInclude proposer participant =
+      IndividualInclusion.participantPayoff (atProposer profile proposer) .respectReplies proposer participant -
+        bypassLoss profile proposer participant := by
+  simpa [bypassLoss, different] using
+    IndividualInclusion.participantPayoff_difference (atProposer profile proposer) proposer participant different
+
+def exposure {n : Nat} (profile : Profile n) (weights : People n → Rat) (person : People n) : Rat :=
+  total fun proposer => weights proposer * bypassLoss profile proposer person
+
+def advantage {n : Nat} (profile : Profile n) (weights : People n → Rat) (person : People n) : Rat :=
+  weights person * marginalGain profile person - exposure profile weights person
+
+def StrictUnanimity {n : Nat} (profile : Profile n) (lottery : Lottery n) : Prop :=
+  ∀ person, 0 < advantage profile lottery.probability person
+
+private theorem bypassLoss_nonnegative {n : Nat} (profile : Profile n) (proposer participant : People n) :
+    0 ≤ bypassLoss profile proposer participant := by
+  simp only [bypassLoss]
+  split
+  · exact Rat.le_refl
+  · exact IndividualInclusion.bypassLoss_nonnegative _ _
+
+private theorem exposure_nonnegative {n : Nat} (profile : Profile n) (weights : People n → Rat)
+    (nonnegative : ∀ i, 0 ≤ weights i) (person : People n) : 0 ≤ exposure profile weights person := by
+  have ordered (i : People n) : 0 ≤ weights i * bypassLoss profile i person :=
+    Rat.mul_nonneg (nonnegative i) (bypassLoss_nonnegative profile i person)
+  have h := sumOn_le (List.finRange (n + 2)) (fun _ => 0) _ ordered
+  simpa [sumOn_const, Rat.mul_zero, exposure, total] using h
+
+theorem strictUnanimity_iff {n : Nat} (profile : Profile n) (lottery : Lottery n) :
+    StrictUnanimity profile lottery ↔ ∀ person,
+      exposure profile lottery.probability person < lottery.probability person * marginalGain profile person := by
+  simp [StrictUnanimity, advantage, ← Rat.lt_iff_sub_pos]
+
+theorem positiveGain_and_chance {n : Nat} (profile : Profile n) (lottery : Lottery n)
+    (unanimous : StrictUnanimity profile lottery) (person : People n) :
+    0 < marginalGain profile person ∧ 0 < lottery.probability person := by
+  have comparison := (strictUnanimity_iff profile lottery).mp unanimous person
+  have exposed := exposure_nonnegative profile _ lottery.nonnegative person
+  have product : 0 < lottery.probability person * marginalGain profile person := by grind
+  have chance : 0 < lottery.probability person := by
+    apply Rat.lt_of_le_of_ne (lottery.nonnegative person)
+    intro h
+    simp [← h] at product
+  exact ⟨(Rat.mul_pos_iff_of_pos_left chance).mp product, chance⟩
+
+theorem strictUnanimity_iff_coupled {n : Nat} (profile : Profile n) (lottery : Lottery n) :
+    StrictUnanimity profile lottery ↔ ∀ person, 0 < marginalGain profile person ∧
+      exposure profile lottery.probability person / marginalGain profile person < lottery.probability person := by
+  constructor
+  · intro unanimous person
+    have gainPositive := (positiveGain_and_chance profile lottery unanimous person).1
+    exact ⟨gainPositive, (Rat.div_lt_iff gainPositive).mpr ((strictUnanimity_iff profile lottery).mp unanimous person)⟩
+  · intro conditions
+    apply (strictUnanimity_iff profile lottery).mpr
+    intro person
+    obtain ⟨gainPositive, threshold⟩ := conditions person
+    exact (Rat.div_lt_iff gainPositive).mp threshold
+
+private theorem sumOn_scale (people : List α) (value : α → Rat) (scale : Rat) :
+    sumOn people (fun i => scale * value i) = scale * sumOn people value := by
+  induction people with
+  | nil => simp [sumOn, Rat.mul_zero]
+  | cons i rest ih =>
+    simp only [sumOn, List.map_cons, List.sum_cons] at ih ⊢
+    rw [ih, Rat.mul_add]
+
+private theorem advantage_scale {n : Nat} (profile : Profile n) (weights : People n → Rat)
+    (scale : Rat) (person : People n) :
+    advantage profile (fun i => scale * weights i) person = scale * advantage profile weights person := by
+  have scaledExposure : exposure profile (fun i => scale * weights i) person =
+      scale * exposure profile weights person := by
+    simp only [exposure, total, Rat.mul_assoc, sumOn_scale]
+  rw [advantage, scaledExposure]
+  simp [advantage, Rat.sub_eq_add_neg, Rat.mul_add, Rat.mul_assoc, Rat.mul_neg]
+
+/-- The homogeneous strict inequalities can be solved with nonnegative, unnormalized
+    weights and unit slack. All coefficients are rational. -/
+theorem someLottery_iff_unitSlack {n : Nat} (profile : Profile n) :
+    (∃ lottery, StrictUnanimity profile lottery) ↔
+      ∃ weights : People n → Rat, (∀ i, 0 ≤ weights i) ∧ ∀ i, 1 ≤ advantage profile weights i := by
+  constructor
+  · rintro ⟨lottery, unanimous⟩
+    let reciprocals := fun i => (advantage profile lottery.probability i)⁻¹
+    have positive (i : People n) : 0 < reciprocals i := Rat.inv_pos.mpr (unanimous i)
+    have nonnegative (i : People n) : 0 ≤ reciprocals i := Rat.le_of_lt (positive i)
+    let scale := total reciprocals
+    have scaleNonnegative : 0 ≤ scale := by
+      have h := value_le_total_of_nonnegative reciprocals nonnegative 0
+      have h0 := nonnegative 0
+      dsimp [scale]
+      grind
+    refine ⟨fun i => scale * lottery.probability i,
+      fun i => Rat.mul_nonneg scaleNonnegative (lottery.nonnegative i), ?_⟩
+    intro i
+    rw [advantage_scale]
+    have bound := Rat.mul_le_mul_of_nonneg_right
+      (value_le_total_of_nonnegative reciprocals nonnegative i) (Rat.le_of_lt (unanimous i))
+    rwa [Rat.inv_mul_cancel _ (Rat.ne_of_gt (unanimous i))] at bound
+  · rintro ⟨weights, nonnegative, slack⟩
+    let mass := total weights
+    have positive : 0 < mass := by
+      have unit := slack 0
+      have exposed := exposure_nonnegative profile weights nonnegative 0
+      have weight0 := nonnegative 0
+      have bound := value_le_total_of_nonnegative weights nonnegative 0
+      have nonzero : weights 0 ≠ 0 := by
+        intro zero
+        simp [advantage, zero, Rat.sub_eq_add_neg, Rat.zero_add] at unit
+        grind
+      have weightPositive := Rat.lt_of_le_of_ne weight0 (Ne.symm nonzero)
+      dsimp [mass]
+      grind
+    let probability := fun i => mass⁻¹ * weights i
+    have normalized : total probability = 1 := by
+      simp only [total, probability, sumOn_scale]
+      exact Rat.inv_mul_cancel mass (Rat.ne_of_gt positive)
+    have invPositive := Rat.inv_pos.mpr positive
+    refine ⟨⟨probability, fun i => Rat.mul_nonneg (Rat.le_of_lt invPositive) (nonnegative i), normalized⟩, ?_⟩
+    intro i
+    change 0 < advantage profile (fun j => mass⁻¹ * weights j) i
+    rw [advantage_scale]
+    exact Rat.mul_pos invPositive (by have unit := slack i; grind)
+
+def threePeople : Profile 1 where
+  contribution proposer _ := if proposer = 0 then 5 else if proposer = 1 then 2 else 3
+  loss proposer participant :=
+    if proposer = 0 then (if participant = 1 then 1 else -1)
+    else if proposer = 1 then (if participant = 0 then 2 else 1)
+    else if participant = 0 then 1 else -1
+
+theorem threePerson_counterexample : StrictUnanimity threePeople threePersonLottery ∧
+    IndividualInclusion.includes (atProposer threePeople 0) .alwaysInclude 0 1 = true ∧
+    IndividualInclusion.includes (atProposer threePeople 0) .respectReplies 0 1 = false ∧
+    IndividualInclusion.includes (atProposer threePeople 2) .respectReplies 2 1 = true := by
+  unfold StrictUnanimity
+  decide +kernel
+
+theorem threePerson_advantages :
+    advantage threePeople threePersonLottery.probability 0 = 2 / 5 ∧
+    advantage threePeople threePersonLottery.probability 1 = 13 / 10 ∧
+    advantage threePeople threePersonLottery.probability 2 = 1 / 2 := by decide +kernel
+
+def reciprocalControl : Profile 1 where
+  contribution proposer _ := if proposer = 1 then 2 else 1
+  loss proposer participant :=
+    if proposer = 0 then (if participant = 1 then 2 else -1)
+    else if participant = 0 then 1 else -1
+
+theorem reciprocalControl_positiveGains : ∀ i, 0 < marginalGain reciprocalControl i := by decide +kernel
+
+theorem reciprocalControl_noLottery : ¬ ∃ lottery, StrictUnanimity reciprocalControl lottery := by
+  rintro ⟨lottery, unanimous⟩
+  let p := lottery.probability
+  have first := (strictUnanimity_iff reciprocalControl lottery).mp unanimous 0
+  have second := (strictUnanimity_iff reciprocalControl lottery).mp unanimous 1
+  have order : List.finRange 3 = [0, 1, 2] := by decide +kernel
+  simp only [exposure, total, order, sumOn, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at first second
+  rw [show bypassLoss reciprocalControl 0 0 = 0 from by decide +kernel,
+    show bypassLoss reciprocalControl 1 0 = 1 from by decide +kernel,
+    show bypassLoss reciprocalControl 2 0 = 1 from by decide +kernel,
+    show marginalGain reciprocalControl 0 = 1 from by decide +kernel] at first
+  rw [show bypassLoss reciprocalControl 0 1 = 2 from by decide +kernel,
+    show bypassLoss reciprocalControl 1 1 = 0 from by decide +kernel,
+    show bypassLoss reciprocalControl 2 1 = 0 from by decide +kernel,
+    show marginalGain reciprocalControl 1 = 2 from by decide +kernel] at second
+  change p 0 * 0 + (p 1 * 1 + (p 2 * 1 + 0)) < p 0 * 1 at first
+  change p 0 * 2 + (p 1 * 0 + (p 2 * 0 + 0)) < p 1 * 2 at second
+  have p2Nonnegative := lottery.nonnegative 2
+  change 0 ≤ p 2 at p2Nonnegative
+  simp [Rat.mul_one, Rat.mul_zero, Rat.zero_add, Rat.add_zero] at first second
+  grind
+
+#print axioms proposerPayoff_difference
+#print axioms participantPayoff_difference
+#print axioms strictUnanimity_iff
+#print axioms strictUnanimity_iff_coupled
+#print axioms positiveGain_and_chance
+#print axioms someLottery_iff_unitSlack
+#print axioms threePerson_counterexample
+#print axioms threePerson_advantages
+#print axioms reciprocalControl_noLottery
+
+end ProposerDependent
 end Korsgaard.K2.MultipleParticipants
