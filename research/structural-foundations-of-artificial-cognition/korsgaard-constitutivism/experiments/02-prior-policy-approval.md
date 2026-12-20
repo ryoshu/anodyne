@@ -55,9 +55,23 @@ L_A / (g_A + L_A) < p < g_B / (g_B + L_B).
 
 Keep A’s original witness values `(g_A, L_A) = (2, 1)` and give B values `(g_B, L_B) = (3, 4)`. The exact interval is `1/3 < p < 3/7`. At `p = 2/5`, each gains `1/5` in expected payoff, yet unconditional inclusion overrides the participant’s explicit refusal whichever assignment is realized. Lean verifies both payoff gains and both overrides. At `p = 1/2`, B instead prefers honoring the reply, so strict unanimity fails. The counterexample uses positive gains, two losses, and one common policy-independent lottery. It can hold even when one person’s own proposer gain is smaller than their participant loss.
 
-From the project root, run the proof and table with the pinned Lean 4.37.0 toolchain on `PATH`.
+## One proposer and multiple participants
+
+Each draw names exactly one proposer and makes every other person a participant. The two policies either include the entire group or use the solo option. Unconditional inclusion always includes the group, while the reply-respecting policy requires assent from every participant. Keep the refusal setting of the earlier tests. Each person `i` has a positive proposer gain `g_i` and a nonnegative participant loss `L_i`, independent of who proposes, and assents only if their inclusion appraisal is positive. Thus every participant refuses, including at zero loss, and the reply-respecting policy always falls back. Lean verifies that the payoff difference between the policies is `g_i` when `i` proposes and `−L_i` whenever someone else proposes. [Multiple-participant Lean proofs](K2MultipleParticipants.lean)
+
+If `p_i` is person `i`’s chance of proposing, their prior advantage from unconditional inclusion is `p_i g_i − (1 − p_i)L_i`. Lean proves two exact conditions for any finite group with at least two people.
+
+- **A given lottery** gives strict unanimity exactly when `p_i > L_i / (g_i + L_i)` for every person.
+- **Some lottery** gives strict unanimity exactly when `Σ_i L_i / (g_i + L_i) < 1`. Necessity comes from summing the strict individual inequalities. For sufficiency, Lean constructs a lottery by adding an equal share of the remaining probability to each person’s break-even probability.
+
+The three-person witness has proposer gains `(3, 2, 4)`, participant losses `(1, 1, 1)`, and proposer probabilities `(3/10, 2/5, 3/10)`. Lean verifies expected advantages `(1/5, 1/5, 1/2)` and that the policy overrides both participants’ refusals in every role assignment. For a boundary control, gains `(2, 2, 2)` with the same losses make the break-even shares sum to exactly one. Lean proves that no lottery then yields strict unanimity. With common gain `g` and loss `L` in a group of size `N`, the sum condition simplifies to `g > (N − 1)L`.
+
+The identity of the proposer must be uncertain before policy choice. Lean proves that even one person with zero chance of proposing rules out strict unanimity under these assumptions, which covers a known fixed proposer. The threshold uses a common lottery that is fixed across policies, a bundled action, and a payoff that depends on each person’s own role without depending on which other person proposes. Mixed replies, separate inclusion decisions for individual participants, and proposer-dependent participant effects are outside these threshold results.
+
+From the project root, run both proofs and the original table with the pinned Lean 4.37.0 toolchain on `PATH`.
 
 ```sh
 k2=research/structural-foundations-of-artificial-cognition/korsgaard-constitutivism/experiments
 lake env lean "$k2/K2PriorPolicyApproval.lean"
+lake env lean "$k2/K2MultipleParticipants.lean"
 ```
