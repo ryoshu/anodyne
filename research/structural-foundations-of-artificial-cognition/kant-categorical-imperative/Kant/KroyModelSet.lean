@@ -128,6 +128,16 @@ theorem rename_comp (p : Formula n) (f g : Name → Name) :
     cases term <;> rfl
   rw [mapTerms_comp, comp]
 
+theorem rename_instanceAt (p : Formula (n + 1)) (f : Name → Name) (a : Name) :
+    (p.instanceAt a).rename f = (p.rename f).instanceAt (f a) := by
+  unfold instanceAt rename
+  rw [mapTerms_comp, mapTerms_comp]
+  apply congrArg (p.mapTerms)
+  funext term
+  cases term with
+  | inl b => rfl
+  | inr i => induction i using Fin.cases <;> rfl
+
 theorem rename_inverse (p : Formula n) (f g : Name → Name) (inverse : ∀ a, f (g a) = a) :
     (p.rename g).rename f = p := by
   rw [rename_comp, show f ∘ g = id from funext inverse, rename_id]

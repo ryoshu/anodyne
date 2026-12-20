@@ -160,7 +160,7 @@ theorem jointTransport_implies_freshJoint (transport : S.JointPermissionTranspor
   obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
   exact ⟨p, holds p hp, p.rename_swap_eq_replace a b (fresh p hp)⟩
 
-private theorem list_name_bound (claims : List (Formula 0)) :
+theorem list_name_bound (claims : List (Formula 0)) :
     ∃ bound, ∀ p ∈ claims, ∀ a, p.mentions a → a < bound := by
   induction claims with
   | nil => exact ⟨0, fun _ h => (List.not_mem_nil h).elim⟩

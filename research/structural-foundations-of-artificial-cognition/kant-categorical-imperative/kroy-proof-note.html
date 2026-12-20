@@ -42,7 +42,7 @@
     <article>
       <header>
         <h1>Swapping names and substituting names in Kroy’s equivalence proof</h1>
-        <p class="lede">A Lean countermodel refutes one direction of Kroy’s claimed equivalence. With complete, jointly compact alternatives, permutation closure is equivalent to transport of semantic permission under fresh substitution.</p>
+        <p class="lede">Lean countermodels refute both directions of Kroy’s original equivalence under the encoded rules. With complete, jointly compact alternatives, permutation closure is equivalent to transport of semantic permission under fresh substitution.</p>
       </header>
 
       <h2>1. The gap</h2>
@@ -67,6 +67,15 @@ example : ∃ S : ModelSystem Unit, S.Conditions ∧ S.I2 ∧ ¬ S.I1 :=
 
       <h3>Why completeness alone falls short</h3>
       <p>In a second countermodel, each world has a complete theory and a unary predicate that agrees with the even numbers except at finitely many names. Every two-name swap preserves this class, so fresh permission transport holds. Swapping every adjacent even–odd pair sends the even-number theory to the odd-number theory, which is absent. I2 fails. <a href="Kant/KroyCompleteAlternatives.lean">Lean countermodel with complete alternatives</a>.</p>
+
+      <h2>4. Follow-up experiments</h2>
+      <ol>
+        <li><p><strong>Individuality under unrestricted I1.</strong> I1 excludes <code>P(a ≠ b)</code>. Under full truth semantics for identity and permission, all names co-denote in accessible worlds. Name coverage, or the existential witness rule with the relevant truth assumptions, then gives a one-individual domain. A one-individual model satisfies I1 and permits an equality between distinct names. <a href="kroy-individuality-experiment.md">Experiment 1</a> · <a href="Kant/KroyIndividuality.lean">Lean proofs</a>.</p></li>
+        <li><p><strong>The other direction, I1 ⇒ I2.</strong> A partial model records <code>P R(n)</code> for every name and includes <code>∀x P R(x)</code>. The renamed set is in the system and passes Kroy’s three obligation checks, yet the root has no edge to it. I1 does imply I2 if, for each edge and name pair, either endpoint decides <code>P(a ≠ b)</code>. <a href="kroy-forward-experiment.md">Experiment 2</a> · <a href="Kant/KroyForward.lean">Lean countermodel and theorem</a>.</p></li>
+        <li><p><strong>Finite-pattern closure.</strong> With complete alternatives, fresh semantic permission transport is equivalent to permutation invariance of the ambient closure. A theory lies in that closure when some alternative matches it on each finite list of membership queries. In the checked modal example, a complete, consistent limit contains <code>∃x R(x)</code> and denies <code>R(a)</code> for every name <code>a</code>, so it fails the existential witness rule. <a href="kroy-pattern-closure-experiment.md">Experiment 3</a> · <a href="Kant/KroyPatternClosure.lean">Lean characterization and counterexample</a>.</p></li>
+        <li><p><strong>Uniform finite witnesses.</strong> The existential witness rule holds throughout the ambient closure exactly when each existential template has a finite list of names that supplies a witness wherever the existential occurs in the original alternatives. Lean proves the reverse by a diagonal argument over the countable sentence language. <a href="kroy-witness-experiments.md">Experiments 4–5</a> · <a href="Kant/KroyUniformWitness.lean">Lean equivalence</a>.</p></li>
+        <li><p><strong>Unary homogeneity under symmetry.</strong> With complete alternatives, full permutation symmetry and uniform witnesses force names within each alternative to agree on every parameter-free unary formula. Joint compactness supplies the witness condition. A pure-equality control still satisfies <code>0 ≠ 1</code>. <a href="Kant/KroyIndiscernibility.lean">Lean theorem</a> · <a href="Kant/KroyWitnessControls.lean">Lean controls</a>.</p></li>
+      </ol>
 
       <h2>Check it in Lean</h2>
       <p>From the workspace root, build the Kant library and run the <a href="Audit.lean">axiom audit</a>.</p>

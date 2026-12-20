@@ -1,6 +1,11 @@
 import Kant.Kroy
 import Kant.KroyCompleteAlternatives
+import Kant.KroyForward
 import Kant.KroyFreshness
+import Kant.KroyIndividuality
+import Kant.KroyIndiscernibility
 import Kant.KroyJointPermissions
 import Kant.KroyModelSet
+import Kant.KroyPatternClosure
+import Kant.KroyWitnessControls
 import Kant.Refusal

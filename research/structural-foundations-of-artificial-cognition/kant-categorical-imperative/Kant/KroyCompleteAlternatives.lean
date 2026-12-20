@@ -1,4 +1,5 @@
 import Kant.KroyJointPermissions
+import Kant.KroyUnaryModels
 
 namespace Kant.KroyModelSet.CompleteAlternatives
 
@@ -30,166 +31,13 @@ private theorem pullback_involutive (f : Name → Name)
     have same : (color ∘ f) ∘ f = color := funext (fun a => congrArg color (inv a))
     simp only [pullback, same]
 
-private def atomHolds (w : World) : (arity : Nat) → Nat → (Fin arity → Name) → Prop
-  | 1, 0, args => w.color (args 0) = true
-  | _, _, _ => False
+def system : ModelSystem World := UnaryModels.system World.color
 
-/-- Each world sees all admitted worlds. Names are rigid across worlds. -/
-private def Holds (w : World) : Formula n → (Term n → Name) → Prop
-  | .equal a b, value => value a = value b
-  | .atom arity symbol args, value => atomHolds w arity symbol (value ∘ args)
-  | .neg p, value => ¬ Holds w p value
-  | .conj p q, value => Holds w p value ∧ Holds w q value
-  | .disj p q, value => Holds w p value ∨ Holds w q value
-  | .all p, value => ∀ a, Holds w p (push value a)
-  | .ex p, value => ∃ a, Holds w p (push value a)
-  | .box _ p, value => ∀ v : World, Holds v p value
-  | .diamond _ p, value => ∃ v : World, Holds v p value
-
-def system : ModelSystem World where
-  member w p := Holds w p named
-  alternative _ _ := True
-
-private theorem holds_mapTerms (w : World) (p : Formula n) (f : Term n → Term m)
-    (value : Term m → Name) :
-    Holds w (p.mapTerms f) value ↔ Holds w p (value ∘ f) := by
-  induction p generalizing w m with
-  | equal | atom => rfl
-  | all p ih | ex p ih => simp only [Formula.mapTerms, Holds, ih, push_underBinder]
-  | neg p ih | box _ p ih | diamond _ p ih => simp only [Formula.mapTerms, Holds, ih]
-  | conj p q ihp ihq | disj p q ihp ihq => simp only [Formula.mapTerms, Holds, ihp, ihq]
-
-private theorem holds_instance (w : World) (p : Formula 1) (a : Name) :
-    Holds w (p.instanceAt a) named ↔ Holds w p (push named a) := by
-  unfold Formula.instanceAt
-  rw [holds_mapTerms]
-  have same : named ∘ Sum.elim Sum.inl (Fin.cases (Sum.inl a) Sum.inr) = push named a := by
-    funext term
-    cases term with
-    | inl b => rfl
-    | inr i => induction i using Fin.cases <;> rfl
-  rw [same]
-
-theorem system_conditions : system.Conditions := by
-  classical
-  refine {
-    consistent := fun _ _ hp hnp => hnp hp
-    doubleNegation := fun _ _ h => Classical.byContradiction h
-    disjunction := fun _ _ _ h => h
-    negDisjunction := fun _ _ _ h => ⟨fun hp => h (Or.inl hp), fun hq => h (Or.inr hq)⟩
-    conjunction := fun _ _ _ h => h
-    negConjunction := ?_
-    obligationAtAlternative := fun _ v _ h _ => h v
-    negObligation := ?_
-    permissionWitness := ?_
-    negPermission := fun _ _ h v hv => h ⟨v, hv⟩
-    obligationPersists := fun _ _ _ h _ => h
-    obligationFulfilled := fun w _ _ h _ => h w
-    universalInstance := fun w p a h => (holds_instance w p a).mpr (h a)
-    negUniversal := ?_
-    existentialWitness := ?_
-    negExistential := fun _ _ h a ha => h ⟨a, ha⟩
-    identitySubstitution := ?_
-    selfIdentity := fun _ _ h => h rfl
-  }
-  · intro w p q h
-    by_cases hp : Holds w p named
-    · exact Or.inr (fun hq => h ⟨hp, hq⟩)
-    · exact Or.inl hp
-  · intro w p h
-    by_cases witness : ∃ v, ¬ Holds v p named
-    · exact witness
-    · exact (h (fun v => Classical.byContradiction (fun notP => witness ⟨v, notP⟩))).elim
-  · intro w p h
-    obtain ⟨v, holds⟩ := h
-    exact ⟨v, trivial, holds⟩
-  · intro w p h
-    apply Classical.byContradiction
-    intro noWitness
-    apply h
-    intro a
-    exact Classical.byContradiction (fun na => noWitness ⟨a, na⟩)
-  · intro w p h
-    obtain ⟨a, ha⟩ := h
-    exact ⟨a, (holds_instance w p a).mpr ha⟩
-  · intro w a b p q hab same hp
-    have eq : a = b := hab
-    subst b
-    rw [Formula.replace_self, Formula.replace_self] at same
-    exact same ▸ hp
+theorem system_conditions : system.Conditions := UnaryModels.system_conditions World.color
 
 theorem system_decides (w : World) (p : Formula 0) :
     system.member w p ∨ system.member w (.neg p) :=
-  Classical.em (Holds w p named)
-
-private theorem holds_pullback (f : Name → Name)
-    (fixed : ∃ cutoff : Name, ∀ a ≥ cutoff, f a = a) (inv : ∀ a, f (f a) = a)
-    (p : Formula n) (w : World) (value : Term n → Name) :
-    Holds w p (f ∘ value) ↔ Holds (pullback w f fixed) p value := by
-  have injective : Function.Injective f :=
-    fun {a b} eq => (inv a).symm.trans ((congrArg f eq).trans (inv b))
-  have allWorlds (P : World → Prop) :
-      (∀ v, P (pullback v f fixed)) ↔ ∀ v, P v := by
-    refine ⟨fun h v => ?_, fun h v => h _⟩
-    simpa only [pullback_involutive f fixed inv] using h (pullback v f fixed)
-  have someWorld (P : World → Prop) :
-      (∃ v, P (pullback v f fixed)) ↔ ∃ v, P v := by
-    constructor
-    · rintro ⟨v, h⟩
-      exact ⟨pullback v f fixed, h⟩
-    · rintro ⟨v, h⟩
-      exact ⟨pullback v f fixed, (pullback_involutive f fixed inv v).symm ▸ h⟩
-  induction p generalizing w with
-  | equal a b => exact ⟨fun h => injective h, fun h => congrArg f h⟩
-  | atom arity symbol args =>
-    cases arity with
-    | zero => rfl
-    | succ arity =>
-      cases arity with
-      | succ _ => rfl
-      | zero => cases symbol <;> rfl
-  | neg p ih => simp only [Holds, ih]
-  | conj p q ihp ihq | disj p q ihp ihq => simp only [Holds, ihp, ihq]
-  | all p ih =>
-    change (∀ b, Holds w p (push (f ∘ value) b)) ↔
-      ∀ a, Holds (pullback w f fixed) p (push value a)
-    constructor
-    · intro h a
-      exact (ih w (push value a)).mp (push_comp f value a ▸ h (f a))
-    · intro h b
-      have renamed := (ih w (push value (f b))).mpr (h (f b))
-      rw [← push_comp, inv b] at renamed
-      exact renamed
-  | ex p ih =>
-    change (∃ b, Holds w p (push (f ∘ value) b)) ↔
-      ∃ a, Holds (pullback w f fixed) p (push value a)
-    constructor
-    · rintro ⟨b, h⟩
-      refine ⟨f b, (ih w (push value (f b))).mp ?_⟩
-      rw [← push_comp, inv b]
-      exact h
-    · rintro ⟨a, h⟩
-      exact ⟨f a, (push_comp f value a).symm ▸ (ih w (push value a)).mpr h⟩
-  | box _ p ih =>
-    simp only [Holds, ih]
-    exact allWorlds (fun v => Holds v p value)
-  | diamond _ p ih =>
-    simp only [Holds, ih]
-    exact someWorld (fun v => Holds v p value)
-
-private theorem member_renamed (f : Name → Name)
-    (fixed : ∃ cutoff : Name, ∀ a ≥ cutoff, f a = a) (inv : ∀ a, f (f a) = a)
-    (w : World) (p : Formula 0) :
-    system.member w (p.rename f) ↔ system.member (pullback w f fixed) p := by
-  change Holds w (p.rename f) named ↔ Holds (pullback w f fixed) p named
-  rw [Formula.rename, holds_mapTerms]
-  have same : named ∘ Sum.elim (Sum.inl ∘ f) Sum.inr = f ∘ named := by
-    funext term
-    cases term with
-    | inl a => rfl
-    | inr i => exact Fin.elim0 i
-  rw [same]
-  exact holds_pullback f fixed inv p w named
+  UnaryModels.system_decides World.color w p
 
 theorem system_freshPossible : system.FreshPossible := by
   rintro w p a b _ fresh ⟨v, _, holds⟩
@@ -204,7 +52,8 @@ theorem system_freshPossible : system.FreshPossible := by
   have inv := Formula.swapNames_involutive a b
   refine ⟨pullback v f fixed, trivial, ?_⟩
   rw [← p.rename_swap_eq_replace a b fresh]
-  apply (member_renamed f fixed inv (pullback v f fixed) p).mpr
+  apply (UnaryModels.member_renamed World.color f inv (fun w => pullback w f fixed)
+    (pullback_involutive f fixed inv) (fun _ _ => rfl) (pullback v f fixed) p).mpr
   rwa [pullback_involutive f fixed inv]
 
 private def adjacentSwap (a : Nat) : Nat :=
