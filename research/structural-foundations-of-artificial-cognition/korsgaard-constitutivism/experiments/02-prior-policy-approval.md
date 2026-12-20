@@ -157,6 +157,21 @@ For necessity, take `S` to be all the rows where strict slack is attainable by a
 
 The condition permits losses from `T` into `S`. Lean checks a radius-one variant where one member of the reciprocal pair imposes a loss on the third person. Equal proposer probabilities still give the pair ties and the third person an expected gain of `1/3`. Lean also checks that the four-person example requiring a zero proposer probability fails the full-support test. The result is formalized in `someFullSupportWithGain_iff`. [Lean proof](K2SpectralRadius.lean)
 
+## Strongly connected components at radius one
+
+Lean verifies the equivalent graph criterion. Suppose the normalized loss matrix has radius one and the extra proposer gains are positive. A full-support lottery makes everyone weakly prefer unconditional inclusion and someone strictly prefer it **exactly when both conditions hold**.
+
+- Every **critical** strongly connected component has no incoming loss edge from another component.
+- At least one strongly connected component is **subcritical**.
+
+Here `j → i` means that proposer `j` imposes a positive loss on `i` by overriding a refusal. A component is critical if its principal block has spectral radius one and subcritical if that radius is below one. The theorem uses mutual reachability on the positive entries, so singleton components are included. It measures each principal block with zero padding. Every component has radius at most the radius of the whole matrix.
+
+For necessity, restrict a positive weak solution to a critical component. An incoming loss from a positively weighted outsider would make the restricted inequality strict in at least one row. Slack then propagates throughout that component, which would force its radius below one. The closed set of attainable strict gains from the preceding proof must also contain a subcritical component.
+
+For sufficiency, take `S` to be the union of all subcritical components. The no-incoming condition on critical components makes `S` closed to outgoing losses. Lean proves that its block is subcritical by locating any nonzero eigenvalue of the block in one of its component blocks. On the complement, the critical components have no edges between them, and each has a positive rational fixed vector. Lean obtains that fixed vector by taking the entrywise norms of a complex eigenvector with eigenvalue of modulus one. The resulting real vector satisfies the reverse inequality. Any strict inequality would propagate throughout the component and contradict radius one, so the vector is fixed. The rational matrix then has a nontrivial rational kernel for `I − M_CC`, and taking absolute values and applying the same argument gives a positive rational fixed vector. These blocks provide the complementary fixed vector in the full-support theorem. The proof uses the radius-one part of Perron–Frobenius and formalizes it for this application. [Classical Perron–Frobenius background](https://www-fourier.ujf-grenoble.fr/sites/default/files/files/fichiers/lecturenotes_boyle1.pdf) · [Lean proof](K2SpectralRadius.lean)
+
+`someFullSupportWithGain_iff_criticalComponents` checks the lottery statement. In the successful radius-one example, the reciprocal pair is critical and sends a loss to the subcritical third person. That edge points away from the critical component, so full support remains possible. In the four-person control, a subcritical proposer sends a loss into the critical pair. Lean verifies that a subcritical component still exists and that the incoming-edge condition fails.
+
 From the project root, run both proofs and the original table with the pinned Lean 4.37.0 toolchain on `PATH`.
 
 ```sh
@@ -175,6 +190,7 @@ git clone --depth 1 --branch v4.37.0 https://github.com/leanprover-community/mat
 (cd "$k2_build/mathlib" &&
   lake exe cache get Mathlib/Analysis/Matrix/GelfandRadius.lean \
     Mathlib/Analysis/Normed/Algebra/GelfandFormula.lean \
+    Mathlib/LinearAlgebra/Matrix/Charpoly/Eigs.lean Mathlib/LinearAlgebra/Matrix/ToLinearEquiv.lean \
     Mathlib/Tactic/LinearCombination.lean Mathlib/Tactic/Positivity.lean &&
   lake env sh -c 'LEAN_PATH="$1:$LEAN_PATH" lean "$2"' sh "$k2_build" "$k2/K2SpectralRadius.lean")
 ```

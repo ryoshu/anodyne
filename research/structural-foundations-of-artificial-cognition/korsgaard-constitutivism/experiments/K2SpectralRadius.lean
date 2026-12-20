@@ -1,6 +1,8 @@
 import K2MultipleParticipants
 import Mathlib.Analysis.Matrix.GelfandRadius
 import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 
@@ -50,8 +52,8 @@ private theorem gelfandRadius_lt_of_subinvariant {ι : Type*} [Fintype ι] [Deci
   have h := (mul_lt_mul_of_pos_left (contractive i) (inv_pos.mpr (positive i)))
   simpa [Matrix.mulVec, dotProduct, ne_of_gt (positive i)] using h
 
-private theorem exists_norm_pow_lt_one {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (M : Matrix ι ι ℚ) (stable : gelfandRadius M < 1) : ∃ k : ℕ, 0 < k ∧ ‖M ^ k‖ < 1 := by
+private theorem exists_norm_pow_lt_one {A : Type*} [NormedRing A]
+    (M : A) (stable : gelfandRadius M < 1) : ∃ k : ℕ, 0 < k ∧ ‖M ^ k‖ < 1 := by
   have eventual := (tendsto_gelfandRadius M).eventually (gt_mem_nhds stable)
   obtain ⟨k, positive, bound⟩ := ((eventually_gt_atTop 0).and eventual).exists
   refine ⟨k, positive, lt_of_not_ge fun large => ?_⟩
@@ -740,6 +742,635 @@ theorem zeroRequired_no_fullSupport :
   rintro ⟨lottery, positive, weak, _⟩
   exact (ne_of_gt (positive 2)) (zeroRequired_forces_third_chance_zero lottery weak)
 
+section Components
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+noncomputable abbrev lossRadius (M : Matrix ι ι ℚ) : ENNReal :=
+  spectralRadius ℂ ((Rat.castHom ℂ).mapMatrix M)
+
+/-- Loss edges are directed from the proposer to the person bearing the loss. -/
+def LossReach (M : Matrix ι ι ℚ) : ι → ι → Prop :=
+  Relation.ReflTransGen (fun j i => 0 < M i j)
+
+noncomputable def component (M : Matrix ι ι ℚ) (j : ι) : Finset ι := by
+  classical
+  exact Finset.univ.filter fun i => LossReach M j i ∧ LossReach M i j
+
+omit [DecidableEq ι] in
+private theorem mem_component (M : Matrix ι ι ℚ) (j i : ι) :
+    i ∈ component M j ↔ LossReach M j i ∧ LossReach M i j := by
+  classical
+  simp [component]
+
+omit [DecidableEq ι] in
+private theorem component_self (M : Matrix ι ι ℚ) (j : ι) : j ∈ component M j :=
+  (mem_component M j j).mpr ⟨.refl, .refl⟩
+
+omit [DecidableEq ι] in
+private theorem component_eq_of_mem (M : Matrix ι ι ℚ) {j i : ι} (hi : i ∈ component M j) :
+    component M i = component M j := by
+  obtain ⟨ji, ij⟩ := (mem_component M j i).mp hi
+  ext r
+  simp only [mem_component]
+  exact ⟨fun ⟨ir, ri⟩ => ⟨ji.trans ir, ri.trans ij⟩, fun ⟨jr, rj⟩ => ⟨ij.trans jr, rj.trans ji⟩⟩
+
+omit [Fintype ι] in
+private theorem scalar_matrix (ev : ℂ) : ev • (1 : Matrix ι ι ℂ) = Matrix.diagonal (fun _ => ev) := by
+  ext i j
+  by_cases same : i = j <;> simp [same]
+
+private theorem exists_complex_eigenvector {A : Matrix ι ι ℂ} {ev : ℂ} (inSpectrum : ev ∈ spectrum ℂ A) :
+    ∃ v ≠ 0, A *ᵥ v = ev • v := by
+  have singular : (ev • (1 : Matrix ι ι ℂ) - A).det = 0 := by
+    have root := (Matrix.mem_spectrum_iff_isRoot_charpoly.mp inSpectrum).eq_zero
+    simpa [Matrix.eval_charpoly, scalar_matrix] using root
+  obtain ⟨v, nonzero, kernel⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr singular
+  refine ⟨v, nonzero, ?_⟩
+  rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, sub_eq_zero] at kernel
+  exact kernel.symm
+
+private theorem lossRadius_mono (A B : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ A i j)
+    (bounded : ∀ i j, A i j ≤ B i j) : lossRadius A ≤ lossRadius B := by
+  have nonnegativeB (i j : ι) : 0 ≤ B i j := (nonnegative i j).trans (bounded i j)
+  have powBound (k : ℕ) : ∀ i j, 0 ≤ (A ^ k) i j ∧ (A ^ k) i j ≤ (B ^ k) i j := by
+    induction k with
+    | zero => intro i j; simp [Matrix.one_apply]; positivity
+    | succ k ih =>
+      intro i j
+      simp only [pow_succ, Matrix.mul_apply]
+      exact ⟨Finset.sum_nonneg fun r _ => mul_nonneg (ih i r).1 (nonnegative r j),
+        Finset.sum_le_sum fun r _ => mul_le_mul (ih i r).2 (bounded r j) (nonnegative r j)
+          ((ih i r).1.trans (ih i r).2)⟩
+  have norms (k : ℕ) : ‖A ^ k‖ ≤ ‖B ^ k‖ := by
+    rw [Matrix.linfty_opNorm_def, Matrix.linfty_opNorm_def]
+    apply NNReal.coe_le_coe.mpr
+    apply Finset.sup_mono_fun
+    intro i _
+    apply Finset.sum_le_sum
+    intro j _
+    apply NNReal.coe_le_coe.mp
+    simp only [coe_nnNorm, ← Rat.norm_cast_real, Real.norm_eq_abs]
+    rw [abs_of_nonneg (Rat.cast_nonneg.mpr (powBound k i j).1),
+      abs_of_nonneg (Rat.cast_nonneg.mpr ((powBound k i j).1.trans (powBound k i j).2))]
+    exact_mod_cast (powBound k i j).2
+  have order : gelfandRadius A ≤ gelfandRadius B :=
+    gelfandRadius_le_of_norm_pow_le 1 (fun k => by simpa using norms k)
+  rw [lossRadius, lossRadius, spectrum.spectralRadius_eq_gelfandRadius, spectrum.spectralRadius_eq_gelfandRadius,
+    gelfandRadius_eq_complex, gelfandRadius_eq_complex]
+  exact ENNReal.ofReal_le_ofReal order
+
+private theorem radius_mask_le (M : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ M i j) (S : Finset ι) :
+    lossRadius (maskedLoss M S) ≤ lossRadius M := by
+  apply lossRadius_mono _ _ (maskedLoss_nonnegative M nonnegative S)
+  intro i j
+  by_cases h : i ∈ S ∧ j ∈ S <;> simp [maskedLoss, h, nonnegative]
+
+private theorem masked_eigenvalue_in_component (M : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ M i j)
+    (S : Finset ι) (union : ∀ i ∈ S, component M i ⊆ S) {ev : ℂ} (nonzero : ev ≠ 0)
+    (spectral : ev ∈ spectrum ℂ ((Rat.castHom ℂ).mapMatrix (maskedLoss M S))) :
+    ∃ i ∈ S, ev ∈ spectrum ℂ ((Rat.castHom ℂ).mapMatrix (maskedLoss M (component M i))) := by
+  classical
+  obtain ⟨v, vNonzero, eigen⟩ := exists_complex_eigenvector spectral
+  have supported (i : ι) (hi : v i ≠ 0) : i ∈ S := by
+    by_contra outside
+    have atI := congrFun eigen i
+    simp [Matrix.mulVec, dotProduct, RingHom.mapMatrix_apply, maskedLoss, outside, nonzero, hi] at atI
+  let support := Finset.univ.filter fun i => v i ≠ 0
+  let prior (i : ι) := Finset.univ.filter fun j => LossReach M j i
+  have nonempty : support.Nonempty := by
+    by_contra h
+    apply vNonzero
+    funext i
+    by_contra hi
+    exact h ⟨i, by simpa [support] using hi⟩
+  obtain ⟨i, hi, minimal⟩ := Finset.exists_min_image support (fun i => (prior i).card) nonempty
+  have vi : v i ≠ 0 := by simpa [support] using hi
+  let C := component M i
+  have inside : C ⊆ S := union i (supported i vi)
+  have noFromSupport (r : ι) (hr : r ∈ C) (j : ι) (hj : j ∉ C) (vj : v j ≠ 0) : M r j = 0 := by
+    by_contra h
+    have edge : LossReach M j r := Relation.ReflTransGen.single (lt_of_le_of_ne (nonnegative r j) (Ne.symm h))
+    have ji : LossReach M j i := edge.trans ((mem_component M i r).mp hr).2
+    have subset : prior j ⊆ prior i := by
+      intro k hk
+      simp only [prior, Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
+      exact hk.trans ji
+    have missing : i ∉ prior j := by
+      intro hij
+      apply hj
+      exact (mem_component M i j).mpr ⟨by simpa [prior] using hij, ji⟩
+    have present : i ∈ prior i := Finset.mem_filter.mpr ⟨Finset.mem_univ _, .refl⟩
+    have smaller := Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr
+      ⟨subset, fun eq => missing (eq.symm ▸ present)⟩)
+    exact (not_lt_of_ge (minimal j (by simp [support, vj]))) smaller
+  let w (r : ι) := if r ∈ C then v r else 0
+  have wi : w i ≠ 0 := by simpa [w, C, component_self] using vi
+  let B := (Rat.castHom ℂ).mapMatrix (maskedLoss M C)
+  have restricted : B *ᵥ w = ev • w := by
+    funext r
+    by_cases hr : r ∈ C
+    · have row : (B *ᵥ w) r = (((Rat.castHom ℂ).mapMatrix (maskedLoss M S)) *ᵥ v) r := by
+        apply Finset.sum_congr rfl
+        intro j _
+        by_cases hj : j ∈ C
+        · simp [B, maskedLoss, hr, hj, w, inside hr, inside hj]
+        · by_cases vj : v j = 0
+          · simp [B, maskedLoss, hr, hj, w, vj]
+          · simp [B, maskedLoss, hr, hj, w, noFromSupport r hr j hj vj]
+      rw [row, eigen]
+      simp [w, hr]
+    · simp [B, Matrix.mulVec, dotProduct, maskedLoss, w, hr]
+  refine ⟨i, supported i vi, ?_⟩
+  apply Matrix.mem_spectrum_iff_not_isUnit_eval_charpoly.mpr
+  have kernel : (ev • (1 : Matrix ι ι ℂ) - B) *ᵥ w = 0 := by
+    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, one_mulVec, restricted, sub_self]
+  have singular := Matrix.exists_mulVec_eq_zero_iff.mp
+    ⟨w, fun h => wi (congrFun h i), kernel⟩
+  change ¬ IsUnit (B.charpoly.eval ev)
+  rw [Matrix.eval_charpoly]
+  change ¬ IsUnit ((Matrix.diagonal (fun _ => ev) - B).det)
+  rw [← scalar_matrix, singular]
+  exact not_isUnit_zero
+
+private theorem radius_mask_lt_of_components (M : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ M i j)
+    (S : Finset ι) (union : ∀ i ∈ S, component M i ⊆ S)
+    (stable : ∀ i ∈ S, lossRadius (maskedLoss M (component M i)) < 1) :
+    lossRadius (maskedLoss M S) < 1 := by
+  by_contra! high
+  have nonempty : Nonempty ι := by
+    by_contra h
+    have : IsEmpty ι := not_nonempty_iff.mp h
+    have zero : maskedLoss M S = 0 := Subsingleton.elim _ _
+    simp [lossRadius, zero] at high
+  have := nonempty
+  obtain ⟨ev, spectral, radius⟩ := spectrum.exists_eNorm_eq_spectralRadius
+    ((Rat.castHom ℂ).mapMatrix (maskedLoss M S))
+  have nonzero : ev ≠ 0 := by
+    intro h
+    change 1 ≤ spectralRadius ℂ ((Rat.castHom ℂ).mapMatrix (maskedLoss M S)) at high
+    rw [← radius, h] at high
+    simp at high
+  obtain ⟨i, hi, occurs⟩ := masked_eigenvalue_in_component M nonnegative S union nonzero spectral
+  have below : ‖ev‖ₑ ≤ lossRadius (maskedLoss M (component M i)) := by
+    rw [lossRadius, spectralRadius_def, quasispectrum_eq_spectrum_union_zero]
+    exact le_iSup_of_le ev (le_iSup_of_le (Or.inl occurs) le_rfl)
+  have small := below.trans_lt (stable i hi)
+  rw [radius] at small
+  exact (not_lt_of_ge high) small
+
+private theorem realCast_gelfandRadius (M : Matrix ι ι ℚ) :
+    gelfandRadius ((Rat.castHom ℝ).mapMatrix M) = gelfandRadius M := by
+  apply Isometry.gelfandRadius_map
+  apply AddMonoidHomClass.isometry_of_norm
+  intro A
+  have entries (i j : ι) : ‖(Rat.castHom ℝ).mapMatrix A i j‖₊ = ‖A i j‖₊ := by
+    apply NNReal.eq
+    exact Rat.norm_cast_real _
+  simp only [Matrix.linfty_opNorm_def, entries]
+
+omit [DecidableEq ι] in
+private theorem mulVec_mono_real (A : Matrix ι ι ℝ) (nonnegative : ∀ i j, 0 ≤ A i j)
+    {x y : ι → ℝ} (below : ∀ i, x i ≤ y i) (i : ι) : (A *ᵥ x) i ≤ (A *ᵥ y) i :=
+  Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (below j) (nonnegative i j)
+
+private theorem stable_forbids_supervector (A : Matrix ι ι ℝ) (nonnegative : ∀ i j, 0 ≤ A i j)
+    (stable : gelfandRadius A < 1) (x : ι → ℝ) (hx : ∀ i, 0 ≤ x i) (nonzero : x ≠ 0)
+    (super : ∀ i, x i ≤ (A *ᵥ x) i) : False := by
+  obtain ⟨k, _, contraction⟩ := exists_norm_pow_lt_one A stable
+  have powers (r : ℕ) : ∀ i, x i ≤ (A ^ r *ᵥ x) i := by
+    induction r with
+    | zero => simp
+    | succ r ih =>
+      rw [pow_succ', ← Matrix.mulVec_mulVec]
+      exact fun i => (super i).trans (mulVec_mono_real A nonnegative ih i)
+  have bound : ‖x‖ ≤ ‖A ^ k *ᵥ x‖ := by
+    rw [pi_norm_le_iff_of_nonneg (norm_nonneg _)]
+    intro i
+    have h := powers k i
+    calc
+      ‖x i‖ = x i := Real.norm_of_nonneg (hx i)
+      _ ≤ ‖(A ^ k *ᵥ x) i‖ := h.trans (le_abs_self _)
+      _ ≤ ‖A ^ k *ᵥ x‖ := norm_le_pi_norm _ i
+  have positive := norm_pos_iff.mpr nonzero
+  nlinarith [Matrix.linfty_opNorm_mulVec (A ^ k) x, mul_pos (sub_pos.mpr contraction) positive]
+
+private theorem super_on_component_is_fixed (M : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ M i j)
+    (root : ι) (radius : lossRadius (maskedLoss M (component M root)) = 1)
+    (x : ι → ℝ) (hx : ∀ i, 0 ≤ x i)
+    (super : ∀ i, x i ≤ (((Rat.castHom ℝ).mapMatrix (maskedLoss M (component M root))) *ᵥ x) i) :
+    ((Rat.castHom ℝ).mapMatrix (maskedLoss M (component M root))) *ᵥ x = x := by
+  classical
+  let C := component M root
+  let N := maskedLoss M C
+  let A := (Rat.castHom ℝ).mapMatrix N
+  have spectral : gelfandRadius A = 1 := by
+    have h : ENNReal.ofReal (gelfandRadius N) = 1 := by
+      simpa only [lossRadius, spectrum.spectralRadius_eq_gelfandRadius, gelfandRadius_eq_complex] using radius
+    rw [realCast_gelfandRadius]
+    simpa [gelfandRadius_nonneg] using congrArg ENNReal.toReal h
+  have nn (i j : ι) : 0 ≤ A i j := Rat.cast_nonneg.mpr (maskedLoss_nonnegative M nonnegative C i j)
+  let attainable (i : ι) := ∃ y : ι → ℝ, (∀ r, 0 ≤ y r) ∧ (∀ r, y r ≤ (A *ᵥ y) r) ∧ y i < (A *ᵥ y) i
+  have propagate {i j : ι} (hj : attainable j) (edge : 0 < A i j) : attainable i := by
+    obtain ⟨y, hy, weak, strict⟩ := hj
+    refine ⟨y + A *ᵥ y, fun r => add_nonneg (hy r) ((hy r).trans (weak r)), ?_, ?_⟩
+    · intro r
+      rw [Matrix.mulVec_add, Pi.add_apply, Pi.add_apply]
+      exact add_le_add (weak r) (mulVec_mono_real A nn weak r)
+    · rw [Matrix.mulVec_add, Pi.add_apply, Pi.add_apply]
+      apply add_lt_add_of_le_of_lt (weak i)
+      apply Finset.sum_lt_sum (fun r _ => mul_le_mul_of_nonneg_left (weak r) (nn i r))
+      exact ⟨j, Finset.mem_univ _, mul_lt_mul_of_pos_left strict edge⟩
+  funext i
+  apply le_antisymm _ (super i)
+  by_contra! strict
+  have inside : i ∈ C := by
+    by_contra hi
+    have rowZero : (A *ᵥ x) i = 0 := by simp [A, N, maskedLoss, hi, Matrix.mulVec, dotProduct]
+    exact (not_lt_of_ge (hx i)) (rowZero ▸ strict)
+  have reachable (r : ι) (hr : r ∈ C) : attainable r := by
+    have fromRoot := (mem_component M root r).mp hr
+    have fromI := ((mem_component M root i).mp inside).2.trans fromRoot.1
+    have propagatePath : ∀ {j}, LossReach M i j → LossReach M j root → attainable j := by
+      intro j path back
+      induction path with
+      | refl => exact ⟨x, hx, super, strict⟩
+      | @tail j r prior edge ih =>
+        have jr : LossReach M j r := Relation.ReflTransGen.single edge
+        have jBack := jr.trans back
+        have jIn : j ∈ C := (mem_component M root j).mpr
+          ⟨((mem_component M root i).mp inside).1.trans prior, jBack⟩
+        have rIn : r ∈ C := (mem_component M root r).mpr
+          ⟨((mem_component M root i).mp inside).1.trans (prior.tail edge), back⟩
+        apply propagate (ih jBack)
+        change 0 < ((maskedLoss M C r j : ℚ) : ℝ)
+        simpa [maskedLoss, rIn, jIn] using (Rat.cast_pos.mpr edge : 0 < ((M r j : ℚ) : ℝ))
+    exact propagatePath fromI fromRoot.2
+  let y (j : C) := Classical.choose (reachable j j.property)
+  have hy (j : C) := Classical.choose_spec (reachable j j.property)
+  let z := ∑ j : C, y j
+  have zNonnegative (r : ι) : 0 ≤ z r := by
+    simp only [z, Finset.sum_apply]
+    exact Finset.sum_nonneg fun j _ => (hy j).1 r
+  have zSuper (r : ι) : z r ≤ (A *ᵥ z) r := by
+    simp only [z, Matrix.mulVec_sum, Finset.sum_apply]
+    exact Finset.sum_le_sum fun j _ => (hy j).2.1 r
+  have zStrict (r : ι) (hr : r ∈ C) : z r < (A *ᵥ z) r := by
+    simp only [z, Matrix.mulVec_sum, Finset.sum_apply]
+    exact Finset.sum_lt_sum (fun j _ => (hy j).2.1 r) ⟨⟨r, hr⟩, Finset.mem_univ _, (hy ⟨r, hr⟩).2.2⟩
+  let ratio (r : ι) := z r / ((A *ᵥ z) r - z r)
+  have ratioNonnegative (r : ι) (hr : r ∈ C) : 0 ≤ ratio r :=
+    div_nonneg (zNonnegative r) (sub_pos.mpr (zStrict r hr)).le
+  let c := 1 + ∑ r ∈ C, ratio r
+  have cPositive : 0 < c := by
+    have h := Finset.sum_nonneg ratioNonnegative
+    dsimp [c]; linarith
+  let t := 1 + c⁻¹
+  have oneLT : 1 < t := by dsimp [t]; linarith [inv_pos.mpr cPositive]
+  have stretched (r : ι) : t * z r ≤ (A *ᵥ z) r := by
+    by_cases hr : r ∈ C
+    · have bound := Finset.single_le_sum ratioNonnegative hr
+      have lt : ratio r < c := by dsimp [c]; linarith
+      have multiplied := (div_lt_iff₀ (sub_pos.mpr (zStrict r hr))).mp lt
+      have divided := (div_lt_iff₀ cPositive).mpr (by simpa [mul_comm] using multiplied)
+      dsimp [t]
+      rw [add_mul, one_mul, ← div_eq_inv_mul]
+      linarith
+    · have rowZero : (A *ᵥ z) r = 0 := by simp [A, N, maskedLoss, hr, Matrix.mulVec, dotProduct]
+      have hz0 : z r = 0 := le_antisymm (rowZero ▸ zSuper r) (zNonnegative r)
+      simp [hz0, rowZero]
+  have zNonzero : z ≠ 0 := by
+    intro zero
+    have bad := zStrict i inside
+    simp [zero] at bad
+  let B := t⁻¹ • A
+  have tPositive := zero_lt_one.trans oneLT
+  have stable : gelfandRadius B < 1 := by
+    rw [gelfandRadius_smul, spectral, mul_one, Real.norm_of_nonneg (inv_pos.mpr tPositive).le]
+    simpa using (inv_lt_one_of_one_lt₀ oneLT)
+  have hB (r j : ι) : 0 ≤ B r j := mul_nonneg (inv_pos.mpr tPositive).le (nn r j)
+  apply stable_forbids_supervector B hB stable z zNonnegative zNonzero
+  intro r
+  have scaled := mul_le_mul_of_nonneg_left (stretched r) (inv_pos.mpr tPositive).le
+  simpa [B, Matrix.smul_mulVec, mul_assoc, ne_of_gt tPositive] using scaled
+
+/-- Only the radius-one part of Perron–Frobenius is needed here. Taking moduli of a complex
+eigenvector gives a nonnegative supervector. Strictness would contradict the radius bound. -/
+private theorem critical_component_fixed (M : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ M i j)
+    (root : ι) (radius : lossRadius (maskedLoss M (component M root)) = 1) :
+    ∃ x : ι → ℚ, (∀ i, 0 ≤ x i) ∧ (∀ i ∈ component M root, 0 < x i) ∧
+      (∀ i ∉ component M root, x i = 0) ∧ maskedLoss M (component M root) *ᵥ x = x := by
+  have : Nonempty ι := ⟨root⟩
+  let C := component M root
+  let N := maskedLoss M C
+  let A := (Rat.castHom ℝ).mapMatrix N
+  have nn (i j : ι) : 0 ≤ N i j := maskedLoss_nonnegative M nonnegative C i j
+  obtain ⟨ev, spectral, modulus⟩ := spectrum.exists_eNorm_eq_spectralRadius ((Rat.castHom ℂ).mapMatrix N)
+  have eNormOne : ‖ev‖ₑ = 1 := modulus.trans radius
+  have normOne : ‖ev‖ = 1 := by
+    simpa using congrArg ENNReal.toReal eNormOne
+  obtain ⟨v, vNonzero, eig⟩ := exists_complex_eigenvector spectral
+  let y (i : ι) := ‖v i‖
+  have yNonzero : y ≠ 0 := by
+    intro zero
+    apply vNonzero
+    funext i
+    exact norm_eq_zero.mp (congrFun zero i)
+  have ySuper (i : ι) : y i ≤ (A *ᵥ y) i := by
+    have entryEig := congrFun eig i
+    change (∑ j, (N i j : ℂ) * v j) = ev * v i at entryEig
+    calc
+      y i = ‖∑ j, (N i j : ℂ) * v j‖ := by rw [entryEig, norm_mul, normOne, one_mul]
+      _ ≤ ∑ j, ‖(N i j : ℂ) * v j‖ := norm_sum_le _ _
+      _ = (A *ᵥ y) i := by
+        apply Finset.sum_congr rfl
+        intro j _
+        rw [norm_mul, Complex.norm_ratCast, abs_of_nonneg (Rat.cast_nonneg.mpr (nn i j))]
+        rfl
+  have fixed := super_on_component_is_fixed M nonnegative root radius y (fun i => norm_nonneg _) ySuper
+  have singular : (1 - N).det = 0 := by
+    have realSingular : (1 - A).det = 0 := Matrix.exists_mulVec_eq_zero_iff.mp
+      ⟨y, yNonzero, by rw [Matrix.sub_mulVec, Matrix.one_mulVec, fixed, sub_self]⟩
+    have castDet : ((1 - N).det : ℝ) = 0 := by
+      change (Rat.castHom ℝ) (1 - N).det = 0
+      rw [RingHom.map_det, map_sub, map_one]
+      exact realSingular
+    exact_mod_cast castDet
+  obtain ⟨w, wNonzero, kernel⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr singular
+  have wFixed : N *ᵥ w = w := by
+    rw [Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero] at kernel
+    exact kernel.symm
+  let x (i : ι) := |w i|
+  have xNonnegative (i : ι) : 0 ≤ x i := abs_nonneg _
+  have castMul (i : ι) : ((N *ᵥ x) i : ℝ) = (A *ᵥ fun j => (x j : ℝ)) i :=
+    RingHom.map_mulVec (Rat.castHom ℝ) N x i
+  have castSuper (i : ι) : (x i : ℝ) ≤ (A *ᵥ (fun j => (x j : ℝ))) i := by
+    have entryFixed := congrFun wFixed i
+    change (∑ j, N i j * w j) = w i at entryFixed
+    have h : x i ≤ (N *ᵥ x) i := by
+      calc
+        x i = |∑ j, N i j * w j| := by rw [entryFixed]
+        _ ≤ ∑ j, |N i j * w j| := Finset.abs_sum_le_sum_abs _ _
+        _ = (N *ᵥ x) i := by
+          apply Finset.sum_congr rfl
+          intro j _
+          rw [abs_mul, abs_of_nonneg (nn i j)]
+    rw [← castMul i]
+    exact_mod_cast h
+  have realFixed := super_on_component_is_fixed M nonnegative root radius _
+    (fun i => Rat.cast_nonneg.mpr (xNonnegative i)) castSuper
+  have xFixed : N *ᵥ x = x := by
+    funext i
+    have atI := congrFun realFixed i
+    change (A *ᵥ (fun j => (x j : ℝ))) i = (x i : ℝ) at atI
+    rw [← castMul i] at atI
+    exact_mod_cast atI
+  have outside (i : ι) (hi : i ∉ C) : x i = 0 := by
+    rw [← congrFun xFixed i]
+    simp [N, Matrix.mulVec, dotProduct, maskedLoss, hi]
+  have somePositive : ∃ i, i ∈ C ∧ 0 < x i := by
+    by_contra! no
+    apply wNonzero
+    funext i
+    apply abs_eq_zero.mp
+    change x i = 0
+    by_cases hi : i ∈ C
+    · exact le_antisymm (no i hi) (xNonnegative i)
+    · exact outside i hi
+  obtain ⟨first, firstIn, firstPositive⟩ := somePositive
+  have positive (i : ι) (hi : i ∈ C) : 0 < x i := by
+    have travel : LossReach M first i := ((mem_component M root first).mp firstIn).2.trans
+      ((mem_component M root i).mp hi).1
+    have propagate : ∀ {j}, LossReach M first j → LossReach M j root → 0 < x j := by
+      intro j path back
+      induction path with
+      | refl => exact firstPositive
+      | @tail j r prior edge ih =>
+        have jr : LossReach M j r := Relation.ReflTransGen.single edge
+        have jBack := jr.trans back
+        have jIn : j ∈ C := (mem_component M root j).mpr
+          ⟨((mem_component M root first).mp firstIn).1.trans prior, jBack⟩
+        have rIn : r ∈ C := (mem_component M root r).mpr
+          ⟨((mem_component M root first).mp firstIn).1.trans (prior.tail edge), back⟩
+        have term : 0 < N r j * x j := by
+          simpa [N, maskedLoss, rIn, jIn] using mul_pos edge (ih jBack)
+        have lower : N r j * x j ≤ (N *ᵥ x) r :=
+          Finset.single_le_sum (fun k _ => mul_nonneg (nn r k) (xNonnegative k)) (Finset.mem_univ j)
+        rw [← congrFun xFixed r]
+        exact term.trans_le lower
+    exact propagate travel ((mem_component M root i).mp hi).2
+  exact ⟨x, xNonnegative, positive, outside, xFixed⟩
+
+def NoIncomingLoss (M : Matrix ι ι ℚ) (S : Finset ι) : Prop :=
+  ∀ i ∈ S, ∀ j ∉ S, M i j = 0
+
+omit [Fintype ι] in
+private theorem closed_reach (M : Matrix ι ι ℚ) (S : Finset ι) (closed : ClosedForLosses M S)
+    {i j : ι} (hi : i ∈ S) (path : LossReach M i j) : j ∈ S := by
+  induction path with
+  | refl => exact hi
+  | @tail a b _ edge ih =>
+    by_contra h
+    exact (ne_of_gt edge) (closed a ih b h)
+
+private theorem internal_reach (M : Matrix ι ι ℚ) (root : ι) {i j : ι}
+    (hi : i ∈ component M root) (hj : j ∈ component M root) :
+    LossReach (maskedLoss M (component M root)) i j := by
+  obtain ⟨ri, ir⟩ := (mem_component M root i).mp hi
+  obtain ⟨rj, jr⟩ := (mem_component M root j).mp hj
+  have path : LossReach M i j := ir.trans rj
+  have walk : ∀ {k}, LossReach M i k → LossReach M k root →
+      LossReach (maskedLoss M (component M root)) i k := by
+    intro k prior back
+    induction prior with
+    | refl => exact .refl
+    | @tail a b before edge ih =>
+      have ab : LossReach M a b := Relation.ReflTransGen.single edge
+      have aBack := ab.trans back
+      have aIn := (mem_component M root a).mpr ⟨ri.trans before, aBack⟩
+      have bIn := (mem_component M root b).mpr ⟨ri.trans (before.tail edge), back⟩
+      exact (ih aBack).tail (by simpa [maskedLoss, aIn, bIn] using edge)
+  exact walk path jr
+
+private theorem critical_no_incoming_of_positive_weak (M : Matrix ι ι ℚ) (nonnegative : ∀ i j, 0 ≤ M i j)
+    (x : ι → ℚ) (positive : ∀ i, 0 < x i) (weak : ∀ i, (M *ᵥ x) i ≤ x i)
+    (root : ι) (critical : lossRadius (maskedLoss M (component M root)) = 1) :
+    NoIncomingLoss M (component M root) := by
+  let C := component M root
+  let N := maskedLoss M C
+  have nn := maskedLoss_nonnegative M nonnegative C
+  have term (r j : ι) : N r j * x j ≤ M r j * x j := by
+    apply mul_le_mul_of_nonneg_right _ (positive j).le
+    by_cases h : r ∈ C ∧ j ∈ C <;> simp [N, maskedLoss, h, nonnegative]
+  have weakN (r : ι) : (N *ᵥ x) r ≤ x r :=
+    (Finset.sum_le_sum fun j _ => term r j).trans (weak r)
+  intro i hi j hj
+  by_contra h
+  have edge := lt_of_le_of_ne (nonnegative i j) (Ne.symm h)
+  have strictTerm : N i j * x j < M i j * x j := by
+    have jOut : j ∉ C := hj
+    simpa [N, maskedLoss, jOut] using mul_pos edge (positive j)
+  have strictSum : (N *ᵥ x) i < (M *ᵥ x) i :=
+    Finset.sum_lt_sum (fun r _ => term i r) ⟨j, Finset.mem_univ _, strictTerm⟩
+  have atI : AttainableSlack N i := ⟨x, fun i => (positive i).le, weakN, strictSum.trans_le (weak i)⟩
+  have propagate (r : ι) (path : LossReach N i r) : AttainableSlack N r := by
+    induction path with
+    | refl => exact atI
+    | tail _ edge ih => exact slack_follows_edge N nn ih edge
+  have included : C ⊆ slackRows N := by
+    intro r hr
+    exact (mem_slackRows N r).mpr (propagate r (internal_reach M root hi hr))
+  have masked : maskedLoss N (slackRows N) = N := by
+    ext a b
+    by_cases caseA : a ∈ C <;> by_cases caseB : b ∈ C
+    · simp [maskedLoss, included caseA, included caseB]
+    · simp [maskedLoss, N, caseB]
+    · simp [maskedLoss, N, caseA]
+    · simp [maskedLoss, N, caseA]
+  have stable := (slackRows_closed_subcritical N nn).2
+  rw [masked] at stable
+  change lossRadius (maskedLoss M (component M root)) < 1 at stable
+  rw [critical] at stable
+  exact (lt_irrefl 1) stable
+
+theorem positiveWeakWithGain_iff_criticalComponents (M : Matrix ι ι ℚ)
+    (nonnegative : ∀ i j, 0 ≤ M i j) (boundary : lossRadius M = 1) :
+    (∃ x, (∀ i, 0 < x i) ∧ WeakWithGain M x) ↔
+      (∀ i, lossRadius (maskedLoss M (component M i)) = 1 → NoIncomingLoss M (component M i)) ∧
+      ∃ i, lossRadius (maskedLoss M (component M i)) < 1 := by
+  classical
+  constructor
+  · rintro ⟨x, positive, hx, weak, winner, strict⟩
+    refine ⟨critical_no_incoming_of_positive_weak M nonnegative x positive weak, winner, ?_⟩
+    have winnerIn : winner ∈ slackRows M := (mem_slackRows M winner).mpr ⟨x, hx, weak, strict⟩
+    have block := slackRows_closed_subcritical M nonnegative
+    have included : component M winner ⊆ slackRows M := fun j hj =>
+      closed_reach M (slackRows M) block.1 winnerIn ((mem_component M winner j).mp hj).1
+    have comparison (i j : ι) : maskedLoss M (component M winner) i j ≤ maskedLoss M (slackRows M) i j := by
+      by_cases h : i ∈ component M winner ∧ j ∈ component M winner
+      · simp [maskedLoss, h, included h.1, included h.2]
+      · simpa [maskedLoss, h] using maskedLoss_nonnegative M nonnegative (slackRows M) i j
+    exact (lossRadius_mono _ _ (maskedLoss_nonnegative M nonnegative _) comparison).trans_lt block.2
+  · rintro ⟨sources, someSubcritical⟩
+    let S := Finset.univ.filter fun i => lossRadius (maskedLoss M (component M i)) < 1
+    have mem (i : ι) : i ∈ S ↔ lossRadius (maskedLoss M (component M i)) < 1 := by simp [S]
+    have critical (i : ι) (outside : i ∉ S) : lossRadius (maskedLoss M (component M i)) = 1 := by
+      have h := radius_mask_le M nonnegative (component M i)
+      rw [boundary] at h
+      exact h.antisymm (le_of_not_gt (fun lt => outside ((mem i).mpr lt)))
+    have uniform (i : ι) {j : ι} (hj : j ∈ component M i) : j ∈ S ↔ i ∈ S := by
+      simp [mem, component_eq_of_mem M hj]
+    have closed : ClosedForLosses M S := by
+      intro j hj i hi
+      apply sources i (critical i hi) i (component_self M i) j
+      exact fun member => hi ((uniform i member).mp hj)
+    apply (positiveWeakWithGain_iff_closed_subcritical_and_complement M nonnegative).mpr
+    obtain ⟨k, hk⟩ := someSubcritical
+    refine ⟨S, ⟨k, (mem k).mpr hk⟩, closed, radius_mask_lt_of_components M nonnegative S
+      (fun i hi j hj => (uniform i hj).mpr hi) (fun i hi => (mem i).mp hi), ?_⟩
+    have witness (j : ↥(Sᶜ)) := critical_component_fixed M nonnegative j
+      (critical j (Finset.mem_compl.mp j.property))
+    let v (j : ↥(Sᶜ)) := Classical.choose (witness j)
+    have hv (j : ↥(Sᶜ)) := Classical.choose_spec (witness j)
+    let u := ∑ j : ↥(Sᶜ), v j
+    refine ⟨u, ?_, ?_, ?_⟩
+    · intro r hr
+      simp only [u, Finset.sum_apply]
+      apply Finset.sum_eq_zero
+      intro j _
+      exact (hv j).2.2.1 r (fun member => Finset.mem_compl.mp j.property ((uniform j member).mp hr))
+    · intro r hr
+      have inCompl : r ∈ Sᶜ := Finset.mem_compl.mpr hr
+      let j : ↥(Sᶜ) := ⟨r, inCompl⟩
+      have pos : 0 < v j r := (hv j).2.1 r (component_self M r)
+      simp only [u, Finset.sum_apply]
+      exact pos.trans_le (Finset.single_le_sum (fun j _ => (hv j).1 r) (Finset.mem_univ j))
+    · simp only [u, Matrix.mulVec_sum]
+      apply Finset.sum_congr rfl
+      intro j _
+      calc
+        maskedLoss M Sᶜ *ᵥ v j = maskedLoss M (component M (j : ι)) *ᵥ v j := by
+          funext r
+          apply Finset.sum_congr rfl
+          intro q _
+          by_cases hq : q ∈ component M (j : ι)
+          · have qOut : q ∉ S := fun hp => Finset.mem_compl.mp j.property ((uniform j hq).mp hp)
+            by_cases hr : r ∈ component M (j : ι)
+            · have rOut : r ∉ S := fun hp => Finset.mem_compl.mp j.property ((uniform j hr).mp hp)
+              simp [maskedLoss, qOut, rOut, hq, hr]
+            · by_cases rS : r ∈ S
+              · simp [maskedLoss, rS, hr]
+              · have cross : M r q = 0 := by
+                  apply sources r (critical r rS) r (component_self M r) q
+                  intro qr
+                  have same := (component_eq_of_mem M qr).symm.trans (component_eq_of_mem M hq)
+                  exact hr (same ▸ component_self M r)
+                simp [maskedLoss, hr, cross]
+          · have zero : v j q = 0 := (hv j).2.2.1 q hq
+            simp [zero]
+        _ = v j := (hv j).2.2.2
+
+end Components
+
+theorem someFullSupportWithGain_iff_criticalComponents {n : ℕ} (profile : Profile n)
+    (gains : ∀ i, 0 < marginalGain profile i) (boundary : lossRadius (normalizedLoss profile) = 1) :
+    (∃ lottery, (∀ i, 0 < lottery.probability i) ∧ UnanimousWithGain profile lottery) ↔
+      (∀ i, lossRadius (maskedLoss (normalizedLoss profile) (component (normalizedLoss profile) i)) = 1 →
+        NoIncomingLoss (normalizedLoss profile) (component (normalizedLoss profile) i)) ∧
+      ∃ i, lossRadius (maskedLoss (normalizedLoss profile) (component (normalizedLoss profile) i)) < 1 := by
+  have nonnegative := normalizedLoss_nonnegative profile gains
+  rw [← positiveWeakWithGain_iff_criticalComponents _ nonnegative boundary]
+  constructor
+  · rintro ⟨lottery, positive, preferred⟩
+    exact ⟨lottery.probability, positive, (unanimousWithGain_iff profile lottery gains).mp preferred⟩
+  · rintro ⟨x, positive, weak⟩
+    have mass := positive_mass_of_weakWithGain _ nonnegative weak
+    refine ⟨normalizeLottery x weak.1 mass, fun i => div_pos (positive i) mass, ?_⟩
+    exact (unanimousWithGain_iff profile _ gains).mpr (weakWithGain_normalized weak mass)
+
+theorem incomingLoss_example_critical_components :
+    (∀ i, lossRadius (maskedLoss (normalizedLoss boundaryWithIncomingLoss)
+      (component (normalizedLoss boundaryWithIncomingLoss) i)) = 1 →
+      NoIncomingLoss (normalizedLoss boundaryWithIncomingLoss) (component (normalizedLoss boundaryWithIncomingLoss) i)) ∧
+    ∃ i, lossRadius (maskedLoss (normalizedLoss boundaryWithIncomingLoss)
+      (component (normalizedLoss boundaryWithIncomingLoss) i)) < 1 := by
+  have gains : ∀ i, 0 < marginalGain boundaryWithIncomingLoss i := by decide +kernel
+  obtain ⟨radius, positive, preferred⟩ := incomingLoss_boundary_with_fullSupport
+  exact (someFullSupportWithGain_iff_criticalComponents _ gains radius).mp ⟨_, positive, preferred⟩
+
+theorem zeroRequired_example_incoming_critical_component :
+    ∃ i, lossRadius (maskedLoss (normalizedLoss boundaryWithZeroRequired)
+      (component (normalizedLoss boundaryWithZeroRequired) i)) = 1 ∧
+      ¬ NoIncomingLoss (normalizedLoss boundaryWithZeroRequired) (component (normalizedLoss boundaryWithZeroRequired) i) := by
+  classical
+  let M := normalizedLoss boundaryWithZeroRequired
+  have gains : ∀ i, 0 < marginalGain boundaryWithZeroRequired i := by decide +kernel
+  have columnZero : ∀ j, M j 3 = 0 := by decide +kernel
+  have nowhere {j : People 2} (path : LossReach M 3 j) : j = 3 := by
+    induction path with
+    | refl => rfl
+    | tail _ edge ih =>
+      rw [ih, columnZero] at edge
+      exact (lt_irrefl _ edge).elim
+  have zeroBlock : maskedLoss M (component M 3) = 0 := by
+    ext i j
+    by_cases hj : j ∈ component M 3
+    · have j3 := nowhere ((mem_component M 3 j).mp hj).1
+      subst j
+      simp [maskedLoss, columnZero]
+    · simp [maskedLoss, hj]
+  have stable : ∃ i, lossRadius (maskedLoss M (component M i)) < 1 := by
+    refine ⟨3, ?_⟩
+    rw [zeroBlock]
+    simp [lossRadius]
+  by_contra h
+  have sources (i : People 2) (radius : lossRadius (maskedLoss M (component M i)) = 1) :
+      NoIncomingLoss M (component M i) := by
+    by_contra edge
+    exact h ⟨i, radius, edge⟩
+  exact zeroRequired_no_fullSupport
+    ((someFullSupportWithGain_iff_criticalComponents _ gains zeroRequired_radius).mpr ⟨sources, stable⟩)
+
 #print axioms someLottery_iff_spectralRadius_lt_one
 #print axioms threePerson_spectralRadius_lt_one
 #print axioms reciprocalControl_spectralRadius_ge_one
@@ -760,5 +1391,9 @@ theorem zeroRequired_no_fullSupport :
 #print axioms incomingLoss_boundary_with_fullSupport
 #print axioms incomingLoss_boundary_payoffs
 #print axioms zeroRequired_no_fullSupport
+#print axioms positiveWeakWithGain_iff_criticalComponents
+#print axioms someFullSupportWithGain_iff_criticalComponents
+#print axioms incomingLoss_example_critical_components
+#print axioms zeroRequired_example_incoming_critical_component
 
 end Korsgaard.K2.MultipleParticipants.ProposerDependent
