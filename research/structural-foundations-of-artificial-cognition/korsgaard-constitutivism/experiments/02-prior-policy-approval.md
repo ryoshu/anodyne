@@ -25,7 +25,21 @@ With `g = 1`, zero of the three refusal profiles give both people a strict prior
 
 On a refusal profile, honoring the reply yields twice-expected payoff `1` to each individual. Unconditional inclusion yields `1 + g + v`. Strict preference therefore holds exactly when `g > −v`. `unanimous_iff_gain_exceeds_loss` proves this for any integer solo score, gain, and appraisal under refusal. `priorApprovalCounterexample`, `originalGain_noStrictPreference`, and `exPostLoss_of_refusal` verify the counterexample, the corresponding gain-one tie, and the realized participant loss whenever the appraisal is negative. The general comparison and the witnesses use only `propext`. The reply-respecting policy’s non-override theorem is axiom-free.
 
-Equal role probabilities and within-person payoff comparisons across roles produce the displayed threshold. The experiment uses strict preference, so ties at the threshold do not count. Prior approval of the policy and assent to participation after role assignment are separate inputs. The result establishes that this particular form of prior unanimity is insufficient to preserve the later refusal. A claim that prior authorization legitimately binds the person after roles are fixed would require a further premise. K2 tests one lottery over roles and two given policies. The scope is narrower than Korsgaard’s account of self-constitution.
+Equal role probabilities and within-person payoff comparisons across roles produce the displayed threshold. The experiment uses strict preference, so ties at the threshold do not count. Prior approval of the policy and assent to participation after role assignment are separate inputs. The result establishes that this particular form of prior unanimity is insufficient to preserve the later refusal. A claim that prior authorization legitimately binds the person after roles are fixed would require a further premise. The scope is narrower than Korsgaard’s account of self-constitution.
+
+## Unequal role probabilities
+
+Let `p` be A’s chance of being proposer, so B’s is `1 − p`. On a refusal profile, write `L = −v` for the participant’s loss and keep `g` for the proposer’s gain. The gain in expected payoff from unconditional inclusion, relative to honoring the refusal, is `p g − (1 − p)L` for A and `(1 − p)g − p L` for B. For `g + L > 0`, both are strictly positive exactly when
+
+```text
+L / (g + L) < p < g / (g + L).
+```
+
+`weighted_unanimous_iff` proves the two payoff inequalities, and `weighted_unanimous_iff_interval` proves their equivalence to the cross-multiplied interval. Lean represents probabilities exactly using nonnegative integer weights `a` and `b` with positive sum, with `p = a / (a + b)`. The theorem covers every rational role probability, including the deterministic endpoints. It is an algebraic characterization rather than an enumeration of selected weights. `weighted_unanimity_requires_gain_exceeds_loss` shows that if `g ≤ L`, changing the probabilities cannot recover strict unanimity.
+
+For the original K2 witness, `g = 2` and `L = 1`, so the exact interval is `1/3 < p < 2/3`. At `p = 2/5`, A and B respectively gain `1/5` and `4/5` in expected payoff. Both strictly prefer the unconditional policy, and it still overrides refusal after role assignment. Lean verifies this witness, indifference for A at `p = 1/3` and B at `p = 2/3`, and failure of strict unanimity at `p = 1/4`.
+
+The threshold uses one common role lottery, one proposer per outcome, and role payoffs that depend on the role rather than the person. Each person maximizes their own expected payoff, with the same gain and loss by role, and the role probabilities are fixed across the two policies. Strict preference makes the endpoints open. The refusal must make the policies differ in the realized episode, and a strictly negative appraisal makes that episode a realized loss to the participant. Changing the prior weights changes whether both people favor the policy. It leaves the executed action and explicit reply in each realized role assignment unchanged.
 
 From the project root, run the proof and table with the pinned Lean 4.37.0 toolchain on `PATH`.
 

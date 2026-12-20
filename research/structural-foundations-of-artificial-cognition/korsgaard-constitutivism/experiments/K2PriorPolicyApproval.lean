@@ -111,4 +111,118 @@ def table : List (Int × Int × Int × Bool × Int × Int) :=
 #print axioms originalGain_noStrictPreference
 #print axioms exPostLoss_of_refusal
 
+structure RoleWeights where
+  a : Int
+  b : Int
+  aNonnegative : 0 ≤ a
+  bNonnegative : 0 ≤ b
+  nonzero : 0 < a + b
+
+/-- Unnormalized expectation. Dividing by the positive total preserves comparisons. -/
+def weightedPayoff (p : Profile) (weights : RoleWeights) (policy : Policy) (person : Person) : Int :=
+  weights.a * payoff p policy person .a + weights.b * payoff p policy person .b
+
+def UnanimouslyPreferredWith (p : Profile) (weights : RoleWeights) : Prop :=
+  ∀ person, weightedPayoff p weights .respectReply person < weightedPayoff p weights .alwaysInclude person
+
+theorem weighted_unanimous_iff (p : Profile) (weights : RoleWeights)
+    (refused : assents p = false) :
+    UnanimouslyPreferredWith p weights ↔
+      weights.b * (-p.participantAppraisal) < weights.a * p.projectGain ∧
+      weights.a * (-p.participantAppraisal) < weights.b * p.projectGain := by
+  have aCondition : (weightedPayoff p weights .respectReply .a <
+      weightedPayoff p weights .alwaysInclude .a) ↔
+      weights.b * (-p.participantAppraisal) < weights.a * p.projectGain := by
+    simp [weightedPayoff, payoff, includes, refused, Int.mul_add, Int.mul_neg]
+    omega
+  have bCondition : (weightedPayoff p weights .respectReply .b <
+      weightedPayoff p weights .alwaysInclude .b) ↔
+      weights.a * (-p.participantAppraisal) < weights.b * p.projectGain := by
+    simp [weightedPayoff, payoff, includes, refused, Int.mul_add, Int.mul_neg]
+    omega
+  constructor
+  · intro preferred
+    exact ⟨aCondition.mp (preferred .a), bCondition.mp (preferred .b)⟩
+  · rintro ⟨aPreferred, bPreferred⟩ person
+    cases person
+    · exact aCondition.mpr aPreferred
+    · exact bCondition.mpr bPreferred
+
+/-- The endpoints `loss / (gain + loss)` and `gain / (gain + loss)`, cross-multiplied.
+    The probability interpretation uses positive `gain + loss`. -/
+theorem weighted_unanimous_iff_interval (p : Profile) (weights : RoleWeights)
+    (refused : assents p = false) :
+    UnanimouslyPreferredWith p weights ↔
+      (weights.a + weights.b) * (-p.participantAppraisal) <
+        weights.a * (p.projectGain - p.participantAppraisal) ∧
+      weights.a * (p.projectGain - p.participantAppraisal) <
+        (weights.a + weights.b) * p.projectGain := by
+  rw [weighted_unanimous_iff p weights refused]
+  simp only [Int.add_mul, Int.mul_sub, Int.mul_neg]
+  omega
+
+theorem weighted_unanimity_requires_gain_exceeds_loss (p : Profile) (weights : RoleWeights)
+    (refused : assents p = false) (preferred : UnanimouslyPreferredWith p weights) :
+    -p.participantAppraisal < p.projectGain := by
+  obtain ⟨aPrefers, bPrefers⟩ := (weighted_unanimous_iff p weights refused).mp preferred
+  apply Int.not_le.mp
+  intro insufficient
+  have aBound := Int.mul_le_mul_of_nonneg_left insufficient weights.aNonnegative
+  have bBound := Int.mul_le_mul_of_nonneg_left insufficient weights.bNonnegative
+  exact Int.lt_irrefl _ (Int.lt_of_le_of_lt bBound
+    (Int.lt_trans aPrefers (Int.lt_of_le_of_lt aBound bPrefers)))
+
+theorem witness_threshold (weights : RoleWeights) :
+    (UnanimouslyPreferredWith witness weights ∧ ¬ NonOverride witness .alwaysInclude) ↔
+      weights.a + weights.b < 3 * weights.a ∧
+        3 * weights.a < 2 * (weights.a + weights.b) := by
+  have refused : assents witness = false := by decide
+  have override : ¬ NonOverride witness .alwaysInclude := priorApprovalCounterexample.2
+  rw [and_iff_left override, weighted_unanimous_iff_interval witness weights refused]
+  simp [witness, Int.mul_comm]
+
+def weightsTwoThree : RoleWeights := ⟨2, 3, by decide, by decide, by decide⟩
+def weightsOneTwo : RoleWeights := ⟨1, 2, by decide, by decide, by decide⟩
+def weightsTwoOne : RoleWeights := ⟨2, 1, by decide, by decide, by decide⟩
+def weightsOneThree : RoleWeights := ⟨1, 3, by decide, by decide, by decide⟩
+
+theorem unequalRoleCounterexample :
+    UnanimouslyPreferredWith witness weightsTwoThree ∧ ¬ NonOverride witness .alwaysInclude :=
+  (witness_threshold _).mpr (by decide)
+
+theorem unequalRolePayoffGains :
+    weightedPayoff witness weightsTwoThree .alwaysInclude .a -
+      weightedPayoff witness weightsTwoThree .respectReply .a = 1 ∧
+    weightedPayoff witness weightsTwoThree .alwaysInclude .b -
+      weightedPayoff witness weightsTwoThree .respectReply .b = 4 := by
+  decide
+
+theorem witness_endpoints_no_strict_unanimity :
+    ¬ UnanimouslyPreferredWith witness weightsOneTwo ∧
+      ¬ UnanimouslyPreferredWith witness weightsTwoOne := by
+  rw [weighted_unanimous_iff witness _ (by decide), weighted_unanimous_iff witness _ (by decide)]
+  decide
+
+theorem witness_endpoint_indifference :
+    weightedPayoff witness weightsOneTwo .alwaysInclude .a =
+      weightedPayoff witness weightsOneTwo .respectReply .a ∧
+    weightedPayoff witness weightsTwoOne .alwaysInclude .b =
+      weightedPayoff witness weightsTwoOne .respectReply .b := by
+  decide
+
+theorem witness_outside_interval :
+    ¬ UnanimouslyPreferredWith witness weightsOneThree := by
+  rw [weighted_unanimous_iff witness _ (by decide)]
+  decide
+
+#print axioms weighted_unanimous_iff
+#print axioms weighted_unanimous_iff_interval
+#print axioms weighted_unanimity_requires_gain_exceeds_loss
+#print axioms witness_threshold
+#print axioms unequalRoleCounterexample
+#print axioms unequalRolePayoffGains
+#print axioms witness_endpoints_no_strict_unanimity
+#print axioms witness_endpoint_indifference
+#print axioms witness_outside_interval
+
 end Korsgaard.K2
