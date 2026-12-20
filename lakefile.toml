@@ -3,8 +3,8 @@ defaultTargets = ["Searle", "Kant"]
 
 [[lean_lib]]
 name = "Searle"
-srcDir = "research/structural-foundations-of-artificial-cognition/searle-chinese-room"
+srcDir = "src/searle-chinese-room"
 
 [[lean_lib]]
 name = "Kant"
-srcDir = "research/structural-foundations-of-artificial-cognition/kant-categorical-imperative"
+srcDir = "src/kant-categorical-imperative"
