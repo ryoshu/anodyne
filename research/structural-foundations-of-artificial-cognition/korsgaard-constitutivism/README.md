@@ -3,3 +3,7 @@
 Which assumptions connect reflective practical agency to a separately defined normative constraint?
 
 [Research map](../structural_foundations_research_map.md) · [Experiments](experiments/)
+
+- [Literature review](literature-review.md)
+- [K1 brief · Reflective agency and another person’s refusal](experiments/01-reflective-agency-brief.md)
+- [K1 results](experiments/01-reflective-agency-results.md)
