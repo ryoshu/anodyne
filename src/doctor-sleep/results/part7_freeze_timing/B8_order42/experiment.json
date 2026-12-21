@@ -1,0 +1,92 @@
+{
+  "model": "unsloth/Llama-3.2-3B",
+  "model_revision": null,
+  "device": "mps",
+  "order_seed": 42,
+  "training_seed": 42,
+  "edit_case_ids": [
+    20844,
+    5623,
+    8887,
+    19970,
+    1473,
+    11207,
+    8174,
+    18946
+  ],
+  "arc_questions": [
+    {
+      "question": "Which is the function of the gallbladder?",
+      "choices": [
+        "store bile",
+        "produce bile",
+        "store digestive enzymes",
+        "produce digestive enzymes"
+      ],
+      "answer_idx": 0
+    },
+    {
+      "question": "Which type of adaptation allows an animal to deceive its predator?",
+      "choices": [
+        "large size",
+        "protective coloration",
+        "scent glands",
+        "leathery skin"
+      ],
+      "answer_idx": 1
+    },
+    {
+      "question": "Which three things do animals need from their environment in order to survive?",
+      "choices": [
+        "soil, water, and food",
+        "soil, light, and water",
+        "air, food, and water",
+        "air, water, and light"
+      ],
+      "answer_idx": 2
+    },
+    {
+      "question": "When atmospheric carbon dioxide increases, some of the carbon dioxide dissolves in the ocean causing the ocean to become",
+      "choices": [
+        "warmer.",
+        "cooler.",
+        "more acidic.",
+        "more alkaline."
+      ],
+      "answer_idx": 2
+    }
+  ],
+  "base_arc": {
+    "accuracy": 1.0,
+    "routed_questions": 0,
+    "items": [
+      {
+        "prediction": 0,
+        "correct": true,
+        "gold_margin": 1.304912,
+        "tier_id": null
+      },
+      {
+        "prediction": 1,
+        "correct": true,
+        "gold_margin": 1.532469,
+        "tier_id": null
+      },
+      {
+        "prediction": 2,
+        "correct": true,
+        "gold_margin": 0.844971,
+        "tier_id": null
+      },
+      {
+        "prediction": 2,
+        "correct": true,
+        "gold_margin": 0.386197,
+        "tier_id": null
+      }
+    ]
+  },
+  "keys_per_tier": 2,
+  "tier_svd_rank": 4,
+  "fixed_interval": 2
+}

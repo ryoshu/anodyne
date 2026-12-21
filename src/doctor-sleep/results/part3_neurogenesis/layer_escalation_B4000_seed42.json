@@ -1,0 +1,767 @@
+{
+  "condition": "layer_escalation",
+  "bands": [
+    [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    [
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    [
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    [
+      21,
+      22,
+      23,
+      24,
+      25
+    ]
+  ],
+  "n_edits_target": 4000,
+  "kl_threshold": 0.22,
+  "rc_threshold": 1.22,
+  "min_edits_per_tier": 500,
+  "n_tiers_used": 4,
+  "escalation_history": [
+    {
+      "step": 1250,
+      "from_band": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "to_band": [
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "reason": "delta_kl=0.235>=0.22"
+    },
+    {
+      "step": 1750,
+      "from_band": [
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "to_band": [
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "reason": "delta_kl=0.261>=0.22"
+    },
+    {
+      "step": 2250,
+      "from_band": [
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "to_band": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "reason": "delta_kl=0.325>=0.22"
+    }
+  ],
+  "seed": 42,
+  "base_metrics": {
+    "wikitext_ppl": 11.27,
+    "c4_ppl": 12.023,
+    "arc_easy": 0.71
+  },
+  "elapsed_sec": 3818.2,
+  "checkpoints": [
+    {
+      "step": 250,
+      "sleep_cycle": 1,
+      "active_band_idx": 0,
+      "active_layers": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "edits_in_tier": 250,
+      "wake_r_c_mean": 0.040386,
+      "wake_r_c_rel": 1.0,
+      "delta_kl_in_tier": 0.05161,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 250,
+        "old50_acc": 0.9,
+        "mid50_acc": null,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.9
+        },
+        "regs": 12,
+        "n_reg": 100,
+        "wikitext_ppl": 11.967,
+        "c4_ppl": 12.821,
+        "kl_vs_base": 0.05161,
+        "arc_easy": null,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 2.21,
+        "mps_alloc_gb": 7.24,
+        "mps_driver_gb": 9.95
+      },
+      "elapsed_sec": 224.3
+    },
+    {
+      "step": 500,
+      "sleep_cycle": 2,
+      "active_band_idx": 0,
+      "active_layers": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "edits_in_tier": 500,
+      "wake_r_c_mean": 0.042848,
+      "wake_r_c_rel": 1.0609,
+      "delta_kl_in_tier": 0.11975,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 500,
+        "old50_acc": 0.74,
+        "mid50_acc": null,
+        "new50_acc": 0.9,
+        "era_accs": {
+          "era_0_50": 0.74
+        },
+        "regs": 23,
+        "n_reg": 100,
+        "wikitext_ppl": 12.832,
+        "c4_ppl": 13.912,
+        "kl_vs_base": 0.11975,
+        "arc_easy": 0.71,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 0.11,
+        "mps_alloc_gb": 7.24,
+        "mps_driver_gb": 8.95
+      },
+      "elapsed_sec": 486.5
+    },
+    {
+      "step": 750,
+      "sleep_cycle": 3,
+      "active_band_idx": 0,
+      "active_layers": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "edits_in_tier": 750,
+      "wake_r_c_mean": 0.045336,
+      "wake_r_c_rel": 1.1225,
+      "delta_kl_in_tier": 0.13232,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 750,
+        "old50_acc": 0.78,
+        "mid50_acc": null,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.78
+        },
+        "regs": 32,
+        "n_reg": 100,
+        "wikitext_ppl": 12.902,
+        "c4_ppl": 14.208,
+        "kl_vs_base": 0.13232,
+        "arc_easy": null,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 2.89,
+        "mps_alloc_gb": 7.24,
+        "mps_driver_gb": 8.98
+      },
+      "elapsed_sec": 718.6
+    },
+    {
+      "step": 1000,
+      "sleep_cycle": 4,
+      "active_band_idx": 0,
+      "active_layers": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "edits_in_tier": 1000,
+      "wake_r_c_mean": 0.047459,
+      "wake_r_c_rel": 1.1751,
+      "delta_kl_in_tier": 0.21648,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 1000,
+        "old50_acc": 0.76,
+        "mid50_acc": null,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.76
+        },
+        "regs": 21,
+        "n_reg": 100,
+        "wikitext_ppl": 13.859,
+        "c4_ppl": 15.272,
+        "kl_vs_base": 0.21648,
+        "arc_easy": 0.67,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 0.11,
+        "mps_alloc_gb": 7.24,
+        "mps_driver_gb": 9.96
+      },
+      "elapsed_sec": 984.0
+    },
+    {
+      "step": 1250,
+      "sleep_cycle": 5,
+      "active_band_idx": 0,
+      "active_layers": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "edits_in_tier": 1250,
+      "wake_r_c_mean": 0.05144,
+      "wake_r_c_rel": 1.2737,
+      "delta_kl_in_tier": 0.23478,
+      "triggered_escalation": "delta_kl=0.235>=0.22",
+      "post_sleep": {
+        "B": 1250,
+        "old50_acc": 0.72,
+        "mid50_acc": 0.96,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.72,
+          "era_1000_1050": 0.96
+        },
+        "regs": 20,
+        "n_reg": 100,
+        "wikitext_ppl": 14.458,
+        "c4_ppl": 16.061,
+        "kl_vs_base": 0.23478,
+        "arc_easy": null,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 1.01,
+        "mps_alloc_gb": 7.24,
+        "mps_driver_gb": 8.97
+      },
+      "elapsed_sec": 1218.1
+    },
+    {
+      "step": 1500,
+      "sleep_cycle": 6,
+      "active_band_idx": 1,
+      "active_layers": [
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "edits_in_tier": 250,
+      "wake_r_c_mean": 0.037685,
+      "wake_r_c_rel": 1.0,
+      "delta_kl_in_tier": 0.15063,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 1500,
+        "old50_acc": 0.64,
+        "mid50_acc": 0.82,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.64,
+          "era_1000_1050": 0.82
+        },
+        "regs": 28,
+        "n_reg": 100,
+        "wikitext_ppl": 16.227,
+        "c4_ppl": 18.487,
+        "kl_vs_base": 0.38541,
+        "arc_easy": 0.63,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 5.03,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.92
+      },
+      "elapsed_sec": 1496.5
+    },
+    {
+      "step": 1750,
+      "sleep_cycle": 7,
+      "active_band_idx": 1,
+      "active_layers": [
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "edits_in_tier": 500,
+      "wake_r_c_mean": 0.039273,
+      "wake_r_c_rel": 1.0421,
+      "delta_kl_in_tier": 0.26131,
+      "triggered_escalation": "delta_kl=0.261>=0.22",
+      "post_sleep": {
+        "B": 1750,
+        "old50_acc": 0.7,
+        "mid50_acc": 0.82,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.7,
+          "era_1000_1050": 0.84
+        },
+        "regs": 25,
+        "n_reg": 100,
+        "wikitext_ppl": 18.144,
+        "c4_ppl": 19.857,
+        "kl_vs_base": 0.49609,
+        "arc_easy": null,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 5.13,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.92
+      },
+      "elapsed_sec": 1710.8
+    },
+    {
+      "step": 2000,
+      "sleep_cycle": 8,
+      "active_band_idx": 2,
+      "active_layers": [
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "edits_in_tier": 250,
+      "wake_r_c_mean": 0.033523,
+      "wake_r_c_rel": 1.0,
+      "delta_kl_in_tier": 0.19035,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 2000,
+        "old50_acc": 0.76,
+        "mid50_acc": 0.74,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.76,
+          "era_1000_1050": 0.72
+        },
+        "regs": 36,
+        "n_reg": 100,
+        "wikitext_ppl": 20.79,
+        "c4_ppl": 22.146,
+        "kl_vs_base": 0.68644,
+        "arc_easy": 0.635,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 5.1,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.85
+      },
+      "elapsed_sec": 1968.8
+    },
+    {
+      "step": 2250,
+      "sleep_cycle": 9,
+      "active_band_idx": 2,
+      "active_layers": [
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "edits_in_tier": 500,
+      "wake_r_c_mean": 0.034377,
+      "wake_r_c_rel": 1.0255,
+      "delta_kl_in_tier": 0.32502,
+      "triggered_escalation": "delta_kl=0.325>=0.22",
+      "post_sleep": {
+        "B": 2250,
+        "old50_acc": 0.64,
+        "mid50_acc": 0.72,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.64,
+          "era_1000_1050": 0.66,
+          "era_2000_2050": 1.0
+        },
+        "regs": 38,
+        "n_reg": 100,
+        "wikitext_ppl": 23.102,
+        "c4_ppl": 23.756,
+        "kl_vs_base": 0.82111,
+        "arc_easy": null,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 4.65,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.85
+      },
+      "elapsed_sec": 2178.8
+    },
+    {
+      "step": 2500,
+      "sleep_cycle": 10,
+      "active_band_idx": 3,
+      "active_layers": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "edits_in_tier": 250,
+      "wake_r_c_mean": 0.032069,
+      "wake_r_c_rel": 1.0,
+      "delta_kl_in_tier": 0.02081,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 2500,
+        "old50_acc": 0.56,
+        "mid50_acc": 0.72,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.56,
+          "era_1000_1050": 0.58,
+          "era_2000_2050": 0.94
+        },
+        "regs": 29,
+        "n_reg": 100,
+        "wikitext_ppl": 23.953,
+        "c4_ppl": 24.886,
+        "kl_vs_base": 0.84192,
+        "arc_easy": 0.635,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 4.17,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.81
+      },
+      "elapsed_sec": 2432.3
+    },
+    {
+      "step": 2750,
+      "sleep_cycle": 11,
+      "active_band_idx": 3,
+      "active_layers": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "edits_in_tier": 500,
+      "wake_r_c_mean": 0.033904,
+      "wake_r_c_rel": 1.0572,
+      "delta_kl_in_tier": 0.07253,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 2750,
+        "old50_acc": 0.5,
+        "mid50_acc": 0.66,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.5,
+          "era_1000_1050": 0.68,
+          "era_2000_2050": 0.84
+        },
+        "regs": 39,
+        "n_reg": 100,
+        "wikitext_ppl": 25.173,
+        "c4_ppl": 26.538,
+        "kl_vs_base": 0.89364,
+        "arc_easy": null,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 1.05,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.81
+      },
+      "elapsed_sec": 2646.3
+    },
+    {
+      "step": 3000,
+      "sleep_cycle": 12,
+      "active_band_idx": 3,
+      "active_layers": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "edits_in_tier": 750,
+      "wake_r_c_mean": 0.034666,
+      "wake_r_c_rel": 1.081,
+      "delta_kl_in_tier": 0.08211,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 3000,
+        "old50_acc": 0.58,
+        "mid50_acc": 0.8,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.58,
+          "era_1000_1050": 0.68,
+          "era_2000_2050": 0.9
+        },
+        "regs": 35,
+        "n_reg": 100,
+        "wikitext_ppl": 25.527,
+        "c4_ppl": 26.735,
+        "kl_vs_base": 0.90322,
+        "arc_easy": 0.585,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 0.11,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.81
+      },
+      "elapsed_sec": 2890.7
+    },
+    {
+      "step": 3250,
+      "sleep_cycle": 13,
+      "active_band_idx": 3,
+      "active_layers": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "edits_in_tier": 1000,
+      "wake_r_c_mean": 0.036213,
+      "wake_r_c_rel": 1.1292,
+      "delta_kl_in_tier": 0.12376,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 3250,
+        "old50_acc": 0.54,
+        "mid50_acc": 0.76,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.54,
+          "era_1000_1050": 0.62,
+          "era_2000_2050": 0.82,
+          "era_3000_3050": 0.98
+        },
+        "regs": 38,
+        "n_reg": 100,
+        "wikitext_ppl": 27.007,
+        "c4_ppl": 28.277,
+        "kl_vs_base": 0.94487,
+        "arc_easy": null,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 1.94,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.83
+      },
+      "elapsed_sec": 3110.8
+    },
+    {
+      "step": 3500,
+      "sleep_cycle": 14,
+      "active_band_idx": 3,
+      "active_layers": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "edits_in_tier": 1250,
+      "wake_r_c_mean": 0.03791,
+      "wake_r_c_rel": 1.1821,
+      "delta_kl_in_tier": 0.17517,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 3500,
+        "old50_acc": 0.54,
+        "mid50_acc": 0.9,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.54,
+          "era_1000_1050": 0.62,
+          "era_2000_2050": 0.84,
+          "era_3000_3050": 0.94
+        },
+        "regs": 33,
+        "n_reg": 100,
+        "wikitext_ppl": 28.194,
+        "c4_ppl": 28.994,
+        "kl_vs_base": 0.99628,
+        "arc_easy": 0.6,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 0.11,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.82
+      },
+      "elapsed_sec": 3355.1
+    },
+    {
+      "step": 3750,
+      "sleep_cycle": 15,
+      "active_band_idx": 3,
+      "active_layers": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "edits_in_tier": 1500,
+      "wake_r_c_mean": 0.040085,
+      "wake_r_c_rel": 1.25,
+      "delta_kl_in_tier": 0.20224,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 3750,
+        "old50_acc": 0.62,
+        "mid50_acc": 0.84,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.62,
+          "era_1000_1050": 0.6,
+          "era_2000_2050": 0.84,
+          "era_3000_3050": 0.92
+        },
+        "regs": 36,
+        "n_reg": 100,
+        "wikitext_ppl": 29.5,
+        "c4_ppl": 30.079,
+        "kl_vs_base": 1.02335,
+        "arc_easy": null,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 1.66,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.81
+      },
+      "elapsed_sec": 3571.7
+    },
+    {
+      "step": 4000,
+      "sleep_cycle": 16,
+      "active_band_idx": 3,
+      "active_layers": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "edits_in_tier": 1750,
+      "wake_r_c_mean": 0.041396,
+      "wake_r_c_rel": 1.2909,
+      "delta_kl_in_tier": 0.23703,
+      "triggered_escalation": null,
+      "post_sleep": {
+        "B": 4000,
+        "old50_acc": 0.6,
+        "mid50_acc": 0.86,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.6,
+          "era_1000_1050": 0.64,
+          "era_2000_2050": 0.84,
+          "era_3000_3050": 0.96
+        },
+        "regs": 32,
+        "n_reg": 100,
+        "wikitext_ppl": 30.841,
+        "c4_ppl": 31.35,
+        "kl_vs_base": 1.05814,
+        "arc_easy": 0.595,
+        "fact_router_stats": null,
+        "general_router_stats": null
+      },
+      "memory": {
+        "rss_gb": 1.36,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.82
+      },
+      "elapsed_sec": 3817.5
+    }
+  ]
+}

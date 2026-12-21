@@ -1,0 +1,514 @@
+{
+  "model": "unsloth/Llama-3.2-3B",
+  "model_revision": null,
+  "device": "mps",
+  "seed": 45,
+  "edit_case_ids": [
+    10145,
+    4894,
+    15854,
+    14844,
+    21381,
+    11632,
+    981,
+    16229
+  ],
+  "development_edit_count": 4000,
+  "development_question_count": 200,
+  "arc_questions": [
+    {
+      "question": "A student rubs her hands together on a cold winter day. The heat that warms her hands is produced by",
+      "choices": [
+        "friction",
+        "gravity",
+        "light",
+        "magnetism"
+      ],
+      "answer_idx": 0
+    },
+    {
+      "question": "The ash borer moth looks similar to a wasp, but it does not have the ability to sting. This adaptation most likely helps the moth survive because",
+      "choices": [
+        "it makes food easier to find.",
+        "predators avoid the moth.",
+        "it aids in attracting a mate.",
+        "the moth blends in with its surroundings."
+      ],
+      "answer_idx": 1
+    },
+    {
+      "question": "Why do identical twins usually look like each other?",
+      "choices": [
+        "They were born on the same day.",
+        "They have the same kinds of interests.",
+        "They inherited the same characteristics from their parents.",
+        "They were taught the same kinds of things at home."
+      ],
+      "answer_idx": 2
+    },
+    {
+      "question": "The energy that is stored in food originally comes from",
+      "choices": [
+        "air",
+        "soil",
+        "sunlight",
+        "water"
+      ],
+      "answer_idx": 2
+    }
+  ],
+  "base_arc": {
+    "accuracy": 0.5,
+    "routed_questions": 0,
+    "items": [
+      {
+        "prediction": 3,
+        "correct": false,
+        "gold_margin": -2.710018,
+        "tier_id": null
+      },
+      {
+        "prediction": 3,
+        "correct": false,
+        "gold_margin": -1.391024,
+        "tier_id": null
+      },
+      {
+        "prediction": 2,
+        "correct": true,
+        "gold_margin": 0.252137,
+        "tier_id": null
+      },
+      {
+        "prediction": 2,
+        "correct": true,
+        "gold_margin": 5.125,
+        "tier_id": null
+      }
+    ]
+  },
+  "calibration": {
+    "selected": {
+      "signal": "current_kl",
+      "threshold": 0.12819,
+      "balanced_accuracy": 0.7777777777777778
+    },
+    "candidate_scores": [
+      {
+        "signal": "current_kl",
+        "threshold": 0.22003,
+        "balanced_accuracy": 0.4722222222222222
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.21425,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.18689,
+        "balanced_accuracy": 0.5277777777777778
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.17915,
+        "balanced_accuracy": 0.5
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.16591,
+        "balanced_accuracy": 0.4722222222222222
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.15254,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.14366,
+        "balanced_accuracy": 0.5277777777777778
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.14105,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.14036,
+        "balanced_accuracy": 0.6944444444444444
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.13263,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.13233,
+        "balanced_accuracy": 0.75
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.13232,
+        "balanced_accuracy": 0.7222222222222223
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.13182,
+        "balanced_accuracy": 0.6944444444444444
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.12819,
+        "balanced_accuracy": 0.7777777777777778
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.12469,
+        "balanced_accuracy": 0.75
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.12401,
+        "balanced_accuracy": 0.7222222222222222
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.12096,
+        "balanced_accuracy": 0.6944444444444444
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.11975,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.10944,
+        "balanced_accuracy": 0.6388888888888888
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.10729,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.09897,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.09319,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.09253,
+        "balanced_accuracy": 0.5277777777777778
+      },
+      {
+        "signal": "current_kl",
+        "threshold": 0.08926,
+        "balanced_accuracy": 0.5
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.31906,
+        "balanced_accuracy": 0.4722222222222222
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.30743,
+        "balanced_accuracy": 0.4444444444444444
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.26649,
+        "balanced_accuracy": 0.5277777777777778
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.23982000000000003,
+        "balanced_accuracy": 0.611111111111111
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.23429,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.23285,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.21837,
+        "balanced_accuracy": 0.6388888888888888
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.21255000000000002,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.21123,
+        "balanced_accuracy": 0.5833333333333333
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.20162999999999998,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.18789,
+        "balanced_accuracy": 0.5277777777777778
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.18051999999999999,
+        "balanced_accuracy": 0.5
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.1754,
+        "balanced_accuracy": 0.5833333333333333
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.17374,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.16636,
+        "balanced_accuracy": 0.6388888888888888
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.16226,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.15619,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.15391000000000002,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.14843,
+        "balanced_accuracy": 0.6388888888888888
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.14489,
+        "balanced_accuracy": 0.6111111111111112
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.1385,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.13828,
+        "balanced_accuracy": 0.5555555555555556
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.13653,
+        "balanced_accuracy": 0.5277777777777778
+      },
+      {
+        "signal": "projected_kl",
+        "threshold": 0.13182,
+        "balanced_accuracy": 0.5
+      }
+    ],
+    "high_loss_minimum": 9,
+    "n_high_loss_intervals": 6,
+    "n_intervals": 24,
+    "development_intervals": [
+      [
+        42,
+        500,
+        0.11975,
+        0.05161,
+        6
+      ],
+      [
+        42,
+        750,
+        0.13232,
+        0.11975,
+        7
+      ],
+      [
+        42,
+        1500,
+        0.12401,
+        0.04639,
+        2
+      ],
+      [
+        42,
+        1750,
+        0.17915,
+        0.12401,
+        6
+      ],
+      [
+        42,
+        2500,
+        0.09253,
+        0.04853,
+        8
+      ],
+      [
+        42,
+        2750,
+        0.15254,
+        0.09253,
+        8
+      ],
+      [
+        42,
+        3500,
+        0.12819,
+        0.03801,
+        9
+      ],
+      [
+        42,
+        3750,
+        0.14105,
+        0.12819,
+        10
+      ],
+      [
+        43,
+        500,
+        0.10729,
+        0.05232,
+        3
+      ],
+      [
+        43,
+        750,
+        0.18689,
+        0.10729,
+        11
+      ],
+      [
+        43,
+        1500,
+        0.14036,
+        0.0409,
+        10
+      ],
+      [
+        43,
+        1750,
+        0.13182,
+        0.14036,
+        6
+      ],
+      [
+        43,
+        2500,
+        0.09897,
+        0.04951,
+        8
+      ],
+      [
+        43,
+        2750,
+        0.16591,
+        0.09897,
+        7
+      ],
+      [
+        43,
+        3500,
+        0.12096,
+        0.0614,
+        6
+      ],
+      [
+        43,
+        3750,
+        0.14366,
+        0.12096,
+        10
+      ],
+      [
+        44,
+        500,
+        0.08926,
+        0.04002,
+        5
+      ],
+      [
+        44,
+        750,
+        0.13233,
+        0.08926,
+        9
+      ],
+      [
+        44,
+        1500,
+        0.13263,
+        0.05403,
+        4
+      ],
+      [
+        44,
+        1750,
+        0.22003,
+        0.13263,
+        6
+      ],
+      [
+        44,
+        2500,
+        0.10944,
+        0.04514,
+        8
+      ],
+      [
+        44,
+        2750,
+        0.21425,
+        0.10944,
+        2
+      ],
+      [
+        44,
+        3500,
+        0.09319,
+        0.0481,
+        5
+      ],
+      [
+        44,
+        3750,
+        0.12469,
+        0.09319,
+        1
+      ]
+    ]
+  },
+  "keys_per_tier": 2,
+  "tier_svd_rank": 4
+}

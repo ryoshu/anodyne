@@ -1,0 +1,28 @@
+{
+  "order_seeds": [
+    42,
+    43,
+    44
+  ],
+  "completed": [
+    {
+      "order_seed": 42,
+      "fixed_accuracy": 0.67,
+      "adaptive_accuracy": 0.69,
+      "adaptive_minus_fixed_pp": 2.0
+    },
+    {
+      "order_seed": 43,
+      "fixed_accuracy": 0.67,
+      "adaptive_accuracy": 0.73,
+      "adaptive_minus_fixed_pp": 6.0
+    },
+    {
+      "order_seed": 44,
+      "fixed_accuracy": 0.725,
+      "adaptive_accuracy": 0.7,
+      "adaptive_minus_fixed_pp": -2.5
+    }
+  ],
+  "mean_adaptive_minus_fixed_pp": 1.8333333333333333
+}

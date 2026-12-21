@@ -1,0 +1,590 @@
+{
+  "condition": "warning",
+  "layers": [
+    6
+  ],
+  "n_edits_target": 8,
+  "kl_threshold": 0.22,
+  "rc_threshold": 1.22,
+  "min_edits_per_tier": 2,
+  "fixed_interval": null,
+  "tier_svd_rank": 4,
+  "route_threshold": 0.85,
+  "keys_per_tier": 2,
+  "fill_tier_budget": true,
+  "n_frozen_tiers": 3,
+  "n_total_tiers": 4,
+  "tier_events": [
+    {
+      "step": 2,
+      "tier_id": 0,
+      "n_edits_frozen": 2,
+      "n_keys": 2,
+      "reason": "tier_budget_deadline",
+      "svd_energy_retained": {
+        "6": 0.8656
+      }
+    },
+    {
+      "step": 4,
+      "tier_id": 1,
+      "n_edits_frozen": 2,
+      "n_keys": 2,
+      "reason": "tier_budget_deadline",
+      "svd_energy_retained": {
+        "6": 0.8693
+      }
+    },
+    {
+      "step": 6,
+      "tier_id": 2,
+      "n_edits_frozen": 2,
+      "n_keys": 2,
+      "reason": "tier_budget_deadline",
+      "svd_energy_retained": {
+        "6": 0.8679
+      }
+    }
+  ],
+  "seed": 45,
+  "base_metrics": {
+    "arc_easy": 0.5,
+    "wikitext_ppl": 5.135179076744249,
+    "c4_ppl": 11.753444841902342
+  },
+  "elapsed_sec": 36.3,
+  "checkpoints": [
+    {
+      "step": 2,
+      "sleep_cycle": 1,
+      "n_frozen_tiers": 0,
+      "edits_in_tier": 2,
+      "wake_r_c_mean": 0.053874,
+      "wake_r_c_rel": 1.0,
+      "triggered_neurogenesis": "tier_budget_deadline",
+      "post_sleep": {
+        "B": 2,
+        "old50_acc": 0.0,
+        "mid50_acc": null,
+        "new50_acc": 0.0,
+        "era_accs": {
+          "era_0_50": 0.0
+        },
+        "regs": 0,
+        "n_reg": 8,
+        "wikitext_ppl": 5.138,
+        "c4_ppl": 11.747,
+        "kl_vs_base": 0.00059,
+        "arc_easy": null,
+        "fact_router_stats": {
+          "calls": 0,
+          "abstained": 0,
+          "routed_by_tier": {}
+        },
+        "general_router_stats": {
+          "calls": 0,
+          "abstained": 0,
+          "abstention_rate": 0.0,
+          "routed_by_tier": {}
+        }
+      },
+      "memory": {
+        "rss_gb": 4.5,
+        "mps_alloc_gb": 6.23,
+        "mps_driver_gb": 7.81
+      },
+      "elapsed_sec": 1.3,
+      "functional_audit": {
+        "deployed": {
+          "arc": {
+            "accuracy": 0.5,
+            "routed_questions": 0,
+            "items": [
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -2.81253,
+                "tier_id": null
+              },
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -1.396613,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 0.258941,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 5.1875,
+                "tier_id": null
+              }
+            ]
+          },
+          "fact_recall": {
+            "first": {
+              "case_ids": [
+                10145,
+                4894
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.5
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": 4,
+      "sleep_cycle": 2,
+      "n_frozen_tiers": 1,
+      "edits_in_tier": 2,
+      "wake_r_c_mean": 0.053141,
+      "wake_r_c_rel": 1.0,
+      "triggered_neurogenesis": "tier_budget_deadline",
+      "post_sleep": {
+        "B": 4,
+        "old50_acc": 0.0,
+        "mid50_acc": null,
+        "new50_acc": 0.0,
+        "era_accs": {
+          "era_0_50": 0.0
+        },
+        "regs": 0,
+        "n_reg": 8,
+        "wikitext_ppl": 5.121,
+        "c4_ppl": 11.723,
+        "kl_vs_base": 0.00051,
+        "arc_easy": null,
+        "fact_router_stats": {
+          "calls": 8,
+          "abstained": 4,
+          "routed_by_tier": {
+            "0": 4
+          }
+        },
+        "general_router_stats": {
+          "calls": 14,
+          "abstained": 14,
+          "abstention_rate": 1.0,
+          "routed_by_tier": {
+            "0": 0
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 4.5,
+        "mps_alloc_gb": 6.23,
+        "mps_driver_gb": 7.8
+      },
+      "elapsed_sec": 11.5,
+      "functional_audit": {
+        "deployed": {
+          "arc": {
+            "accuracy": 0.5,
+            "routed_questions": 0,
+            "items": [
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -2.811096,
+                "tier_id": null
+              },
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -1.394063,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 0.261354,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 5.125,
+                "tier_id": null
+              }
+            ]
+          },
+          "fact_recall": {
+            "first": {
+              "case_ids": [
+                10145,
+                4894
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.5
+            },
+            "latest": {
+              "case_ids": [
+                15854,
+                14844
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.0
+            }
+          }
+        },
+        "active_only": {
+          "arc": {
+            "accuracy": 0.5,
+            "routed_questions": 0,
+            "items": [
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -2.811096,
+                "tier_id": null
+              },
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -1.394063,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 0.261354,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 5.125,
+                "tier_id": null
+              }
+            ]
+          },
+          "fact_recall": {
+            "first": {
+              "case_ids": [
+                10145,
+                4894
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.5
+            },
+            "latest": {
+              "case_ids": [
+                15854,
+                14844
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": 6,
+      "sleep_cycle": 3,
+      "n_frozen_tiers": 2,
+      "edits_in_tier": 2,
+      "wake_r_c_mean": 0.053295,
+      "wake_r_c_rel": 1.0,
+      "triggered_neurogenesis": "tier_budget_deadline",
+      "post_sleep": {
+        "B": 6,
+        "old50_acc": 0.0,
+        "mid50_acc": null,
+        "new50_acc": 0.0,
+        "era_accs": {
+          "era_0_50": 0.0
+        },
+        "regs": 0,
+        "n_reg": 8,
+        "wikitext_ppl": 5.151,
+        "c4_ppl": 11.741,
+        "kl_vs_base": 0.00053,
+        "arc_easy": null,
+        "fact_router_stats": {
+          "calls": 12,
+          "abstained": 4,
+          "routed_by_tier": {
+            "0": 4,
+            "1": 4
+          }
+        },
+        "general_router_stats": {
+          "calls": 14,
+          "abstained": 14,
+          "abstention_rate": 1.0,
+          "routed_by_tier": {
+            "0": 0,
+            "1": 0
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 4.5,
+        "mps_alloc_gb": 6.24,
+        "mps_driver_gb": 7.8
+      },
+      "elapsed_sec": 22.9,
+      "functional_audit": {
+        "deployed": {
+          "arc": {
+            "accuracy": 0.5,
+            "routed_questions": 0,
+            "items": [
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -2.843637,
+                "tier_id": null
+              },
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -1.367479,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 0.263546,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 5.125,
+                "tier_id": null
+              }
+            ]
+          },
+          "fact_recall": {
+            "first": {
+              "case_ids": [
+                10145,
+                4894
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.5
+            },
+            "latest": {
+              "case_ids": [
+                21381,
+                11632
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.0
+            }
+          }
+        },
+        "active_only": {
+          "arc": {
+            "accuracy": 0.5,
+            "routed_questions": 0,
+            "items": [
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -2.843637,
+                "tier_id": null
+              },
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -1.367479,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 0.263546,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 5.125,
+                "tier_id": null
+              }
+            ]
+          },
+          "fact_recall": {
+            "first": {
+              "case_ids": [
+                10145,
+                4894
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.5
+            },
+            "latest": {
+              "case_ids": [
+                21381,
+                11632
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": 8,
+      "sleep_cycle": 4,
+      "n_frozen_tiers": 3,
+      "edits_in_tier": 2,
+      "wake_r_c_mean": 0.054603,
+      "wake_r_c_rel": 1.0,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 8,
+        "old50_acc": 0.0,
+        "mid50_acc": null,
+        "new50_acc": 0.0,
+        "era_accs": {
+          "era_0_50": 0.0
+        },
+        "regs": 0,
+        "n_reg": 8,
+        "wikitext_ppl": 5.149,
+        "c4_ppl": 11.778,
+        "kl_vs_base": 0.00052,
+        "arc_easy": null,
+        "fact_router_stats": {
+          "calls": 16,
+          "abstained": 4,
+          "routed_by_tier": {
+            "0": 4,
+            "1": 4,
+            "2": 4
+          }
+        },
+        "general_router_stats": {
+          "calls": 14,
+          "abstained": 14,
+          "abstention_rate": 1.0,
+          "routed_by_tier": {
+            "0": 0,
+            "1": 0,
+            "2": 0
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 4.5,
+        "mps_alloc_gb": 6.24,
+        "mps_driver_gb": 7.8
+      },
+      "elapsed_sec": 34.2,
+      "functional_audit": {
+        "deployed": {
+          "arc": {
+            "accuracy": 0.5,
+            "routed_questions": 0,
+            "items": [
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -2.80237,
+                "tier_id": null
+              },
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -1.392519,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 0.24337,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 5.125,
+                "tier_id": null
+              }
+            ]
+          },
+          "fact_recall": {
+            "first": {
+              "case_ids": [
+                10145,
+                4894
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.5
+            },
+            "latest": {
+              "case_ids": [
+                981,
+                16229
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.5
+            }
+          }
+        },
+        "active_only": {
+          "arc": {
+            "accuracy": 0.5,
+            "routed_questions": 0,
+            "items": [
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -2.80237,
+                "tier_id": null
+              },
+              {
+                "prediction": 3,
+                "correct": false,
+                "gold_margin": -1.392519,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 0.24337,
+                "tier_id": null
+              },
+              {
+                "prediction": 2,
+                "correct": true,
+                "gold_margin": 5.125,
+                "tier_id": null
+              }
+            ]
+          },
+          "fact_recall": {
+            "first": {
+              "case_ids": [
+                10145,
+                4894
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.5
+            },
+            "latest": {
+              "case_ids": [
+                981,
+                16229
+              ],
+              "canonical": 0.0,
+              "paraphrase": 0.5
+            }
+          }
+        }
+      }
+    }
+  ]
+}

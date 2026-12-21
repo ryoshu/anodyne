@@ -1,0 +1,807 @@
+{
+  "condition": "routed_neurogenesis",
+  "layers": [
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "n_edits_target": 4000,
+  "kl_threshold": 0.22,
+  "rc_threshold": 1.22,
+  "min_edits_per_tier": 500,
+  "fixed_interval": null,
+  "tier_svd_rank": 256,
+  "route_threshold": 0.85,
+  "n_frozen_tiers": 3,
+  "n_total_tiers": 4,
+  "tier_events": [
+    {
+      "step": 1250,
+      "tier_id": 0,
+      "n_edits_frozen": 1250,
+      "reason": "kl=0.235>=0.22",
+      "svd_energy_retained": {
+        "6": 0.6277,
+        "7": 0.6418,
+        "8": 0.6555,
+        "9": 0.672,
+        "10": 0.6982
+      }
+    },
+    {
+      "step": 2500,
+      "tier_id": 1,
+      "n_edits_frozen": 1250,
+      "reason": "kl=0.292>=0.22",
+      "svd_energy_retained": {
+        "6": 0.625,
+        "7": 0.6378,
+        "8": 0.6473,
+        "9": 0.6621,
+        "10": 0.6857
+      }
+    },
+    {
+      "step": 3750,
+      "tier_id": 2,
+      "n_edits_frozen": 1250,
+      "reason": "kl=0.249>=0.22",
+      "svd_energy_retained": {
+        "6": 0.6326,
+        "7": 0.6484,
+        "8": 0.6568,
+        "9": 0.6731,
+        "10": 0.6973
+      }
+    }
+  ],
+  "seed": 42,
+  "base_metrics": {
+    "wikitext_ppl": 11.27,
+    "c4_ppl": 12.023,
+    "arc_easy": 0.71
+  },
+  "elapsed_sec": 4061.1,
+  "checkpoints": [
+    {
+      "step": 250,
+      "sleep_cycle": 1,
+      "n_frozen_tiers": 0,
+      "edits_in_tier": 250,
+      "wake_r_c_mean": 0.040386,
+      "wake_r_c_rel": 1.0,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 250,
+        "old50_acc": 0.9,
+        "mid50_acc": null,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.9
+        },
+        "regs": 12,
+        "n_reg": 100,
+        "wikitext_ppl": 11.967,
+        "c4_ppl": 12.821,
+        "kl_vs_base": 0.05161,
+        "arc_easy": null,
+        "fact_router_stats": {
+          "calls": 0,
+          "abstained": 0,
+          "routed_by_tier": {}
+        },
+        "general_router_stats": {
+          "calls": 0,
+          "abstained": 0,
+          "abstention_rate": 0.0,
+          "routed_by_tier": {}
+        }
+      },
+      "memory": {
+        "rss_gb": 5.38,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.95
+      },
+      "elapsed_sec": 227.8
+    },
+    {
+      "step": 500,
+      "sleep_cycle": 2,
+      "n_frozen_tiers": 0,
+      "edits_in_tier": 500,
+      "wake_r_c_mean": 0.042848,
+      "wake_r_c_rel": 1.0609,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 500,
+        "old50_acc": 0.74,
+        "mid50_acc": null,
+        "new50_acc": 0.9,
+        "era_accs": {
+          "era_0_50": 0.74
+        },
+        "regs": 23,
+        "n_reg": 100,
+        "wikitext_ppl": 12.832,
+        "c4_ppl": 13.912,
+        "kl_vs_base": 0.11975,
+        "arc_easy": 0.71,
+        "fact_router_stats": {
+          "calls": 0,
+          "abstained": 0,
+          "routed_by_tier": {}
+        },
+        "general_router_stats": {
+          "calls": 0,
+          "abstained": 0,
+          "abstention_rate": 0.0,
+          "routed_by_tier": {}
+        }
+      },
+      "memory": {
+        "rss_gb": 3.86,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.95
+      },
+      "elapsed_sec": 480.6
+    },
+    {
+      "step": 750,
+      "sleep_cycle": 3,
+      "n_frozen_tiers": 0,
+      "edits_in_tier": 750,
+      "wake_r_c_mean": 0.045336,
+      "wake_r_c_rel": 1.1225,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 750,
+        "old50_acc": 0.78,
+        "mid50_acc": null,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.78
+        },
+        "regs": 32,
+        "n_reg": 100,
+        "wikitext_ppl": 12.902,
+        "c4_ppl": 14.208,
+        "kl_vs_base": 0.13232,
+        "arc_easy": null,
+        "fact_router_stats": {
+          "calls": 0,
+          "abstained": 0,
+          "routed_by_tier": {}
+        },
+        "general_router_stats": {
+          "calls": 0,
+          "abstained": 0,
+          "abstention_rate": 0.0,
+          "routed_by_tier": {}
+        }
+      },
+      "memory": {
+        "rss_gb": 2.01,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.99
+      },
+      "elapsed_sec": 706.6
+    },
+    {
+      "step": 1000,
+      "sleep_cycle": 4,
+      "n_frozen_tiers": 0,
+      "edits_in_tier": 1000,
+      "wake_r_c_mean": 0.047459,
+      "wake_r_c_rel": 1.1751,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 1000,
+        "old50_acc": 0.76,
+        "mid50_acc": null,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.76
+        },
+        "regs": 21,
+        "n_reg": 100,
+        "wikitext_ppl": 13.859,
+        "c4_ppl": 15.272,
+        "kl_vs_base": 0.21648,
+        "arc_easy": 0.67,
+        "fact_router_stats": {
+          "calls": 0,
+          "abstained": 0,
+          "routed_by_tier": {}
+        },
+        "general_router_stats": {
+          "calls": 0,
+          "abstained": 0,
+          "abstention_rate": 0.0,
+          "routed_by_tier": {}
+        }
+      },
+      "memory": {
+        "rss_gb": 1.03,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.97
+      },
+      "elapsed_sec": 972.8
+    },
+    {
+      "step": 1250,
+      "sleep_cycle": 5,
+      "n_frozen_tiers": 0,
+      "edits_in_tier": 1250,
+      "wake_r_c_mean": 0.05144,
+      "wake_r_c_rel": 1.2737,
+      "triggered_neurogenesis": "kl=0.235>=0.22",
+      "post_sleep": {
+        "B": 1250,
+        "old50_acc": 0.72,
+        "mid50_acc": 0.96,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.72,
+          "era_1000_1050": 0.96
+        },
+        "regs": 20,
+        "n_reg": 100,
+        "wikitext_ppl": 14.458,
+        "c4_ppl": 16.061,
+        "kl_vs_base": 0.23478,
+        "arc_easy": null,
+        "fact_router_stats": {
+          "calls": 0,
+          "abstained": 0,
+          "routed_by_tier": {}
+        },
+        "general_router_stats": {
+          "calls": 0,
+          "abstained": 0,
+          "abstention_rate": 0.0,
+          "routed_by_tier": {}
+        }
+      },
+      "memory": {
+        "rss_gb": 1.12,
+        "mps_alloc_gb": 7.23,
+        "mps_driver_gb": 8.97
+      },
+      "elapsed_sec": 1208.6
+    },
+    {
+      "step": 1500,
+      "sleep_cycle": 6,
+      "n_frozen_tiers": 1,
+      "edits_in_tier": 250,
+      "wake_r_c_mean": 0.040557,
+      "wake_r_c_rel": 1.0,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 1500,
+        "old50_acc": 0.68,
+        "mid50_acc": 0.84,
+        "new50_acc": 0.94,
+        "era_accs": {
+          "era_0_50": 0.68,
+          "era_1000_1050": 0.84
+        },
+        "regs": 9,
+        "n_reg": 100,
+        "wikitext_ppl": 11.729,
+        "c4_ppl": 13.302,
+        "kl_vs_base": 0.05971,
+        "arc_easy": 0.72,
+        "fact_router_stats": {
+          "calls": 250,
+          "abstained": 49,
+          "routed_by_tier": {
+            "0": 201
+          }
+        },
+        "general_router_stats": {
+          "calls": 260,
+          "abstained": 258,
+          "abstention_rate": 0.9923,
+          "routed_by_tier": {
+            "0": 2
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 4.52,
+        "mps_alloc_gb": 7.33,
+        "mps_driver_gb": 8.98
+      },
+      "elapsed_sec": 1520.1
+    },
+    {
+      "step": 1750,
+      "sleep_cycle": 7,
+      "n_frozen_tiers": 1,
+      "edits_in_tier": 500,
+      "wake_r_c_mean": 0.042361,
+      "wake_r_c_rel": 1.0445,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 1750,
+        "old50_acc": 0.72,
+        "mid50_acc": 0.88,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.72,
+          "era_1000_1050": 0.84
+        },
+        "regs": 12,
+        "n_reg": 100,
+        "wikitext_ppl": 12.502,
+        "c4_ppl": 14.087,
+        "kl_vs_base": 0.09799,
+        "arc_easy": null,
+        "fact_router_stats": {
+          "calls": 250,
+          "abstained": 50,
+          "routed_by_tier": {
+            "0": 200
+          }
+        },
+        "general_router_stats": {
+          "calls": 260,
+          "abstained": 258,
+          "abstention_rate": 0.9923,
+          "routed_by_tier": {
+            "0": 2
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 5.33,
+        "mps_alloc_gb": 7.33,
+        "mps_driver_gb": 9.97
+      },
+      "elapsed_sec": 1746.0
+    },
+    {
+      "step": 2000,
+      "sleep_cycle": 8,
+      "n_frozen_tiers": 1,
+      "edits_in_tier": 750,
+      "wake_r_c_mean": 0.045319,
+      "wake_r_c_rel": 1.1174,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 2000,
+        "old50_acc": 0.68,
+        "mid50_acc": 0.88,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.68,
+          "era_1000_1050": 0.8
+        },
+        "regs": 17,
+        "n_reg": 100,
+        "wikitext_ppl": 12.985,
+        "c4_ppl": 14.945,
+        "kl_vs_base": 0.1556,
+        "arc_easy": 0.7,
+        "fact_router_stats": {
+          "calls": 250,
+          "abstained": 48,
+          "routed_by_tier": {
+            "0": 202
+          }
+        },
+        "general_router_stats": {
+          "calls": 260,
+          "abstained": 258,
+          "abstention_rate": 0.9923,
+          "routed_by_tier": {
+            "0": 2
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 0.33,
+        "mps_alloc_gb": 7.33,
+        "mps_driver_gb": 8.95
+      },
+      "elapsed_sec": 2001.9
+    },
+    {
+      "step": 2250,
+      "sleep_cycle": 9,
+      "n_frozen_tiers": 1,
+      "edits_in_tier": 1000,
+      "wake_r_c_mean": 0.047525,
+      "wake_r_c_rel": 1.1718,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 2250,
+        "old50_acc": 0.7,
+        "mid50_acc": 0.88,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.7,
+          "era_1000_1050": 0.78,
+          "era_2000_2050": 0.96
+        },
+        "regs": 15,
+        "n_reg": 100,
+        "wikitext_ppl": 13.672,
+        "c4_ppl": 15.554,
+        "kl_vs_base": 0.20471,
+        "arc_easy": null,
+        "fact_router_stats": {
+          "calls": 300,
+          "abstained": 96,
+          "routed_by_tier": {
+            "0": 204
+          }
+        },
+        "general_router_stats": {
+          "calls": 260,
+          "abstained": 258,
+          "abstention_rate": 0.9923,
+          "routed_by_tier": {
+            "0": 2
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 1.41,
+        "mps_alloc_gb": 7.33,
+        "mps_driver_gb": 8.92
+      },
+      "elapsed_sec": 2247.0
+    },
+    {
+      "step": 2500,
+      "sleep_cycle": 10,
+      "n_frozen_tiers": 1,
+      "edits_in_tier": 1250,
+      "wake_r_c_mean": 0.050449,
+      "wake_r_c_rel": 1.2439,
+      "triggered_neurogenesis": "kl=0.292>=0.22",
+      "post_sleep": {
+        "B": 2500,
+        "old50_acc": 0.6,
+        "mid50_acc": 0.78,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.6,
+          "era_1000_1050": 0.72,
+          "era_2000_2050": 0.82
+        },
+        "regs": 24,
+        "n_reg": 100,
+        "wikitext_ppl": 14.675,
+        "c4_ppl": 16.788,
+        "kl_vs_base": 0.29215,
+        "arc_easy": 0.62,
+        "fact_router_stats": {
+          "calls": 300,
+          "abstained": 122,
+          "routed_by_tier": {
+            "0": 178
+          }
+        },
+        "general_router_stats": {
+          "calls": 260,
+          "abstained": 258,
+          "abstention_rate": 0.9923,
+          "routed_by_tier": {
+            "0": 2
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 0.14,
+        "mps_alloc_gb": 7.33,
+        "mps_driver_gb": 9.93
+      },
+      "elapsed_sec": 2518.1
+    },
+    {
+      "step": 2750,
+      "sleep_cycle": 11,
+      "n_frozen_tiers": 2,
+      "edits_in_tier": 250,
+      "wake_r_c_mean": 0.040428,
+      "wake_r_c_rel": 1.0,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 2750,
+        "old50_acc": 0.7,
+        "mid50_acc": 0.68,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.7,
+          "era_1000_1050": 0.88,
+          "era_2000_2050": 0.76
+        },
+        "regs": 5,
+        "n_reg": 100,
+        "wikitext_ppl": 11.781,
+        "c4_ppl": 13.805,
+        "kl_vs_base": 0.04659,
+        "arc_easy": null,
+        "fact_router_stats": {
+          "calls": 300,
+          "abstained": 47,
+          "routed_by_tier": {
+            "0": 153,
+            "1": 100
+          }
+        },
+        "general_router_stats": {
+          "calls": 260,
+          "abstained": 256,
+          "abstention_rate": 0.9846,
+          "routed_by_tier": {
+            "0": 1,
+            "1": 3
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 2.2,
+        "mps_alloc_gb": 7.42,
+        "mps_driver_gb": 8.95
+      },
+      "elapsed_sec": 2798.7
+    },
+    {
+      "step": 3000,
+      "sleep_cycle": 12,
+      "n_frozen_tiers": 2,
+      "edits_in_tier": 500,
+      "wake_r_c_mean": 0.043522,
+      "wake_r_c_rel": 1.0765,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 3000,
+        "old50_acc": 0.72,
+        "mid50_acc": 0.78,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.72,
+          "era_1000_1050": 0.84,
+          "era_2000_2050": 0.78
+        },
+        "regs": 10,
+        "n_reg": 100,
+        "wikitext_ppl": 12.583,
+        "c4_ppl": 15.67,
+        "kl_vs_base": 0.08367,
+        "arc_easy": 0.72,
+        "fact_router_stats": {
+          "calls": 300,
+          "abstained": 45,
+          "routed_by_tier": {
+            "0": 151,
+            "1": 104
+          }
+        },
+        "general_router_stats": {
+          "calls": 260,
+          "abstained": 256,
+          "abstention_rate": 0.9846,
+          "routed_by_tier": {
+            "0": 1,
+            "1": 3
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 5.06,
+        "mps_alloc_gb": 7.42,
+        "mps_driver_gb": 8.95
+      },
+      "elapsed_sec": 3064.1
+    },
+    {
+      "step": 3250,
+      "sleep_cycle": 13,
+      "n_frozen_tiers": 2,
+      "edits_in_tier": 750,
+      "wake_r_c_mean": 0.045502,
+      "wake_r_c_rel": 1.1255,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 3250,
+        "old50_acc": 0.64,
+        "mid50_acc": 0.72,
+        "new50_acc": 1.0,
+        "era_accs": {
+          "era_0_50": 0.64,
+          "era_1000_1050": 0.82,
+          "era_2000_2050": 0.84,
+          "era_3000_3050": 0.92
+        },
+        "regs": 15,
+        "n_reg": 100,
+        "wikitext_ppl": 12.905,
+        "c4_ppl": 16.263,
+        "kl_vs_base": 0.11842,
+        "arc_easy": null,
+        "fact_router_stats": {
+          "calls": 350,
+          "abstained": 96,
+          "routed_by_tier": {
+            "0": 153,
+            "1": 101
+          }
+        },
+        "general_router_stats": {
+          "calls": 260,
+          "abstained": 256,
+          "abstention_rate": 0.9846,
+          "routed_by_tier": {
+            "0": 1,
+            "1": 3
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 5.06,
+        "mps_alloc_gb": 7.42,
+        "mps_driver_gb": 8.99
+      },
+      "elapsed_sec": 3288.1
+    },
+    {
+      "step": 3500,
+      "sleep_cycle": 14,
+      "n_frozen_tiers": 2,
+      "edits_in_tier": 1000,
+      "wake_r_c_mean": 0.047539,
+      "wake_r_c_rel": 1.1759,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 3500,
+        "old50_acc": 0.68,
+        "mid50_acc": 0.72,
+        "new50_acc": 0.98,
+        "era_accs": {
+          "era_0_50": 0.68,
+          "era_1000_1050": 0.8,
+          "era_2000_2050": 0.82,
+          "era_3000_3050": 0.9
+        },
+        "regs": 9,
+        "n_reg": 100,
+        "wikitext_ppl": 13.552,
+        "c4_ppl": 16.701,
+        "kl_vs_base": 0.16516,
+        "arc_easy": 0.675,
+        "fact_router_stats": {
+          "calls": 350,
+          "abstained": 97,
+          "routed_by_tier": {
+            "0": 152,
+            "1": 101
+          }
+        },
+        "general_router_stats": {
+          "calls": 260,
+          "abstained": 256,
+          "abstention_rate": 0.9846,
+          "routed_by_tier": {
+            "0": 1,
+            "1": 3
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 4.04,
+        "mps_alloc_gb": 7.42,
+        "mps_driver_gb": 8.96
+      },
+      "elapsed_sec": 3543.0
+    },
+    {
+      "step": 3750,
+      "sleep_cycle": 15,
+      "n_frozen_tiers": 2,
+      "edits_in_tier": 1250,
+      "wake_r_c_mean": 0.050753,
+      "wake_r_c_rel": 1.2554,
+      "triggered_neurogenesis": "kl=0.249>=0.22",
+      "post_sleep": {
+        "B": 3750,
+        "old50_acc": 0.7,
+        "mid50_acc": 0.72,
+        "new50_acc": 0.96,
+        "era_accs": {
+          "era_0_50": 0.7,
+          "era_1000_1050": 0.78,
+          "era_2000_2050": 0.76,
+          "era_3000_3050": 0.88
+        },
+        "regs": 15,
+        "n_reg": 100,
+        "wikitext_ppl": 14.708,
+        "c4_ppl": 18.342,
+        "kl_vs_base": 0.24946,
+        "arc_easy": null,
+        "fact_router_stats": {
+          "calls": 350,
+          "abstained": 96,
+          "routed_by_tier": {
+            "0": 152,
+            "1": 102
+          }
+        },
+        "general_router_stats": {
+          "calls": 260,
+          "abstained": 256,
+          "abstention_rate": 0.9846,
+          "routed_by_tier": {
+            "0": 1,
+            "1": 3
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 4.09,
+        "mps_alloc_gb": 7.42,
+        "mps_driver_gb": 9.93
+      },
+      "elapsed_sec": 3769.9
+    },
+    {
+      "step": 4000,
+      "sleep_cycle": 16,
+      "n_frozen_tiers": 3,
+      "edits_in_tier": 250,
+      "wake_r_c_mean": 0.041001,
+      "wake_r_c_rel": 1.0,
+      "triggered_neurogenesis": null,
+      "post_sleep": {
+        "B": 4000,
+        "old50_acc": 0.68,
+        "mid50_acc": 0.8,
+        "new50_acc": 0.94,
+        "era_accs": {
+          "era_0_50": 0.68,
+          "era_1000_1050": 0.9,
+          "era_2000_2050": 0.86,
+          "era_3000_3050": 0.82
+        },
+        "regs": 20,
+        "n_reg": 100,
+        "wikitext_ppl": 11.777,
+        "c4_ppl": 14.22,
+        "kl_vs_base": 0.06474,
+        "arc_easy": 0.69,
+        "fact_router_stats": {
+          "calls": 350,
+          "abstained": 49,
+          "routed_by_tier": {
+            "0": 150,
+            "1": 100,
+            "2": 51
+          }
+        },
+        "general_router_stats": {
+          "calls": 260,
+          "abstained": 254,
+          "abstention_rate": 0.9769,
+          "routed_by_tier": {
+            "0": 1,
+            "1": 3,
+            "2": 2
+          }
+        }
+      },
+      "memory": {
+        "rss_gb": 4.08,
+        "mps_alloc_gb": 7.52,
+        "mps_driver_gb": 9.96
+      },
+      "elapsed_sec": 4060.8
+    }
+  ]
+}

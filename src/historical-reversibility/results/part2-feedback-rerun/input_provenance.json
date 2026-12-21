@@ -1,0 +1,112 @@
+{
+  "model": "unsloth/Llama-3.2-3B",
+  "resolved_model_revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+  "inputs": {
+    "counterfact": {
+      "revision": null,
+      "facts_sha256": "7a298bedebed6ea21ac3fcee4e12bde60390e6694ac1867f0ca38dce45a8d6c7"
+    },
+    "wikitext": {
+      "revision": null,
+      "evaluation_tokens_sha256": "72bfb17688b1b9ad2748b59b52153f7b673101be93fb172644fc7c762c9a52a6"
+    },
+    "c4": {
+      "revision": null,
+      "chunks": {
+        "val": 64,
+        "spectral": 80,
+        "recovery": 0,
+        "sleep": 150
+      },
+      "split_sha256": {
+        "val": "7f2efc4aad12ee0cf851255b29bb20a8bc3965c1d2f696dac93b4cb7b7c76734",
+        "spectral": "6fe0006c92a090b491ccd4cf63ed7d10808060a7508711d7a5b15fa6dd995f8d",
+        "recovery": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "sleep": "22afaed8d3b405819fac266176bf475f3304bcec84586733c8dfb1a60bf6fa52"
+      },
+      "path": "/Users/ryoshu/Documents/Projects/doctor-sleep/cache/llama3b/c4_chunks.pt",
+      "sha256": "4e56b8671238899147b02186123ec8abe7bde6f47017410a7b15a8e95828f261"
+    },
+    "arc": {
+      "revision": null,
+      "questions_sha256": "51e025f208d3f021090ccee22a5eacc842d92c13f0cecaac2ad8c843e39a1210"
+    },
+    "covariances": {
+      "6": {
+        "path": "/Users/ryoshu/Documents/Projects/historical-reversibility/cache/part2-rerun/d5e3c4213e52c6fd/cov_layer_6.pt",
+        "sha256": "3bdaed0d882081ed450bb2ef609fef535ad2a6669dc70d3826b1a71162b603ea",
+        "external_cache": false,
+        "calibration": {
+          "dataset": "Salesforce/wikitext",
+          "configuration": "wikitext-2-raw-v1",
+          "split": "train",
+          "requested_revision": null,
+          "requested_tokens": 10000,
+          "actual_tokens": 10071,
+          "sequence_length": 256,
+          "tokens_sha256": "642157a5092eb2fda8e420479d7ecc1e67437f66b1e084e0fb7657278559199e"
+        }
+      },
+      "7": {
+        "path": "/Users/ryoshu/Documents/Projects/historical-reversibility/cache/part2-rerun/d5e3c4213e52c6fd/cov_layer_7.pt",
+        "sha256": "84fd7f3fabaf35efb5678104e20c391dd12a320441d2c52a8a6601a80a5abc8a",
+        "external_cache": false,
+        "calibration": {
+          "dataset": "Salesforce/wikitext",
+          "configuration": "wikitext-2-raw-v1",
+          "split": "train",
+          "requested_revision": null,
+          "requested_tokens": 10000,
+          "actual_tokens": 10071,
+          "sequence_length": 256,
+          "tokens_sha256": "642157a5092eb2fda8e420479d7ecc1e67437f66b1e084e0fb7657278559199e"
+        }
+      },
+      "8": {
+        "path": "/Users/ryoshu/Documents/Projects/historical-reversibility/cache/part2-rerun/d5e3c4213e52c6fd/cov_layer_8.pt",
+        "sha256": "363fe739c91738f2ffbe3c2c5d9a2395b1946b1ecc976302c406edc2114c7cd6",
+        "external_cache": false,
+        "calibration": {
+          "dataset": "Salesforce/wikitext",
+          "configuration": "wikitext-2-raw-v1",
+          "split": "train",
+          "requested_revision": null,
+          "requested_tokens": 10000,
+          "actual_tokens": 10071,
+          "sequence_length": 256,
+          "tokens_sha256": "642157a5092eb2fda8e420479d7ecc1e67437f66b1e084e0fb7657278559199e"
+        }
+      },
+      "9": {
+        "path": "/Users/ryoshu/Documents/Projects/historical-reversibility/cache/part2-rerun/d5e3c4213e52c6fd/cov_layer_9.pt",
+        "sha256": "f700b12d4416b341dad726f0406b511ac25d3db7ec27f463ed27146bb6ca639d",
+        "external_cache": false,
+        "calibration": {
+          "dataset": "Salesforce/wikitext",
+          "configuration": "wikitext-2-raw-v1",
+          "split": "train",
+          "requested_revision": null,
+          "requested_tokens": 10000,
+          "actual_tokens": 10071,
+          "sequence_length": 256,
+          "tokens_sha256": "642157a5092eb2fda8e420479d7ecc1e67437f66b1e084e0fb7657278559199e"
+        }
+      },
+      "10": {
+        "path": "/Users/ryoshu/Documents/Projects/historical-reversibility/cache/part2-rerun/d5e3c4213e52c6fd/cov_layer_10.pt",
+        "sha256": "af448da6f97750d42e17b542cfce1827d41898e24cfac156d4b0cece608b8864",
+        "external_cache": false,
+        "calibration": {
+          "dataset": "Salesforce/wikitext",
+          "configuration": "wikitext-2-raw-v1",
+          "split": "train",
+          "requested_revision": null,
+          "requested_tokens": 10000,
+          "actual_tokens": 10071,
+          "sequence_length": 256,
+          "tokens_sha256": "642157a5092eb2fda8e420479d7ecc1e67437f66b1e084e0fb7657278559199e"
+        }
+      }
+    }
+  }
+}
