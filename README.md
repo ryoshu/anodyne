@@ -4,9 +4,17 @@ Lean 4.37.0 proofs and empirical Python experiments investigating what must rema
 
 ## Repository layout
 
-- **`public/`** — Self-contained static HTML site (zero JavaScript, zero external CDN dependencies, native MathML formulas). Start at [`public/index.html`](public/index.html) or deploy `public/` directly to any static host.
+- **`public/`** — Static HTML summaries with native MathML and no JavaScript or external CDN dependencies. Open [`public/index.html`](public/index.html) when browsing a checkout.
 - **`src/`** — Reproducible Lean proofs, Python enumerations/simulations, literature reviews, and experiment records organized by research thread ([`src/README.md`](src/README.md), [`src/structural_foundations_research_map.md`](src/structural_foundations_research_map.md)).
 - **`scripts/verify-all.sh`** — Single-command verification script for the Lean libraries, all standalone Lean proofs, and all Python experiments.
+
+## Deploying the site
+
+```sh
+python3 scripts/build-site.py
+```
+
+Serve the generated `dist/` directory on any static host. The build includes the summaries, experiment sources, and replication instructions in their repository paths so links work on the deployed site. For subsequent builds, use a fresh output directory, for example `python3 scripts/build-site.py /tmp/anodyne-site`.
 
 ## Replicating the experiments
 

@@ -1,3 +1,4 @@
 /.lake/
 /.toolchains/
+/dist/
 .DS_Store
