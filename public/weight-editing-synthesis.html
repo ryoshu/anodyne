@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Continual editing · Anodyne</title>
+  <style>
+    body { margin: 0; background: #faf9f6; color: #252827; font: 1.0625rem/1.65 system-ui, sans-serif; }
+    main { max-width: 46rem; margin: auto; padding: 3rem 1.25rem; }
+    h1 { font: 600 clamp(2.1rem, 6vw, 3.4rem)/1.08 Georgia, serif; }
+    h2 { margin-top: 2rem; font-size: 1.25rem; }
+    a { color: #175646; text-underline-offset: .2em; }
+    li { margin: .75rem 0; }
+    code { background: #edf1ed; padding: .1rem .25rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="index.html">← All threads</a></p>
+    <h1>What survives an edit?</h1>
+    <p>Compare <code>Base → A → B → delete A</code> with <code>Base → B</code>. The second history supplies a reference for what the model would have learned without A.</p>
+    <h2>Evidence across the studies</h2>
+    <ul>
+      <li><a href="platos-weight-space/summary.html">Plato’s Weight Space</a> examines how edit order changes individual answers and how covariance conditioning affects interference.</li>
+      <li><a href="subspace-auditing/summary.html">Subspace Auditing</a> measures spectral footprints and their dependence on the reference corpus and later training.</li>
+      <li><a href="wake-sleep-scaling/summary.html">Geometric Wake–Sleep</a> tests fluency recovery and the components of the Sleep update that produce it.</li>
+      <li><a href="doctor-sleep/summary.html">Doctor Sleep</a> measures expired recall, active recall, and utility under eviction and routing.</li>
+      <li><a href="historical-reversibility/summary.html">Historical Reversibility</a> compares independently learned histories and calibrates numerical and editor sensitivity.</li>
+    </ul>
+    <h2>Connection to holonomy</h2>
+    <p><a href="holonomy-state-persistence/holonomy-and-persistence.html">Discrete holonomy</a> characterizes path independence for additive transports. Neural edits can depend on the state at which they are learned. The analogy motivates measuring paired endpoints, while the theorem applies to its stated additive model.</p>
+    <h2>Reading the evidence</h2>
+    <p>Compare individual answer transitions, full answer scores, and logit distributions against the retain-only reference. Use frozen updates to measure numerical replay error and independent edits to measure editor sensitivity. Report spectral measurements alongside behavioral outcomes.</p>
+  </main>
+</body>
+</html>

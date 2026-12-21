@@ -36,12 +36,16 @@ def main():
     ]
     for tree, extensions in (
         ("public", {".html", ".css"}),
-        ("src", {".md", ".lean", ".py"}),
+        ("src", {
+            ".md", ".lean", ".py", ".json", ".csv", ".sha256", ".toml",
+            ".lock", ".tex", ".bib", ".pdf", ".png", ".sh",
+        }),
     ):
         files.extend(
             path for path in (ROOT / tree).rglob("*")
             if path.suffix in extensions and path.is_file()
-            and not any(part.startswith(".") for part in path.relative_to(ROOT).parts)
+            and not any(part.startswith(".") or part == "__pycache__"
+                        for part in path.relative_to(ROOT).parts)
         )
 
     output.mkdir(parents=True)

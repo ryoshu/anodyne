@@ -19,3 +19,17 @@ Start with the [HTML portfolio summary](../public/index.html) or the [research m
 - [Plato’s Key · Representational geometry](platos-key/README.md)
 - [Holonomy and state persistence](holonomy-state-persistence/README.md)
 - [Grounded Agent Architecture](grounded-agent-architecture/README.md)
+
+## Continual weight editing
+
+These studies retain their original Python package layouts inside each folder. Run commands from the corresponding study directory using its own `pyproject.toml` and `uv.lock`.
+
+- [Plato’s Weight Space](platos-weight-space/README.md)
+- [Subspace Auditing](subspace-auditing/README.md)
+- [Geometric Wake–Sleep](wake-sleep-scaling/README.md)
+- [Doctor Sleep](doctor-sleep/README.md)
+- [Historical Reversibility](historical-reversibility/README.md)
+
+The imported Git history follows the source repositories’ first-parent snapshots. Commit messages record the original revision IDs. The final working-tree imports include local source changes. Saved JSON and tabular results are included where available. Large tensor checkpoints and caches remain in the original project directories and may be required for the documented runs.
+
+Some original commands refer to sibling caches or model revisions. Supply the corresponding cache paths for your environment when reproducing those runs.
