@@ -9,7 +9,7 @@ import torch
 from src.cli import c4_budget, gate, main as cli_main
 from src.covariance import compute_or_load_key_covariance
 from src.data import build_streams, first_target_token_id, load_c4_splits, load_gate_stream
-from src.eval import Probe, answer_matches, divergence, observe
+from src.eval import Probe, answer_matches, divergence, generate_b_answers, observe
 from src.experiment import PairedExperiment, seed_for
 from src.smoke import fixture
 
@@ -46,6 +46,21 @@ def test_kl_and_js():
     assert float(kl) == pytest.approx(0.2525893102281925)
     assert float(js) == pytest.approx(float(divergence(q, p)[1]))
     assert tuple(map(float, divergence(p, p))) == pytest.approx((0, 0), abs=1e-14)
+
+
+def test_prompt_only_generation_excludes_target_tokens():
+    def greedy_generate(ids, max_new_tokens, *, eos_token_id, stop):
+        assert ids.tolist() == [[1, 2]]
+        assert max_new_tokens == 16
+        assert eos_token_id == 0 and stop(9) and not stop(8)
+        return [8, 9]
+
+    text = {8: " Paris", 9: "\n"}
+    tokenizer = SimpleNamespace(eos_token_id=0, decode=lambda ids, **_: "".join(text[i] for i in ids))
+    probe = Probe("B_canonical", 42, torch.tensor([[1, 2, 3]]), 1, torch.tensor([[3]]), target_text="Paris")
+    result = generate_b_answers(SimpleNamespace(greedy_generate=greedy_generate), [probe], tokenizer)
+    assert result["B_canonical"]["rows"][0]["generated"] == " Paris\n"
+    assert result["B_canonical"]["full_answer_exact"] == 1.0
 
 
 def test_fp32_rollback_and_nested_recovery(toy, tmp_path):

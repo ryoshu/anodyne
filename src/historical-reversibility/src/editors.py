@@ -73,7 +73,7 @@ class Editor:
                 handle.remove()
 
     @torch.no_grad()
-    def greedy_generate(self, ids, max_new_tokens, eos_token_id=None):
+    def greedy_generate(self, ids, max_new_tokens, eos_token_id=None, *, stop=None):
         handles = self._output_hook()
         generated = []
         current = ids.to(self.device)
@@ -84,6 +84,8 @@ class Editor:
                 if eos_token_id is not None and token_id == eos_token_id:
                     break
                 generated.append(token_id)
+                if stop is not None and stop(token_id):
+                    break
                 current = torch.cat((current, next_token), dim=1)
         finally:
             for handle in handles:

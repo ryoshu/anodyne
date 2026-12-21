@@ -58,9 +58,15 @@ def parser(mode):
         diagnostic = p.add_mutually_exclusive_group()
         diagnostic.add_argument("--sensitivity-only", action="store_true",
                                 help="Train B twice with a small perturbation to the first Wake initialization.")
+        diagnostic.add_argument("--realized-first-write", type=float, metavar="FRACTION",
+                                help="Train retain-only controls with a matched relative first-write perturbation.")
         diagnostic.add_argument("--base-only", action="store_true", help="Evaluate the full unedited panel.")
+        diagnostic.add_argument("--save-b-generations", action="store_true",
+                                help="Record prompt-only B generations before and after deletion and on retain-only.")
         p.add_argument("--perturbation", type=float, default=1e-5,
                        help="Relative L2 perturbation of the first B adapter's initial right factor.")
+        p.add_argument("--sensitivity-repeats", type=int, default=3,
+                       help="Number of independent directions per seed for --realized-first-write.")
     p.add_argument("--min-effect", type=float, help="Prespecified minimum primary KL excess in nats.")
     p.add_argument("--num-tolerance", type=float, help="Prespecified numerical KL tolerance in nats.")
     p.add_argument("--condition", nargs="+", help="Run selected named conditions.")
@@ -228,6 +234,7 @@ def main(mode):
     p = parser(mode)
     args = p.parse_args()
     sensitivity = getattr(args, "sensitivity_only", False)
+    realized_first_write = getattr(args, "realized_first_write", None)
     base_only = getattr(args, "base_only", False)
     if args.smoke:
         args.a, args.b, args.horizons, args.layers = 2, 3, [1, 3], [0, 1]
@@ -249,11 +256,13 @@ def main(mode):
     defaults = ["wake_online", "interleaved_sleep"] if mode in ("horizon", "gemma") else [
         name for name in specs if name != "frozen_install_inputs"]
     names = args.condition or defaults
-    if sensitivity or base_only:
+    if sensitivity or base_only or realized_first_write is not None:
         if args.condition and args.condition != ["wake_online"]:
             p.error("diagnostic runs use the Wake-only configuration")
         if sensitivity and not 0 < args.perturbation < 1:
             p.error("--perturbation must be between zero and one")
+        if realized_first_write is not None and (not 0 < realized_first_write < 1 or args.sensitivity_repeats < 1):
+            p.error("--realized-first-write must be between zero and one and --sensitivity-repeats must be positive")
         names = ["wake_online"]
     if mode == "factorial" and args.calibration_only and not args.condition:
         names = [name for name in names if name.startswith("disjoint_")]
@@ -323,6 +332,8 @@ def main(mode):
                 try:
                     if sensitivity:
                         result = experiment.sensitivity(args.perturbation)
+                    elif realized_first_write is not None:
+                        result = experiment.calibrated_sensitivity(realized_first_write, args.sensitivity_repeats)
                     elif base_only:
                         result = {"base": evaluate(experiment.editor, experiment.probes(len(retained)),
                                                    tokenizer=tokenizer)}
@@ -345,6 +356,8 @@ def main(mode):
             a_tokens = {first_target_token_id(tokenizer, f.target_true) for f in streams.expired}
             retained_logps = [difficulty[f.case_id] for f in retained if f.case_id in difficulty]
             condition = "sensitivity_floor" if sensitivity else "base_panel" if base_only else name
+            if realized_first_write is not None:
+                condition = "calibrated_sensitivity"
             result["design"] = {"condition": condition, "seed": seed, "precision": precision, "layers": layers,
                                 "expired_ids": [f.case_id for f in streams.expired],
                                 "retained_ids": [f.case_id for f in retained],

@@ -14,8 +14,8 @@ from tempfile import NamedTemporaryFile
 import torch
 
 from .covariance import Float64CovarianceState, clear_device_cache, spectral_profile
-from .editors import Editor
-from .eval import encode, evaluate, make_probes, summarize_subset
+from .editors import Editor, Update
+from .eval import encode, evaluate, generate_b_answers, make_probes, summarize_subset
 
 
 def seed_for(seed, phase, index, fact=0):
@@ -150,15 +150,18 @@ class PairedExperiment:
         return spectrum
 
     def wake_cohort(self, facts, phase, online, traces=None, compress=True, proposal_name=None,
-                    *, record_as=None, perturbation=0.0, first_snapshot=None):
+                    *, record_as=None, perturbation=0.0, first_snapshot=None, first_adjustment=None):
         raw_updates = [] if proposal_name is not None else None
         for index, fact in enumerate(facts, start=phase == "B"):
             update = self.editor.wake(
                 self.tokenizer, fact, self.args.wake_steps, seed_for(self.args.seed, phase, index, fact.case_id),
                 index - len(facts) if phase == "A" else index, online,
                 perturbation=perturbation if index == 1 and phase == "B" else 0.0)
-            if first_snapshot is not None and index == 1:
-                self.snapshot(first_snapshot)
+            if index == 1:
+                if first_adjustment is not None:
+                    first_adjustment(update)
+                if first_snapshot is not None:
+                    self.snapshot(first_snapshot)
             if record_as is not None:
                 self.record_wake(record_as, fact, update)
             if traces is not None:
@@ -353,28 +356,96 @@ class PairedExperiment:
                 self.snapshot("sensitivity_end")
                 reference = evaluate(self.editor, probes, ref_dir, write_reference=True,
                                      tokenizer=self.tokenizer)
-        comparison = evaluate(self.editor, probes, ref_dir, tokenizer=self.tokenizer)
-        first_sq, first_reference_sq, residual_sq, reference_sq = 0.0, 0.0, 0.0, 0.0
+        return {
+            "base": base, "retain": reference,
+            "perturbed_vs_retain": evaluate(self.editor, probes, ref_dir, tokenizer=self.tokenizer),
+            "perturbation": {"relative_initial_right_factor": perturbation,
+                             **self.first_write_difference("perturbed_first")},
+            "weights": self.sensitivity_weights(),
+            "wake_writes": self.wake_writes,
+            "clip_summary": self.clip_summary(),
+        }
+
+    def first_write_difference(self, snapshot):
+        first_sq, reference_sq = 0.0, 0.0
+        for layer in self.layers:
+            before = load(self.path("base", layer)).double()
+            reference = load(self.path("reference_first", layer)).double()
+            observed = load(self.path(snapshot, layer)).double()
+            first_sq += float((observed - reference).norm()) ** 2
+            reference_sq += float((reference - before).norm()) ** 2
+        return {
+            "first_realized_write_difference": math.sqrt(first_sq),
+            "reference_first_realized_write_norm": math.sqrt(reference_sq),
+            "relative_first_realized_write_difference":
+                math.sqrt(first_sq / reference_sq) if reference_sq else None,
+        }
+
+    def sensitivity_weights(self):
+        residual_sq, reference_sq = 0.0, 0.0
         for layer, module in self.editor.modules.items():
             before = load(self.path("base", layer)).double()
             expected = load(self.path("sensitivity_end", layer)).double()
             observed = module.weight.detach().cpu().double()
-            first = load(self.path("perturbed_first", layer)).double()
-            reference_first = load(self.path("reference_first", layer)).double()
-            first -= reference_first
-            first_sq += float(first.norm()) ** 2
-            first_reference_sq += float((reference_first - before).norm()) ** 2
             residual_sq += float((observed - expected).norm()) ** 2
             reference_sq += float((expected - before).norm()) ** 2
         return {
-            "base": base, "retain": reference, "perturbed_vs_retain": comparison,
-            "perturbation": {"relative_initial_right_factor": perturbation,
-                             "first_realized_write_difference": math.sqrt(first_sq),
-                             "relative_first_realized_write_difference":
-                                 math.sqrt(first_sq / first_reference_sq) if first_reference_sq else None},
-            "weights": {"endpoint_residual": math.sqrt(residual_sq),
-                        "retain_wake": math.sqrt(reference_sq),
-                        "relative_to_B": math.sqrt(residual_sq / reference_sq) if reference_sq else None},
+            "endpoint_residual": math.sqrt(residual_sq),
+            "retain_wake": math.sqrt(reference_sq),
+            "relative_to_B": math.sqrt(residual_sq / reference_sq) if reference_sq else None,
+        }
+
+    def calibrated_sensitivity(self, target, repeats):
+        """Compare matched B streams after perturbing the first realized edit."""
+        self.wake_writes = {}
+        self.write_directions = {}
+        self.reset()
+        probes = self.probes(len(self.retained))
+        base = evaluate(self.editor, probes, tokenizer=self.tokenizer)
+        ref_dir = self.work / "sensitivity_ref"
+        self.initialize_states()
+        self.wake_cohort(self.retained, "B", True, record_as="reference",
+                        first_snapshot="reference_first")
+        self.snapshot("sensitivity_end")
+        reference = evaluate(self.editor, probes, ref_dir, write_reference=True, tokenizer=self.tokenizer)
+        reference_norm = self.first_write_difference("reference_first")["reference_first_realized_write_norm"]
+        if reference_norm == 0.0:
+            raise ValueError("cannot perturb a zero first write by a relative amount")
+
+        comparisons = []
+        for index in range(1, repeats + 1):
+            variant = f"repeat_{index}"
+            rng = torch.Generator(device="cpu").manual_seed(seed_for(self.args.seed, "realized_write", index))
+            self.reset()
+            self.initialize_states()
+
+            def adjust(updates):
+                layer = self.layers[0]
+                update = updates[layer]
+                right = torch.nn.functional.normalize(update.right, dim=1)
+                direction = torch.randn(update.right.shape, generator=rng)
+                direction -= (direction * right).sum() * right
+                left = torch.nn.functional.normalize(update.left, dim=0)
+                delta = Update(left, torch.nn.functional.normalize(direction, dim=1), target * reference_norm)
+                self.editor.merge({layer: delta})
+                self.snapshot("perturbed_first")
+                realized = self.first_write_difference("perturbed_first")
+                actual = realized["relative_first_realized_write_difference"]
+                if not math.isclose(actual, target, rel_tol=0.01):
+                    raise ValueError(f"{variant}: realized first-write change {actual:.6g}, expected {target:.6g}")
+                print(f"sensitivity: seed {self.args.seed}, {variant}, realized first-write change {actual:.6g}",
+                      flush=True)
+
+            self.wake_cohort(self.retained, "B", True, record_as=variant, first_adjustment=adjust)
+            comparisons.append({
+                "repeat": index,
+                "perturbation": {"target_relative_first_realized_write_difference": target,
+                                 **self.first_write_difference("perturbed_first")},
+                "perturbed_vs_retain": evaluate(self.editor, probes, ref_dir, tokenizer=self.tokenizer),
+                "weights": self.sensitivity_weights(),
+            })
+        return {
+            "base": base, "retain": reference, "repeats": comparisons,
             "wake_writes": self.wake_writes,
             "clip_summary": self.clip_summary(),
         }
@@ -454,6 +525,14 @@ class PairedExperiment:
         max_horizon = max(checkpoints)
         panel = self.probes(0, small=True)
         base = evaluate(self.editor, self.probes(max_horizon), tokenizer=self.tokenizer)
+        save_b_generations = getattr(self.args, "save_b_generations", False)
+
+        def record_b_generations(endpoint, checkpoint, probes):
+            if save_b_generations:
+                print(f"generating B answers: seed {self.args.seed}, {checkpoint}", flush=True)
+                endpoint.setdefault("prompt_only_b", {})[checkpoint] = generate_b_answers(
+                    self.editor, probes, self.tokenizer)
+
         # Sleep indices are fixed relative to B and paired across both histories.
         sleep_at = {0, *range(self.args.sleep_every, max_horizon + 1, self.args.sleep_every)}
         for arm in ("retain", "install"):
@@ -543,6 +622,7 @@ class PairedExperiment:
                         "retain": evaluate(self.editor, probes, references[i], write_reference=True,
                                            tokenizer=self.tokenizer)
                     }
+                    record_b_generations(results[i], "retain", probes)
                     if recovery:
                         self.sleep(arm, i, account=False, recovery=True)
                         results[i]["retain_recovered"] = evaluate(
@@ -558,6 +638,7 @@ class PairedExperiment:
                     endpoint["pre_deletion"] = evaluate(
                         self.editor, probes, references[i], tokenizer=self.tokenizer,
                         save_reference_dir=pre_ref_dir)
+                    record_b_generations(endpoint, "pre_deletion", probes)
                     if interleaved:
                         for layer in self.layers:
                             self.save_layer("retain_sleep", layer, load(self.path(f"retain_sleep_{i}", layer)))
@@ -566,6 +647,7 @@ class PairedExperiment:
                         self.editor, probes, references[i], tokenizer=self.tokenizer,
                         extra_ref_dirs={"post_vs_pre_deletion": pre_ref_dir})
                     endpoint["post_vs_pre_deletion"] = extras["post_vs_pre_deletion"]
+                    record_b_generations(endpoint, "post_deletion", probes)
                     shutil.rmtree(pre_ref_dir, ignore_errors=True)
                     endpoint["weights"] = self.residuals(f"retain_{i}", before, interleaved, spectral)
                     if recovery:

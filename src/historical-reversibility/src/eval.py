@@ -82,6 +82,28 @@ def make_probes(tokenizer, expired, retained, text, questions):
     return probes
 
 
+def generate_b_answers(editor, probes, tokenizer, max_new_tokens=16):
+    """Score greedy B continuations generated from the prompt alone."""
+    panels = defaultdict(list)
+
+    def ends_line(token_id):
+        return "\n" in tokenizer.decode([token_id], skip_special_tokens=True)
+
+    for probe in probes:
+        if not probe.group.startswith("B_"):
+            continue
+        tokens = editor.greedy_generate(probe.ids[:, :probe.start + 1], max_new_tokens,
+                                       eos_token_id=tokenizer.eos_token_id, stop=ends_line)
+        generated = tokenizer.decode(tokens, skip_special_tokens=True)
+        panels[probe.group].append({
+            "key": probe.key, "target": probe.target_text, "target_tokens": probe.targets.numel(),
+            "generated": generated, "generated_tokens": len(tokens),
+            "full_answer_exact": answer_matches(generated, probe.target_text),
+        })
+    return {group: {"rows": rows, "full_answer_exact": statistics.mean(r["full_answer_exact"] for r in rows)}
+            for group, rows in panels.items()}
+
+
 def divergence(reference, current):
     middle = torch.logaddexp(reference, current) - math.log(2)
     p, q = reference.exp(), current.exp()
