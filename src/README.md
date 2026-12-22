@@ -1,11 +1,11 @@
 # Structural foundations of cognition and agency
 
-Start with the [HTML portfolio summary](../public/index.html) or the [research map](structural_foundations_research_map.md) for the full research questions and experiment record format.
+Start with the [HTML portfolio summary](../public/research/index.html) or the [research map](structural_foundations_research_map.md) for the full research questions and experiment record format.
 
 ## Existing projects
 
 - [Searle and semantic identifiability](searle-chinese-room/README.md)
-- [Kant’s categorical imperative and the completed Kroy experiments](../public/kant-categorical-imperative/kroy-proof-note.html)
+- [Kant’s categorical imperative and the completed Kroy experiments](../public/research/kant-categorical-imperative/kroy-proof-note.html)
 
 ## Experiment folders
 

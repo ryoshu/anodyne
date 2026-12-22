@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lean discrete holonomy theorem and empirical cyclic state-drift simulation showing why local transition plausibility cannot prevent global trajectory inconsistency.">
+  <title>Discrete holonomy, state persistence, and external coboundary enforcement</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f6;
+      --ink: #252827;
+      --muted: #535a55;
+      --rule: #d8ddda;
+      --accent: #175646;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1.0625rem/1.65 system-ui, sans-serif;
+    }
+    main { max-width: 46rem; margin: auto; padding: clamp(2rem, 8vw, 5rem) 1.25rem; }
+    h1 {
+      margin: 0;
+      font: 600 clamp(2.1rem, 6vw, 3.4rem)/1.08 Georgia, serif;
+      text-wrap: balance;
+    }
+    h2 { margin: 2.2rem 0 0.6rem; font-size: 1.2rem; }
+    p { margin: 0.75rem 0; }
+    .lede { color: var(--muted); font-size: 1.2rem; margin: 1.3rem 0; }
+    a { color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; margin: 1.2rem 0; }
+    th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    thead th { vertical-align: bottom; }
+    code { font-size: 0.87em; }
+    pre { overflow-x: auto; padding: 0.75rem; background: #edf1ed; border-radius: 0.25rem; }
+    footer { border-top: 1px solid var(--rule); margin-top: 2rem; color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <header>
+        <p style="margin: 0 0 1rem; font-size: 0.92rem;"><a href="../index.html">← All threads</a></p>
+        <h1>Discrete holonomy, state persistence, and external coboundary enforcement</h1>
+        <p class="lede">On finite context graphs, Lean proves that a state-transition connection admits a globally consistent state assignment if and only if every closed walk has zero holonomy, and an empirical 6-room simulation shows why local plausibility filters cannot stop cycle drift.</p>
+      </header>
+
+      <h2>1. HS1 · Exact discrete holonomy theorem</h2>
+      <p>Model state transitions across contexts as a discrete <code>ℤ</code>-connection <code>ω : Fin n → Fin n → Int</code> on a finite directed graph <code>G</code>. Parallel transport sums <code>+ω(u, v)</code> along forward edges and <code>−ω(v, u)</code> along reverse edges. On any graph connected from a root <code>r</code>, <code>globallyRealizable_iff_zero_holonomy</code> proves that a globally consistent state potential <code>Φ : Fin n → Int</code> satisfying <code>Φ(v) − Φ(u) = ω(u, v)</code> exists <strong>if and only if</strong> every closed walk has net transport <code>0</code>. <a href="../../../src/holonomy-state-persistence/experiments/01-discrete-holonomy.md">HS1 record</a> · <a href="../../../src/holonomy-state-persistence/experiments/HS1DiscreteHolonomy.lean">HS1 Lean proofs</a>.</p>
+      <p><code>curvedTriangle_nonzero_holonomy</code> verifies a 3-cycle whose every step has <code>|ω(u, v)| ≤ 1</code> (locally plausible) yet accumulates loop holonomy <code>+1 ≠ 0</code>, ruling out any global potential <code>Φ</code>. Conversely, <code>external_store_zero_holonomy</code> proves that deriving transition deltas from a deterministic external state store <code>Φ</code> enforces zero holonomy around every closed loop identically.</p>
+
+      <h2>2. HS2 · Empirical cyclic state-drift simulation</h2>
+      <p>On a 6-room cyclic graph across 200 random trajectories per horizon (<code>noise_prob = 0.20</code>), local plausibility filtering (<code>|Δ| ≤ 2</code>) fails to reduce loop holonomy or global drift at all, whereas deterministic external state enforcement eliminates drift completely. <a href="../../../src/holonomy-state-persistence/experiments/02-holonomy-simulation.md">HS2 record</a> · <a href="../../../src/holonomy-state-persistence/experiments/02-holonomy-simulation.py">Simulation script</a>.</p>
+
+      <table>
+        <caption>Mean state drift, violation rate, and loop holonomy across trajectory horizons.</caption>
+        <thead>
+          <tr>
+            <th>Horizon <code>L</code></th>
+            <th>Unenforced (viol %)</th>
+            <th>Local filter <code>|Δ| ≤ 2</code></th>
+            <th>External store</th>
+            <th>Loop <code>|H|</code> (un / ex)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>10</td>
+            <td><code>1.095</code> (<code>73.5%</code>)</td>
+            <td><code>1.095</code> (<code>73.5%</code>)</td>
+            <td><code>0.000</code> (<code>0.0%</code>)</td>
+            <td><code>0.75 / 0.00</code></td>
+          </tr>
+          <tr>
+            <td>20</td>
+            <td><code>1.570</code> (<code>80.0%</code>)</td>
+            <td><code>1.570</code> (<code>80.0%</code>)</td>
+            <td><code>0.000</code> (<code>0.0%</code>)</td>
+            <td><code>0.97 / 0.00</code></td>
+          </tr>
+          <tr>
+            <td>50</td>
+            <td><code>2.330</code> (<code>90.0%</code>)</td>
+            <td><code>2.330</code> (<code>90.0%</code>)</td>
+            <td><code>0.000</code> (<code>0.0%</code>)</td>
+            <td><code>1.55 / 0.00</code></td>
+          </tr>
+          <tr>
+            <td>100</td>
+            <td><code>3.835</code> (<code>90.5%</code>)</td>
+            <td><code>3.835</code> (<code>90.5%</code>)</td>
+            <td><code>0.000</code> (<code>0.0%</code>)</td>
+            <td><code>2.43 / 0.00</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>3. Reproduce</h2>
+      <pre><code>hs=src/holonomy-state-persistence/experiments
+lake env lean "$hs/HS1DiscreteHolonomy.lean"
+python3 "$hs/02-holonomy-simulation.py"</code></pre>
+
+      <footer>
+        <h2>Scope and relation to prior work</h2>
+        <p>This thread uses discrete holonomy in its exact mathematical sense (parallel transport of a group-valued 1-cochain around closed walks), connecting cellular-sheaf/cohomological flatness to deterministic external state enforcement in multi-step agent systems.</p>
+        <p><a href="../../../src/holonomy-state-persistence/README.md">Holonomy index</a> · <a href="../../../src/holonomy-state-persistence/literature-review.md">Literature review</a> · <a href="../../../src/holonomy-state-persistence/experiments/01-discrete-holonomy.md">HS1</a> · <a href="../../../src/holonomy-state-persistence/experiments/02-holonomy-simulation.md">HS2</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

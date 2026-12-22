@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lean proofs and multi-seed empirical neural-network experiments separating GL(d)-invariant representational geometry and dual-space causal interventions from Euclidean coordinate artifacts.">
+  <title>Reparameterization symmetries, coordinate artifacts, and causal steering</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f6;
+      --ink: #252827;
+      --muted: #535a55;
+      --rule: #d8ddda;
+      --accent: #175646;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1.0625rem/1.65 system-ui, sans-serif;
+    }
+    main { max-width: 46rem; margin: auto; padding: clamp(2rem, 8vw, 5rem) 1.25rem; }
+    h1 {
+      margin: 0;
+      font: 600 clamp(2.1rem, 6vw, 3.4rem)/1.08 Georgia, serif;
+      text-wrap: balance;
+    }
+    h2 { margin: 2.2rem 0 0.6rem; font-size: 1.2rem; }
+    p { margin: 0.75rem 0; }
+    .lede { color: var(--muted); font-size: 1.2rem; margin: 1.3rem 0; }
+    a { color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; margin: 1.2rem 0; }
+    th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    thead th { vertical-align: bottom; }
+    code { font-size: 0.87em; }
+    pre { overflow-x: auto; padding: 0.75rem; background: #edf1ed; border-radius: 0.25rem; }
+    footer { border-top: 1px solid var(--rule); margin-top: 2rem; color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <header>
+        <p style="margin: 0 0 1rem; font-size: 0.92rem;"><a href="../index.html">← All threads</a></p>
+        <h1>Reparameterization symmetries, coordinate artifacts, and causal steering</h1>
+        <p class="lede">Lean proofs and multi-seed neural-network experiments separate <code>GL(d)</code>-invariant representational structure and dual-space causal interventions from Euclidean coordinate artifacts such as primal orthogonality and shear-sensitive CKA.</p>
+      </header>
+
+      <h2>1. PK1 · Formal invariance under <code>GL(d)</code> reparameterization</h2>
+      <p>In a bilinear / linear-readout representation model <code>logit(x, y) = ⟨h(x), u(y)⟩</code>, any invertible linear reparameterization <code>G ∈ GL(d, ℚ)</code> acting as <code>h' = G h</code> and <code>u' = (G⁻¹)ᵀ u</code> leaves every logit identically unchanged (<code>reparam_preserves_logits</code>). Under this symmetry, Lean separates coordinate artifacts from genuine functional invariants: <a href="../../../src/platos-key/experiments/01-coordinate-invariance.md">PK1 record</a> · <a href="../../../src/platos-key/experiments/PK1CoordinateInvariance.lean">PK1 Lean proofs</a>.</p>
+      <ul>
+        <li><p><strong>Coordinate artifact:</strong> Primal Euclidean orthogonality fails under a behavior-preserving shear (<code>euclidean_orthogonality_is_artifact</code>: <code>⟨e₀, e₁⟩ = 0</code> becomes <code>⟨shear₂ e₀, shear₂ e₁⟩ = 1</code>).</p></li>
+        <li><p><strong>Exact <code>GL(d)</code> invariants:</strong> Linear compositionality (<code>h(a) − h(b) = h(c) − h(e)</code>, <code>linear_compositionality_invariant</code>) and dual-space steering shifts (<code>Δlogit(x, y) = α ⟨v, u(y)⟩</code>, <code>steering_intervention_invariant</code>) are preserved identically under every invertible reparameterization.</p></li>
+      </ul>
+
+      <h2>2. PK2 · Empirical multi-seed alignment, shear controls, and steering</h2>
+      <p>Training 10 independent neural networks (<code>d = 8</code> bottleneck, 100% accuracy on a <code>4 × 4 × 4 = 64</code> 3-factor compositional task) confirms all three predictions empirically. Across all 45 seed pairs, raw unaligned cosine is <code>−0.0088 ± 0.0936</code>, Orthogonal Procrustes <code>R²</code> is <code>+0.6872 ± 0.0985</code>, Linear CKA is <code>+0.7475 ± 0.0725</code>, and full <code>GL(8)</code> linear regression <code>R²</code> reaches <code>+0.8024 ± 0.0450</code>. Applying a behavior-preserving <code>GL(8)</code> shear (<code>max logit diff = 3.45e-13</code>) drops Linear CKA to <code>0.6354</code> and Procrustes <code>R²</code> to <code>0.3239</code> while <code>GL(8)</code> <code>R²</code> stays <code>1.000000</code>. <a href="../../../src/platos-key/experiments/02-empirical-geometry.md">PK2 record</a> · <a href="../../../src/platos-key/experiments/02-empirical-geometry.py">Python experiment</a>.</p>
+
+      <table>
+        <caption>Causal steering (<code>color 0 → 1</code>) on seed 0 before and after a behavior-preserving <code>GL(8)</code> shear.</caption>
+        <thead>
+          <tr>
+            <th>Intervention</th>
+            <th>Target flip (orig / sheared)</th>
+            <th>Off-target logit-diff shift</th>
+            <th>Off-target acc (orig / sheared)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Naive mean-difference vector</td>
+            <td><code>1.000 / 1.000</code></td>
+            <td><code>0.5024 / 0.5024</code></td>
+            <td><code>1.000 / 1.000</code></td>
+          </tr>
+          <tr>
+            <td>Dual-nullspace causal vector</td>
+            <td><code>1.000 / 1.000</code></td>
+            <td><code>1.94e-15 / 8.08e-13</code></td>
+            <td><code>1.000 / 1.000</code></td>
+          </tr>
+          <tr>
+            <td>Random direction (20 controls)</td>
+            <td><code>0.006 / 0.000</code></td>
+            <td><code>7.65 / 2182.03</code> (max logit)</td>
+            <td><code>0.450 / 0.250</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>3. Reproduce</h2>
+      <pre><code>pk=src/platos-key/experiments
+lake env lean "$pk/PK1CoordinateInvariance.lean"
+python3 "$pk/02-empirical-geometry.py"</code></pre>
+
+      <footer>
+        <h2>Scope and relation to prior work</h2>
+        <p>These formal and empirical checks connect Roeder–Metz–Kingma linear identifiability (<code>GL(d)</code>), Kornblith et al. CKA (<code>O(d)</code>), and Park–Choe–Veitch causal inner products. Controlled steering effects demonstrate internal causal leverage under tested conditions without establishing external semantic reference or intrinsic understanding.</p>
+        <p><a href="../../../src/platos-key/README.md">Plato’s Key index</a> · <a href="../../../src/platos-key/literature-review.md">Literature review</a> · <a href="../../../src/platos-key/experiments/01-coordinate-invariance.md">PK1</a> · <a href="../../../src/platos-key/experiments/02-empirical-geometry.md">PK2</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

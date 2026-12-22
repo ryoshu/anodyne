@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Index and synthesis of Lean-verified formal models and empirical experiments across the structural foundations of cognition and agency.">
+  <title>Structural Foundations of Cognition and Agency</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f6;
+      --ink: #252827;
+      --muted: #535a55;
+      --rule: #d8ddda;
+      --accent: #175646;
+      --tint: #edf1ed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1.0625rem/1.65 system-ui, sans-serif;
+    }
+    main { max-width: 50rem; margin: auto; padding: clamp(2rem, 8vw, 5rem) 1.25rem; }
+    h1 {
+      margin: 0;
+      font: 600 clamp(2.1rem, 6vw, 3.4rem)/1.08 Georgia, serif;
+      text-wrap: balance;
+    }
+    h2 { margin: 2.4rem 0 0.7rem; font-size: 1.25rem; }
+    h3 { margin: 1.4rem 0 0.4rem; font-size: 1.05rem; }
+    p { margin: 0.75rem 0; }
+    .lede { color: var(--muted); font-size: 1.18rem; margin: 1.3rem 0; }
+    a { color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; margin: 1.2rem 0; }
+    th, td { text-align: left; padding: 0.7rem 0.5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    thead th { vertical-align: bottom; }
+    .formula-block {
+      margin: 1rem 0;
+      padding: 0.85rem 1rem;
+      background: var(--tint);
+      border-radius: 0.25rem;
+      overflow-x: auto;
+    }
+    math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 1.02em; }
+    code { font-size: 0.87em; }
+    footer { border-top: 1px solid var(--rule); margin-top: 2.4rem; color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <header>
+        <p style="margin: 0 0 1rem; font-size: 0.92rem;"><a href="../index.html">← Anodyne Labs</a></p>
+        <h1>Structural Foundations of Cognition and Agency</h1>
+        <p class="lede">A portfolio of standalone Lean 4.37.0 proofs and empirical experiments testing what must remain structurally true for representations, inferences, agents, and normative rules to preserve the properties attributed to them—and which transformations destroy those properties.</p>
+      </header>
+
+      <h2>Part 1 · Philosophical Axes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Thread</th>
+            <th>Core formal result</th>
+            <th>Summary &amp; records</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>A. Searle</strong><br>Semantic identifiability</td>
+            <td>Equally large surviving hypothesis sets can still distinguish different referents; active interventions separate observational equivalence classes.</td>
+            <td><a href="searle-chinese-room/evidence-regimes.html">HTML summary</a> · <a href="../../src/searle-chinese-room/README.md">Index</a></td>
+          </tr>
+          <tr>
+            <td><strong>B. Kant / Kroy</strong><br>Categorical imperative</td>
+            <td>Refutes both directions of Kroy’s 1975 equivalence; repairs it under complete, jointly compact alternatives via fresh permission transport and uniform finite witnesses.</td>
+            <td><a href="kant-categorical-imperative/kroy-proof-note.html">HTML summary</a> · <a href="../../src/kant-categorical-imperative/Audit.lean">Audit</a></td>
+          </tr>
+          <tr>
+            <td><strong>C. Nietzsche</strong><br>Value revision</td>
+            <td>Shows 20 two-step reversals under current-priority revision, proves 3 steps are necessary and sufficient under both-priority controls, classifies all 4,096 focus rules (3,584 safe / 512 unsafe), and proves arbitrary-menu safety iff no crossed chains (<math><mrow><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow></math>).</td>
+            <td><a href="nietzsche-value-revision/value-revision-and-reversals.html">HTML summary</a> · <a href="../../src/nietzsche-value-revision/README.md">Index</a></td>
+          </tr>
+          <tr>
+            <td><strong>D. Korsgaard</strong><br>Constitutivism</td>
+            <td>Separates reflective control and ex-ante unanimity from honoring refusal. At radius one (<math><mrow><mi>ρ</mi><mo>(</mo><mi>M</mi><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math>), full-support feasibility, exact winner sets, and prescribed gains up to scale <math><mrow><mi>c</mi><mo>⋅</mo><mi>total</mi><mo>(</mo><msup><mrow><mo>(</mo><mi>I</mi><mo>−</mo><msub><mi>M</mi><mrow><mi>S</mi><mi>S</mi></mrow></msub><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>s</mi><mo>)</mo><mo>&lt;</mo><mn>1</mn></mrow></math> are characterized by strongly connected components.</td>
+            <td><a href="korsgaard-constitutivism/reflective-agency-and-refusal.html">HTML summary</a> · <a href="../../src/korsgaard-constitutivism/README.md">Index</a></td>
+          </tr>
+          <tr>
+            <td><strong>E. Parfit</strong><br>Identity &amp; branching</td>
+            <td>Proves Lewis–Parfit duality (worm co-membership = Relation R comparability), dynamic consistency iff proportional caring weights, and exact local fractional tiling for dynamically consistent kernels on merging DAGs.</td>
+            <td><a href="parfit-personal-identity/branching-identity-and-prudence.html">HTML summary</a> · <a href="../../src/parfit-personal-identity/README.md">Index</a></td>
+          </tr>
+          <tr>
+            <td><strong>F1. Quine–Putnam</strong><br>Interpretation</td>
+            <td>Identifiability reduces to trivial stabilizers (<math><mrow><mi>Aut</mi><mo>(</mo><mi>M</mi><mo>)</mo></mrow></math>, pointwise vs. setwise anchors, class-level cosets); two individually symmetric worlds with misaligned symmetries yield <math><mrow><mi>Aut</mi><mo>(</mo><msub><mi>W</mi><mn>0</mn></msub><mo>)</mo><mo>∩</mo><mi>Aut</mi><mo>(</mo><msub><mi>W</mi><mn>1</mn></msub><mo>)</mo><mo>=</mo><mo>{</mo><mi>id</mi><mo>}</mo></mrow></math> with zero anchors.</td>
+            <td><a href="quine-putnam-identifiability/permutation-and-anchors.html">HTML summary</a> · <a href="../../src/quine-putnam-identifiability/README.md">Index</a></td>
+          </tr>
+          <tr>
+            <td><strong>F2. Wittgenstein</strong><br>Rule-following</td>
+            <td>Bent-closed classes admit no finite teaching set; affine (2 points) and <math><mi>p</mi></math>-periodic (<math><mi>p</mi></math> residues) classes have exact thresholds; bounded finite-state machines (<math><msub><mi>k</mi><mn>1</mn></msub></math>, <math><msub><mi>k</mi><mn>2</mn></msub></math>) agree forever after <math><mrow><msub><mi>k</mi><mn>1</mn></msub><msub><mi>k</mi><mn>2</mn></msub></mrow></math> steps yet leave internal mechanisms underdetermined.</td>
+            <td><a href="wittgenstein-rule-following/rule-following-and-identifiability.html">HTML summary</a> · <a href="../../src/wittgenstein-rule-following/README.md">Index</a></td>
+          </tr>
+          <tr>
+            <td><strong>F3. Hume</strong><br>Induction</td>
+            <td>All predictors tie under future-symmetric priors (No Free Lunch); within exchangeable priors <math><mrow><mi>w</mi><mo>(</mo><mi>k</mi><mo>)</mo></mrow></math>, straight induction beats counter-induction on <math><mrow><mn>2</mn><mi>k</mi><mo>&gt;</mo><mi>m</mi></mrow></math> iff <math><mrow><mi>w</mi><mo>(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>&gt;</mo><mi>w</mi><mo>(</mo><mi>k</mi><mo>)</mo></mrow></math> (convex Laplace vs. flat fair-coin vs. concave balanced urn).</td>
+            <td><a href="hume-induction/induction-and-priors.html">HTML summary</a> · <a href="../../src/hume-induction/README.md">Index</a></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Part 2 · Empirical &amp; Architectural Counterparts</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Thread</th>
+            <th>Core formal &amp; empirical result</th>
+            <th>Summary &amp; records</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Plato’s Key</strong><br>Representational geometry</td>
+            <td>Proves <math><mrow><mi>GL</mi><mo>(</mo><mi>d</mi><mo>)</mo></mrow></math> logit invariance, shows primal Euclidean orthogonality is a coordinate artifact while analogies and dual-space steering (<math><mrow><mi>α</mi><mo>⟨</mo><mi>v</mi><mo>,</mo><mi>u</mi><mo>(</mo><mi>y</mi><mo>)</mo><mo>⟩</mo></mrow></math>) are invariant, and verifies CKA shear degradation vs. exact nullspace steering across 10 neural seeds.</td>
+            <td><a href="platos-key/representational-geometry.html">HTML summary</a> · <a href="../../src/platos-key/README.md">Index</a></td>
+          </tr>
+          <tr>
+            <td><strong>Holonomy</strong><br>State persistence</td>
+            <td>Proves a <math><mi>ℤ</mi></math>-connection admits a global state potential <math><mi>Φ</mi></math> iff every closed walk has zero holonomy; 6-room simulation shows local plausibility filtering yields 0% drift reduction while external coboundary storage yields exact 0 drift.</td>
+            <td><a href="holonomy-state-persistence/holonomy-and-persistence.html">HTML summary</a> · <a href="../../src/holonomy-state-persistence/README.md">Index</a></td>
+          </tr>
+          <tr>
+            <td><strong>Grounded Agent Architecture</strong><br>Verification kernel</td>
+            <td>Proves inductive invariant preservation and exact action-log replay against arbitrary proposals; 15,000-step stress test separates self-checking (4,166 budget viols, 11,537 drifted steps) from a full verification kernel (0 violations, 0 drift, 100% valid execution and replay).</td>
+            <td><a href="grounded-agent-architecture/verification-kernel.html">HTML summary</a> · <a href="../../src/grounded-agent-architecture/README.md">Index</a></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Part 3 · Continual Weight Editing</h2>
+      <p>Five empirical studies of persistence, recovery, and the evidence used to measure them. <a href="weight-editing-synthesis.html">Cross study synthesis</a></p>
+      <table>
+        <thead><tr><th>Study</th><th>Question</th><th>Records</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Plato’s Weight Space</strong></td><td>Functional path dependence</td><td><a href="platos-weight-space/summary.html">Summary</a> · <a href="../../src/platos-weight-space/README.md">Study index</a></td></tr>
+          <tr><td><strong>Subspace Auditing</strong></td><td>Persistence and detectability</td><td><a href="subspace-auditing/summary.html">Summary</a> · <a href="../../src/subspace-auditing/README.md">Study index</a></td></tr>
+          <tr><td><strong>Geometric Wake–Sleep</strong></td><td>Fluency recovery and compensation</td><td><a href="wake-sleep-scaling/summary.html">Summary</a> · <a href="../../src/wake-sleep-scaling/README.md">Study index</a></td></tr>
+          <tr><td><strong>Doctor Sleep</strong></td><td>Expiry and capacity</td><td><a href="doctor-sleep/summary.html">Summary</a> · <a href="../../src/doctor-sleep/README.md">Study index</a></td></tr>
+          <tr><td><strong>Historical Reversibility</strong></td><td>Counterfactual recovery</td><td><a href="historical-reversibility/summary.html">Summary</a> · <a href="../../src/historical-reversibility/README.md">Study index</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Recurring Mathematical Obstructions</h2>
+      <p>Without forcing a unified theory, four exact equations recur as the formal boundary between local plausibility and global coherence across independent threads:</p>
+
+      <div class="formula-block">
+        <p><strong>1. Spectral boundary &amp; scale ceiling (Korsgaard K2):</strong>
+          <math display="block">
+            <mrow>
+              <mi>ρ</mi><mo>(</mo><mi>M</mi><mo>)</mo><mo>=</mo><mn>1</mn>
+              <mo>,</mo><mspace width="1.2em"/>
+              <mi>c</mi><mo>⋅</mo>
+              <munder><mo>∑</mo><mi>i</mi></munder>
+              <msub>
+                <mrow>
+                  <mo>(</mo>
+                  <msup><mrow><mo>(</mo><mi>I</mi><mo>−</mo><msub><mi>M</mi><mrow><mi>S</mi><mi>S</mi></mrow></msub><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+                  <mi>s</mi>
+                  <mo>)</mo>
+                </mrow>
+                <mi>i</mi>
+              </msub>
+              <mo>&lt;</mo><mn>1</mn>
+            </mrow>
+          </math>
+        </p>
+      </div>
+
+      <div class="formula-block">
+        <p><strong>2. Local fractional tiling for branching/merging prudence (Parfit P3):</strong>
+          <math display="block">
+            <mrow>
+              <mo>∀</mo><mi>l</mi><mo>∈</mo><mi>Leaves</mi><mo>(</mo><mi>u</mi><mo>)</mo><mo>,</mo>
+              <mspace width="1em"/>
+              <munder>
+                <mo>∑</mo>
+                <mrow><mi>v</mi><mo>∈</mo><mi>adj</mi><mo>(</mo><mi>u</mi><mo>)</mo><mo>:</mo><mi>l</mi><mo>∈</mo><mi>Leaves</mi><mo>(</mo><mi>v</mi><mo>)</mo></mrow>
+              </munder>
+              <msub><mi>c</mi><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow></msub>
+              <mo>=</mo><mn>1</mn>
+              <mspace width="1em"/>
+              <mo>(</mo><msub><mi>c</mi><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow></msub><mo>&gt;</mo><mn>0</mn><mo>)</mo>
+            </mrow>
+          </math>
+        </p>
+      </div>
+
+      <div class="formula-block">
+        <p><strong>3. Dual-space <math><mrow><mi>GL</mi><mo>(</mo><mi>d</mi><mo>)</mo></mrow></math> invariance vs. primal artifacts (Plato’s Key PK1–PK2):</strong>
+          <math display="block">
+            <mrow>
+              <mo>⟨</mo><mi>G</mi><mi>h</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>,</mo><mspace width="0.2em"/><msup><mrow><mo>(</mo><msup><mi>G</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>)</mo></mrow><mo>⊤</mo></msup><mi>u</mi><mo>(</mo><mi>y</mi><mo>)</mo><mo>⟩</mo>
+              <mo>=</mo>
+              <mo>⟨</mo><mi>h</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>,</mo><mspace width="0.2em"/><mi>u</mi><mo>(</mo><mi>y</mi><mo>)</mo><mo>⟩</mo>
+              <mo>,</mo><mspace width="1.2em"/>
+              <mo>⟨</mo><mi>v</mi><mo>,</mo><mspace width="0.2em"/><msub><mi>u</mi><mi>off</mi></msub><mo>⟩</mo><mo>=</mo><mn>0</mn>
+            </mrow>
+          </math>
+        </p>
+      </div>
+
+      <div class="formula-block">
+        <p><strong>4. Discrete flatness / zero loop holonomy (Holonomy HS1):</strong>
+          <math display="block">
+            <mrow>
+              <mo>(</mo><mo>∃</mo><mi>Φ</mi><mo>,</mo><mspace width="0.3em"/><mo>∀</mo><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo><mo>∈</mo><mi>E</mi><mo>,</mo><mspace width="0.3em"/><mi>Φ</mi><mo>(</mo><mi>v</mi><mo>)</mo><mo>−</mo><mi>Φ</mi><mo>(</mo><mi>u</mi><mo>)</mo><mo>=</mo><mi>ω</mi><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo><mo>)</mo>
+              <mspace width="0.6em"/><mo>⇔</mo><mspace width="0.6em"/>
+              <mo>(</mo><mo>∀</mo><mtext>closed walk </mtext><mi>c</mi><mo>,</mo><mspace width="0.3em"/><msub><mi>transport</mi><mi>ω</mi></msub><mo>(</mo><mi>c</mi><mo>)</mo><mo>=</mo><mn>0</mn><mo>)</mo>
+            </mrow>
+          </math>
+        </p>
+      </div>
+
+      <footer>
+        <p><a href="../../src/structural_foundations_research_map.md">Research map</a> · <a href="../../README.md">Repository README</a> · Backlog: <a href="../../src/kant-transcendental/README.md">Kant (transcendental)</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

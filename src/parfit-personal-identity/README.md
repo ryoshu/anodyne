@@ -4,7 +4,7 @@ Which persistence criteria survive copying, branching, memory change, or merging
 
 [Research map](../structural_foundations_research_map.md) · [Experiments](experiments/)
 
-- [Summary page (HTML)](../../public/parfit-personal-identity/branching-identity-and-prudence.html)
+- [Summary page (HTML)](../../public/research/parfit-personal-identity/branching-identity-and-prudence.html)
 - [Literature review](literature-review.md)
 - [P1 brief · Persistence axioms and Lewis–Parfit duality](experiments/01-branching-identity-brief.md)
 - [P1 results](experiments/01-branching-identity-results.md)

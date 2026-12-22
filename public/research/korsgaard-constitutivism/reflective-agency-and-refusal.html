@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lean-checked models of Korsgaard-style reflective agency and prior policy approval, characterizing when ex-ante unanimity overrides a participant’s later refusal.">
+  <title>Reflective agency, prior policy approval, and another person’s refusal</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f6;
+      --ink: #252827;
+      --muted: #535a55;
+      --rule: #d8ddda;
+      --accent: #175646;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1.0625rem/1.65 system-ui, sans-serif;
+    }
+    main { max-width: 46rem; margin: auto; padding: clamp(2rem, 8vw, 5rem) 1.25rem; }
+    h1 {
+      margin: 0;
+      font: 600 clamp(2.1rem, 6vw, 3.4rem)/1.08 Georgia, serif;
+      text-wrap: balance;
+    }
+    h2 { margin: 2.2rem 0 0.6rem; font-size: 1.2rem; }
+    h3 { margin: 1.4rem 0 0.5rem; font-size: 1.05rem; }
+    p { margin: 0.75rem 0; }
+    .lede { color: var(--muted); font-size: 1.2rem; margin: 1.3rem 0; }
+    a { color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; margin: 1.2rem 0; }
+    th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    thead th { vertical-align: bottom; }
+    code { font-size: 0.87em; }
+    pre { overflow-x: auto; padding: 0.75rem; background: #edf1ed; border-radius: 0.25rem; }
+    footer { border-top: 1px solid var(--rule); margin-top: 2rem; color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <header>
+        <p style="margin: 0 0 1rem; font-size: 0.92rem;"><a href="../index.html">← All threads</a></p>
+        <h1>Reflective agency, prior policy approval, and another person’s refusal</h1>
+        <p class="lede">Lean-checked finite models separate operational reflective control and ex-ante unanimous policy approval from honoring another person’s explicit refusal, culminating in an exact spectral-radius and graph characterization of the linear prior-approval model.</p>
+      </header>
+
+      <h2>1. K1 · Reflective agency and refusal</h2>
+      <p>The first experiment tests whether an operational model of reflective practical agency—checking an immediate impulse against standing project norms and applying the same rule when names are swapped—already prevents overriding another person’s informed refusal. Across all 16 episodes of the four benefit/cost profiles, both initial inclinations, and both role assignments, the reflective proposer rejects <code>shortcut</code> every time yet still enlists a refusing participant in 12 of 16 episodes under a project-only rule and in 4 of 16 episodes under a material-harm floor (where the participant materially benefits at a higher boundary cost). <a href="../../../src/korsgaard-constitutivism/experiments/01-reflective-agency-results.md">K1 results</a> · <a href="../../../src/korsgaard-constitutivism/experiments/K1ReflectiveAgency.lean">Lean proofs</a>.</p>
+      <p>An appraisal floor honors every refusal on the ordinary menu, and <code>appraisalFloor_nonOverride_iff</code> proves the exact bridge: the policy respects refusal if and only if a passing estimate implies assent. <code>appraisalFloor_nonOverride</code> isolates three sufficient assumptions—a conservative estimate of the participant’s full appraisal, exclusion of a zero-appraisal tie, and reply calibration from positive appraisal to assent—and separate Lean counterexamples show that dropping any one while keeping the others reintroduces an override.</p>
+
+      <h2>2. K2 · Prior policy approval before roles are assigned</h2>
+      <p>The second experiment asks whether unanimous ex-ante approval of a public policy before roles are assigned closes the gap. Each person compares expected payoffs under <em>unconditional inclusion</em> versus a <em>reply-respecting</em> policy under a fixed role lottery. Both people can strictly prefer unconditional inclusion beforehand even though it overrides the participant’s explicit refusal once roles are realized. <a href="../../../src/korsgaard-constitutivism/experiments/02-prior-policy-approval.md">K2 record</a> · <a href="../../../src/korsgaard-constitutivism/experiments/K2PriorPolicyApproval.lean">Two-person Lean proofs</a> · <a href="../../../src/korsgaard-constitutivism/experiments/K2MultipleParticipants.lean">Multi-participant Lean proofs</a>.</p>
+      <ol>
+        <li><p><strong>Two people, shared or unequal role chances.</strong> Under equal chances, strict unanimity holds exactly when the proposer’s gain exceeds the participant’s loss (<code>g &gt; L</code>). With proposer probability <code>p</code> for A, strict unanimity holds on the open interval <code>L / (g + L) &lt; p &lt; g / (g + L)</code>. With person-specific gains and losses, a suitable lottery exists exactly when <code>g_A g_B &gt; L_A L_B</code>, which can hold even when one person’s own proposer gain is smaller than their participant loss.</p></li>
+        <li><p><strong>Multiple participants, bundled and individual inclusion.</strong> With one proposer and <code>N − 1</code> participants under bundled inclusion, a strictly unanimous lottery exists exactly when there are at least two refusers and <code>Σ_{i refusing} L_i / (g_i + L_i) &lt; 1</code>. Under individual inclusion—where the reply-respecting policy still includes assenting participants—the exact criterion is positive extra proposer gain <code>G_i &gt; 0</code> for every person and <code>Σ_i D_i / (G_i + D_i) &lt; 1</code>.</p></li>
+        <li><p><strong>Proposer-dependent losses and replies.</strong> Allowing each participant’s loss <code>D_ji</code> and reply to depend on who proposes couples the thresholds: a lottery <code>p</code> gives strict unanimity exactly when <code>p_i G_i &gt; Σ_{j ≠ i} p_j D_ji</code> for every person <code>i</code>.</p></li>
+      </ol>
+
+      <h2>3. Spectral-radius and component characterization</h2>
+      <p>When every extra proposer gain <code>G_i</code> is positive, define the nonnegative normalized loss matrix <code>M_ij = D_ji / G_i</code>, where directed edges <code>j → i</code> with <code>M_ij &gt; 0</code> run from proposer to affected participant. Strict unanimity becomes <code>Mp &lt; p</code>, and weak unanimity becomes <code>Mp ≤ p</code>. Decomposing the loss graph into strongly connected components (SCCs)—classified as <em>subcritical</em> when the principal block has spectral radius below one and <em>critical</em> when it equals one—yields a complete characterization across all spectral regimes. <a href="../../../src/korsgaard-constitutivism/experiments/K2SpectralRadius.lean">Spectral Lean proofs</a>.</p>
+
+      <table>
+        <caption>Complete characterization of the linear K2 model for positive extra proposer gains (<code>G_i &gt; 0</code>).</caption>
+        <thead>
+          <tr>
+            <th>Regime</th>
+            <th>Question</th>
+            <th>Exact Lean-verified condition</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ρ(M) &lt; 1</code></td>
+            <td>Strict unanimity</td>
+            <td>Always feasible (<code>someLottery_iff_spectralRadius_lt_one</code>).</td>
+          </tr>
+          <tr>
+            <td><code>ρ(M) = 1</code>, full support</td>
+            <td>Weak unanimity with a strict gain</td>
+            <td>No critical SCC has an incoming loss edge from another SCC, and at least one subcritical SCC exists (<code>someFullSupportWithGain_iff_criticalComponents</code>). One lottery then gives simultaneous gains to all subcritical SCCs and ties to all critical SCCs (<code>fullSupport_componentPayoffs_iff</code>).</td>
+          </tr>
+          <tr>
+            <td><code>ρ(M) = 1</code>, full support</td>
+            <td>Exact winner set <code>W</code></td>
+            <td>No critical SCC has an incoming loss edge, every person in <code>W</code> is subcritical, and <code>W</code> hits every subcritical source SCC—equivalently, critical vertices together with <code>W</code> reach every person (<code>someFullSupportExactWinners_iff</code>).</td>
+          </tr>
+          <tr>
+            <td><code>ρ(M) = 1</code>, full support</td>
+            <td>Prescribed gains <code>g ≥ 0</code> up to scale <code>c &gt; 0</code></td>
+            <td>Feasible iff the support <code>W = {i | 0 &lt; g_i}</code> is a feasible exact winner set (<code>someFullSupportScaledGains_iff_exactWinners</code>). A specific scale <code>c &gt; 0</code> is realized iff <code>c · total((I − M_SS)⁻¹ (g / G)) &lt; 1</code> (<code>fullSupport_exactScale_iff</code>).</td>
+          </tr>
+          <tr>
+            <td><code>ρ(M) &gt; 1</code>, full support</td>
+            <td>Weak unanimity</td>
+            <td>Impossible (<code>no_fullSupport_weak_of_radius_gt_one</code>).</td>
+          </tr>
+          <tr>
+            <td>Any <code>ρ(M)</code>, zeros allowed</td>
+            <td>Weak unanimity, exact winners <code>W ≠ ∅</code>, or scaled gains <code>g ≥ 0</code></td>
+            <td>A weak gain exists iff some nonempty closed block is subcritical (<code>someUnanimousWithGain_iff_closed_subcritical</code>). A nonempty winner set <code>W</code> or scaled gain vector <code>g</code> is realizable iff every vertex reachable from the winners along positive-loss edges lies in a subcritical SCC (<code>someWeakExactWinners_iff</code>, <code>someWeakScaledGains_iff</code>).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Concrete radius-one witness</h3>
+      <p>On the four-person profile <code>twoSubcriticalPeople</code>, A and B form a critical reciprocal pair while imposing losses on two distinct subcritical singleton components, C and D. Lean verifies that the equal lottery <code>(1/4, 1/4, 1/4, 1/4)</code> gives both C and D strict gains <code>(0, 0, 1/2, 1/2)</code>, the lottery <code>(3/10, 3/10, 3/10, 1/10)</code> isolates C alone with advantages <code>(0, 0, 3/5, 0)</code>, and <code>(3/11, 3/11, 3/11, 2/11)</code> realizes the prescribed <code>2:1</code> gain profile <code>(0, 0, 2, 1)</code> at scale <code>c = 3/11</code> with advantages <code>(0, 0, 6/11, 3/11)</code>.</p>
+
+      <h2>4. Check it in Lean</h2>
+      <p>From the workspace root with the pinned Lean 4.37.0 toolchain on <code>PATH</code>, run K1 and the standalone K2 files directly:</p>
+      <pre><code>k=src/korsgaard-constitutivism/experiments
+python3 "$k/01-reflective-agency.py"
+lake env lean "$k/K1ReflectiveAgency.lean"
+lake env lean "$k/K2PriorPolicyApproval.lean"
+lake env lean "$k/K2MultipleParticipants.lean"</code></pre>
+      <p>The spectral characterization in <code>K2SpectralRadius.lean</code> was checked against Mathlib <code>v4.37.0</code> (<code>b19a33db3379b26e9dd8e640ee93c4f0548fca0a</code>) using only the standard axioms <code>[propext, Classical.choice, Quot.sound]</code>. See the reproduction script at the bottom of the <a href="../../../src/korsgaard-constitutivism/experiments/02-prior-policy-approval.md">K2 record</a>.</p>
+
+      <footer>
+        <h2>Scope and relation to prior work</h2>
+        <p>Both experiments isolate what follows from specified operational and expected-payoff models: impulse-overriding reflective control in K1 and linear ex-ante unanimity under a fixed role lottery in K2. Neither settles whether Korsgaard’s fuller account of self-constitution supplies an independent premise that gives another person’s refusal direct authority. The spectral proofs formalize the radius-one Perron–Frobenius and Gelfand-radius machinery needed for the linear model.</p>
+        <p><a href="../../../src/korsgaard-constitutivism/README.md">Korsgaard thread index</a> · <a href="../../../src/korsgaard-constitutivism/literature-review.md">Literature review</a> · <a href="../../../src/korsgaard-constitutivism/experiments/01-reflective-agency-results.md">K1 results</a> · <a href="../../../src/korsgaard-constitutivism/experiments/02-prior-policy-approval.md">K2 record</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

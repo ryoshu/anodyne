@@ -4,19 +4,19 @@ Lean 4.37.0 proofs and empirical Python experiments investigating what must rema
 
 ## Repository layout
 
-- **`public/`** — Static HTML summaries with native MathML and no JavaScript or external CDN dependencies. Open [`public/index.html`](public/index.html) when browsing a checkout.
+- **`public/`** — Static HTML site for `anodynelabs.org` (zero JavaScript, zero external CDN dependencies, native MathML). Start at [`public/index.html`](public/index.html) or the research portfolio at [`public/research/index.html`](public/research/index.html).
 - **`src/`** — Reproducible Lean proofs, Python enumerations/simulations, literature reviews, and experiment records organized by research thread ([`src/README.md`](src/README.md), [`src/structural_foundations_research_map.md`](src/structural_foundations_research_map.md)).
 - **`scripts/verify-all.sh`** — Single-command verification script for the Lean libraries, standalone Lean proofs, and the original Python experiments.
 
-The five imported continual editing studies have independent Python environments and reproduction instructions in [src/README.md](src/README.md). Their portfolio summaries appear under Part 3 of the site.
+The five imported continual editing studies have independent Python environments and reproduction instructions in [src/README.md](src/README.md). Their portfolio summaries appear under Part 3 of the research index.
 
 ## Deploying the site
 
 ```sh
-python3 scripts/build-site.py
+python3 scripts/build-site.py --force
 ```
 
-Serve the generated `dist/` directory on any static host. The build includes the summaries, experiment sources, and replication instructions in their repository paths so links work on the deployed site. The imported result records increase the deployment size by roughly 225 MB. For subsequent builds, use a fresh output directory, for example `python3 scripts/build-site.py /tmp/anodyne-site`.
+Serve the generated `dist/` directory at the webroot of `anodynelabs.org` (`dist/index.html` → `/`, `dist/research/index.html` → `/research/`, `dist/src/...` → `/src/...`). The build flattens `public/` to the webroot and adjusts relative links to `src/` and `README.md` so every summary, source file, and replication record resolves cleanly on the deployed site. The imported result records increase the deployment size by roughly 225 MB. To write to a separate directory without replacing `dist/`, pass a path such as `python3 scripts/build-site.py /tmp/anodyne-site`.
 
 ## Replicating the experiments
 

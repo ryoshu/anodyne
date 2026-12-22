@@ -4,7 +4,7 @@ Which relationships and intervention effects persist across models, controls, an
 
 [Research map](../structural_foundations_research_map.md) · [Experiments](experiments/)
 
-- [Summary page (HTML)](../../public/platos-key/representational-geometry.html)
+- [Summary page (HTML)](../../public/research/platos-key/representational-geometry.html)
 - [Literature review](literature-review.md)
 - [PK1 · Reparameterization symmetries, coordinate artifacts, and causal invariants](experiments/01-coordinate-invariance.md)
 - [PK2 · Multi-seed alignment, shear controls, and nullspace-projected interventions](experiments/02-empirical-geometry.md)
