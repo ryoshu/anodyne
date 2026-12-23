@@ -36,13 +36,26 @@ REPORTS = {
 }
 
 
-def lean_cases(lean: str) -> dict:
+def load_a3():
     path = EXPERIMENTS / "05-ollama-proof-transfer.py"
     spec = importlib.util.spec_from_file_location("a3_proof_transfer", path)
     a3 = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(a3)
+    return a3
+
+
+def run_lean(lean: str, commands: list[str]) -> list[str]:
     source = (EXPERIMENTS / "A3ProofTransfer.lean").read_text()
-    commands = [source, """
+    proc = subprocess.run([lean, "-DwarningAsError=true", "--stdin"],
+                          input="\n".join([source, *commands]), text=True, capture_output=True)
+    if proc.returncode:
+        raise RuntimeError(proc.stdout + proc.stderr)
+    return proc.stdout.splitlines()
+
+
+def lean_cases(lean: str) -> dict:
+    a3 = load_a3()
+    commands = ["""
 def a3Report (premise target : KantTransfer.World → Bool) : String :=
   let indexed := KantTransfer.worlds.zipIdx
   let allowed := indexed.filter fun (w, _) => premise w
@@ -60,11 +73,7 @@ def a3Report (premise target : KantTransfer.World → Bool) : String :=
             cases[family][variant] = {
                 "description": description, "premise": fixed, "revised": revised, "target": target,
             }
-    proc = subprocess.run([lean, "-DwarningAsError=true", "--stdin"], input="\n".join(commands),
-                          text=True, capture_output=True)
-    if proc.returncode:
-        raise RuntimeError(proc.stdout + proc.stderr)
-    for line in proc.stdout.splitlines():
+    for line in run_lean(lean, commands):
         if line.startswith("CASE "):
             _, key, result = line.split(" ", 2)
             family, variant = key.split("/")
