@@ -1,6 +1,7 @@
 /.lake/
 /.toolchains/
 /dist/
+/notes/
 .DS_Store
 __pycache__/
 *.pyc
