@@ -85,12 +85,20 @@
       </tbody>
     </table>
 
+    <h2>Campaign 5 · Looped Language Model (<code>ByteDance/Ouro-2.6B</code>)</h2>
+    <p>On <code>Ouro-2.6B</code> (<code>2.67B</code> params, <code>48</code> shared layers × <code>1–4</code> recurrent loops, <code>inter = 5632</code>), loop depth alone separated reasoning/extraction from parametric trivia—and shared-weight recurrence tolerated <em>more</em> MLP pruning than same-sized dense models:</p>
+    <ul>
+      <li><strong>Loop depth (zero pruning):</strong> <code>2</code> loops already saturated <code>GA4</code> (<code>100.0%</code>) and <code>ARC-Easy</code> (<code>96.0%</code>) while leaving 66% of CounterFact unretrieved (<code>33.8%</code>); loops <code>3–4</code> mainly unlocked CounterFact recall (<code>82.5% → 98.8%</code>). Yet <code>A3</code> report-only verdicts stayed <strong><code>0/20</code></strong> at every loop depth (<code>1–4</code>).</li>
+      <li><strong>Smallest 100%-<code>GA4</code> core:</strong> At <code>4</code> loops, <code>50%</code> <code>a3_only</code> pruning (<strong><code>~1.84B</code> params</strong>) stripped 85% of CounterFact trivia (<code>15.0%</code>) while holding <strong><code>100.0%</code> <code>GA4</code></strong> (vs. <code>28.1%</code> random); <code>35%</code> <code>multiskill_50_50</code> (<strong><code>~2.09B</code> params</strong>) held <strong><code>100.0%</code> <code>GA4</code> + <code>88.9%</code> <code>ARC-Easy</code></strong>.</li>
+    </ul>
+
     <p>
       <a href="../../../src/platos-weight-space/cognitive-core-synthesis.md">Full synthesis</a> ·
       <a href="../../../src/cognitive-core-criteria.md">Criteria 1–5</a> ·
       <a href="../../../src/platos-weight-space/extraction_core_results.md">Campaign 2</a> ·
-      <a href="../../../src/platos-weight-space/fact_stripping_pruning.md">Campaign 3 (Dense pruning)</a> ·
-      <a href="../../../src/platos-weight-space/moe_expert_stripping.md">Campaign 4 (MoE pruning)</a> ·
+      <a href="../../../src/platos-weight-space/fact_stripping_pruning.md">Campaign 3 (Dense)</a> ·
+      <a href="../../../src/platos-weight-space/moe_expert_stripping.md">Campaign 4 (MoE)</a> ·
+      <a href="../../../src/platos-weight-space/looped_ouro_core.md">Campaign 5 (Looped)</a> ·
       <a href="../../../src/platos-weight-space/activation_patching.md">Stage 1</a> ·
       <a href="../../../src/platos-weight-space/contrastive_edit_probe.md">Stage 2</a> ·
       <a href="../../../src/platos-weight-space/lean_lofo.md">Lean LOFO</a> ·
