@@ -13,7 +13,7 @@ The working metaphor is an **attractor basin**. Different investigations may con
 >
 > **Corollary:** Which properties of cognition are intrinsic to the reasoning substrate, and which emerge only through its relationship with an external world?
 
-Sparked by Andrej Karpathy's comments on a *Cognitive Core*. The individual threads in this repository explore different faces of this boundary—from what a reasoning substrate can guarantee internally (derivability, consistency, invariance) to what requires external anchors, evidence, provenance, or verification.
+Sparked by Andrej Karpathy's comments on a *Cognitive Core*. The individual threads in this repository explore different faces of this boundary—from what a reasoning substrate can guarantee internally (derivability, consistency, invariance) to what requires external anchors, evidence, provenance, or verification. Falsifiable targets for reaching a cognitive core via Plato’s Key, ablation, and weight-space programming are defined in [`cognitive-core-criteria.md`](cognitive-core-criteria.md).
 
 ### The recurring question
 

@@ -8,7 +8,7 @@ Lean 4.37.0 proofs and empirical Python experiments investigating what must rema
 >
 > **Corollary:** Which properties of cognition are intrinsic to the reasoning substrate, and which emerge only through its relationship with an external world?
 
-Sparked by Andrej Karpathy's comments on a *Cognitive Core*. See [`src/structural_foundations_research_map.md`](src/structural_foundations_research_map.md) for how the individual threads relate to this framing.
+Sparked by Andrej Karpathy's comments on a *Cognitive Core*. See [`src/structural_foundations_research_map.md`](src/structural_foundations_research_map.md) for how the individual threads relate to this framing, and [`src/cognitive-core-criteria.md`](src/cognitive-core-criteria.md) for the falsifiable criteria for success.
 
 ## Repository layout
 

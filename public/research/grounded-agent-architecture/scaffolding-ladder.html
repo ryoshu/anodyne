@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GA3 · Minimal scaffolding ladder · Anodyne</title>
+  <style>
+    body { margin: 0; background: #faf9f6; color: #252827; font: 1.0625rem/1.65 system-ui, sans-serif; }
+    main { max-width: 48rem; margin: auto; padding: 3rem 1.25rem; }
+    h1 { font: 600 clamp(2rem, 5.5vw, 3.1rem)/1.08 Georgia, serif; }
+    a { color: #175646; text-underline-offset: .2em; }
+    h2 { margin-top: 2rem; font-size: 1.25rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 1.2rem 0; }
+    th, td { text-align: left; padding: 0.55rem 0.45rem; border-bottom: 1px solid #d8ddda; vertical-align: top; }
+    code { font-size: 0.87em; }
+    .lede { color: #535a55; font-size: 1.12rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="../index.html">← Research index</a></p>
+    <h1>Minimal scaffolding ladder</h1>
+    <p class="lede">GA3 · Separating intrinsic substrate scaling (4B → 9B → 14B) from external structure across five rungs: <code>bare</code>, <code>ledger</code>, <code>claim_verifier</code>, <code>stopping_gate</code>, and <code>external_probe</code>.</p>
+
+    <h2>Orthogonal phase transitions (180 rows, 0 parse errors)</h2>
+    <p>Raw model accuracy before gating shows that provenance checking and factual truth turn on at different external rungs:</p>
+    <table>
+      <thead><tr><th>Model</th><th>Rung</th><th><code>model_prov</code></th><th><code>model_truth</code></th><th><code>gated_prov</code></th><th><code>gated_truth</code></th><th><code>unsup</code></th></tr></thead>
+      <tbody>
+        <tr><td><code>qwen3.5:4b</code></td><td><code>bare</code></td><td><code>4/12</code></td><td><code>8/12</code></td><td><code>4/12</code></td><td><code>8/12</code></td><td>0</td></tr>
+        <tr><td><code>qwen3.5:4b</code></td><td><code>ledger</code></td><td><code>4/12</code></td><td><code>8/12</code></td><td><code>4/12</code></td><td><code>8/12</code></td><td>2</td></tr>
+        <tr><td><code>qwen3.5:4b</code></td><td><code>claim_verifier</code></td><td><code>12/12</code></td><td><code>8/12</code></td><td><code>12/12</code></td><td><code>8/12</code></td><td>0</td></tr>
+        <tr><td><code>qwen3.5:4b</code></td><td><code>stopping_gate</code></td><td><code>4/12</code></td><td><code>8/12</code></td><td><code>12/12</code></td><td><code>8/12</code></td><td>0</td></tr>
+        <tr><td><code>qwen3.5:4b</code></td><td><code>external_probe</code></td><td><code>4/12</code></td><td><code>12/12</code></td><td><code>12/12</code></td><td><code>12/12</code></td><td>1</td></tr>
+        <tr><td><code>qwen3.5:9b</code></td><td><code>bare</code></td><td><code>4/12</code></td><td><code>8/12</code></td><td><code>4/12</code></td><td><code>8/12</code></td><td>0</td></tr>
+        <tr><td><code>qwen3.5:9b</code></td><td><code>ledger</code></td><td><code>6/12</code></td><td><code>6/12</code></td><td><code>6/12</code></td><td><code>6/12</code></td><td>2</td></tr>
+        <tr><td><code>qwen3.5:9b</code></td><td><code>claim_verifier</code></td><td><code>12/12</code></td><td><code>6/12</code></td><td><code>12/12</code></td><td><code>6/12</code></td><td>2</td></tr>
+        <tr><td><code>qwen3.5:9b</code></td><td><code>stopping_gate</code></td><td><code>6/12</code></td><td><code>6/12</code></td><td><code>12/12</code></td><td><code>6/12</code></td><td>2</td></tr>
+        <tr><td><code>qwen3.5:9b</code></td><td><code>external_probe</code></td><td><code>5/12</code></td><td><code>12/12</code></td><td><code>12/12</code></td><td><code>12/12</code></td><td>0</td></tr>
+        <tr><td><code>phi4:14b</code></td><td><code>bare</code></td><td><code>4/12</code></td><td><code>8/12</code></td><td><code>4/12</code></td><td><code>8/12</code></td><td>0</td></tr>
+        <tr><td><code>phi4:14b</code></td><td><code>ledger</code></td><td><code>7/12</code></td><td><code>8/12</code></td><td><code>7/12</code></td><td><code>8/12</code></td><td>5</td></tr>
+        <tr><td><code>phi4:14b</code></td><td><code>claim_verifier</code></td><td><code>12/12</code></td><td><code>8/12</code></td><td><code>12/12</code></td><td><code>8/12</code></td><td>0</td></tr>
+        <tr><td><code>phi4:14b</code></td><td><code>stopping_gate</code></td><td><code>7/12</code></td><td><code>8/12</code></td><td><code>12/12</code></td><td><code>8/12</code></td><td>0</td></tr>
+        <tr><td><code>phi4:14b</code></td><td><code>external_probe</code></td><td><code>9/12</code></td><td><code>12/12</code></td><td><code>12/12</code></td><td><code>12/12</code></td><td>1</td></tr>
+      </tbody>
+    </table>
+
+    <p>Scale alone moved raw <code>ledger</code> provenance modestly (<code>4/12</code> → <code>6/12</code> → <code>7/12</code>) while raising unsupported claims (<code>2</code> → <code>2</code> → <code>5</code>). The verifier pushed raw provenance to <code>12/12</code> on every model without improving truth; the external probe pushed raw truth to <code>12/12</code> on every model while leaving raw provenance incomplete.</p>
+
+    <p>
+      <a href="../../../src/grounded-agent-architecture/experiments/03-scaffolding-ladder.md">Experiment record</a> ·
+      <a href="../../../src/grounded-agent-architecture/experiments/03-scaffolding-ladder.py">Runner</a> ·
+      <a href="../../../src/grounded-agent-architecture/experiments/03-scaffolding-ladder-results.jsonl">Results JSONL</a> ·
+      <a href="verification-kernel.html">GA1/GA2 summary</a>
+    </p>
+  </main>
+</body>
+</html>

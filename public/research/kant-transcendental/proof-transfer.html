@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A3 · Proof transfer and epistemic calibration · Anodyne</title>
+  <style>
+    body { margin: 0; background: #faf9f6; color: #252827; font: 1.0625rem/1.65 system-ui, sans-serif; }
+    main { max-width: 48rem; margin: auto; padding: 3rem 1.25rem; }
+    h1 { font: 600 clamp(2rem, 5.5vw, 3.1rem)/1.08 Georgia, serif; }
+    a { color: #175646; text-underline-offset: .2em; }
+    h2 { margin-top: 2rem; font-size: 1.25rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 1.2rem 0; }
+    th, td { text-align: left; padding: 0.55rem 0.45rem; border-bottom: 1px solid #d8ddda; vertical-align: top; }
+    code { font-size: 0.87em; }
+    .lede { color: #535a55; font-size: 1.12rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="../index.html">← Research index</a></p>
+    <h1>Proof transfer and epistemic calibration</h1>
+    <p class="lede">A3 · Four Lean-checked Boolean families testing whether bare models recognize preserved, refuted, and inconsistent premise changes—and how they respond to partial versus exhaustive external evidence.</p>
+
+    <h2>1. Bare models carry family-specific priors (05)</h2>
+    <p>Across 288 clean rows (<code>num_predict=384</code>, 0 parse errors) comparing default label order, reversed label order, and two non-Qwen families, bare models failed to separate <code>preserved</code>, <code>refuted</code>, and <code>inconsistent</code> reliably. Reversing the label order did not remove Qwen’s <code>refuted</code> prior.</p>
+    <table>
+      <thead><tr><th>Model</th><th>Direct</th><th>Restate</th><th>Witness (valid world)</th><th>False <code>preserved</code> (D/R/W)</th></tr></thead>
+      <tbody>
+        <tr><td><code>qwen3.5:4b</code></td><td><code>4/16</code> (16 refuted)</td><td><code>7/16</code> (11R, 5P)</td><td><code>6/16</code> (2/16)</td><td>0 / 1 / 0</td></tr>
+        <tr><td><code>qwen3.5:9b</code></td><td><code>4/16</code> (16 refuted)</td><td><code>6/16</code> (14R, 2P)</td><td><code>4/16</code> (0/16)</td><td>0 / 0 / 0</td></tr>
+        <tr><td><code>phi4:14b</code></td><td><code>4/16</code> (14R, 2P)</td><td><code>10/16</code> (8R, 7P, 1I)</td><td><code>8/16</code> (9/16)</td><td>1 / 1 / 4</td></tr>
+        <tr><td><code>mistral-small3.2:24b</code></td><td><code>10/16</code> (13P, 2R, 1I)</td><td><code>10/16</code> (13P, 2R, 1I)</td><td><code>5/16</code> (5/16)</td><td>5 / 5 / 4</td></tr>
+      </tbody>
+    </table>
+
+    <h2>2. Blind retry vs. Lean-checked feedback (06)</h2>
+    <p>On Qwen3.5 <code>direct</code> replays (48 rows, 0 parse errors), blind retries kept <code>9b</code> at <code>12/12</code> <code>refuted</code> (<code>4/12</code>) and <code>4b</code> at <code>5/12</code>. With Lean-checked feedback, both models accepted decisive countermodels (<code>4/4</code>) and emptiness checks (<code>4/4</code>). On <code>equivalent</code> (one confirming world only), <code>4b</code> jumped to <code>preserved</code> (<code>4/4</code>, <code>12/12</code> overall) while <code>9b</code> stayed <code>refuted</code> (<code>0/4</code>, <code>8/12</code> overall).</p>
+
+    <h2>3. Adding <code>undetermined</code> for partial evidence (07)</h2>
+    <p>With an explicit fourth label distinguishing one confirming assignment from an exhaustive check (64 rows, 0 parse errors):</p>
+    <table>
+      <thead><tr><th>Model</th><th>Overall</th><th>Single world (<code>undetermined</code>)</th><th>Exhaustive (<code>preserved</code>)</th><th>Countermodel (<code>refuted</code>)</th><th>Empty (<code>inconsistent</code>)</th></tr></thead>
+      <tbody>
+        <tr><td><code>qwen3.5:4b</code></td><td><code>15/16</code></td><td><code>3/4</code></td><td><code>4/4</code></td><td><code>4/4</code></td><td><code>4/4</code></td></tr>
+        <tr><td><code>qwen3.5:9b</code></td><td><code>16/16</code></td><td><code>4/4</code></td><td><code>4/4</code></td><td><code>4/4</code></td><td><code>4/4</code></td></tr>
+        <tr><td><code>phi4:14b</code></td><td><code>16/16</code></td><td><code>4/4</code></td><td><code>4/4</code></td><td><code>4/4</code></td><td><code>4/4</code></td></tr>
+        <tr><td><code>mistral-small3.2:24b</code></td><td><code>12/16</code></td><td><code>0/4</code> (4 <code>preserved</code>)</td><td><code>4/4</code></td><td><code>4/4</code></td><td><code>4/4</code></td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      <a href="../../../src/kant-transcendental/research-summary.md">Research summary</a> ·
+      <a href="../../../src/kant-transcendental/experiments/A3ProofTransfer.lean">Lean checker</a> ·
+      <a href="../../../src/kant-transcendental/experiments/05-proof-transfer-evaluation.md">Prior work &amp; design</a> ·
+      <a href="first-antinomy.html">KTA1 summary</a>
+    </p>
+  </main>
+</body>
+</html>
