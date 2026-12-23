@@ -63,6 +63,48 @@ def axiomRule (premises : List Bool) (p : Bool) : Prop :=
 theorem empty_rule_control : Derives (fun _ => False) axiomRule true := by
   exact .step [] ⟨rfl, rfl⟩ (by simp)
 
+abbrev FiniteRules := List (List Nat × Nat)
+
+def listedRule (rules : FiniteRules) (premises : List Nat) (conclusion : Nat) : Prop :=
+  (premises, conclusion) ∈ rules
+
+def forward (rules : FiniteRules) : Nat → List Nat → List Nat
+  | 0, roots => roots
+  | fuel + 1, roots =>
+    let known := forward rules fuel roots
+    known ++ rules.filterMap (fun (premises, conclusion) =>
+      if premises.all known.contains then some conclusion else none)
+
+theorem forward_sound (roots : List Nat) (rules : FiniteRules) (fuel : Nat) {p : Nat}
+    (hp : p ∈ forward rules fuel roots) :
+    Derives (· ∈ roots) (listedRule rules) p := by
+  induction fuel generalizing p with
+  | zero => exact .root hp
+  | succ fuel ih =>
+    simp only [forward, List.mem_append, List.mem_filterMap] at hp
+    rcases hp with known | ⟨⟨premises, conclusion⟩, inRules, hp⟩
+    · exact ih known
+    · split at hp
+      next allKnown =>
+        simp only [Option.some.injEq] at hp
+        subst p
+        exact .step premises inRules (fun q hq => ih
+          (List.contains_iff_mem.mp (List.all_eq_true.mp allKnown q hq)))
+      next => contradiction
+
+theorem closed_contains_derivation (roots closed : List Nat) (rules : FiniteRules)
+    (includeRoots : roots.all closed.contains = true)
+    (closedUnderRules : rules.all (fun (premises, conclusion) =>
+      !premises.all closed.contains || closed.contains conclusion) = true)
+    {p : Nat} (proof : Derives (· ∈ roots) (listedRule rules) p) : p ∈ closed := by
+  apply List.contains_iff_mem.mp
+  induction proof with
+  | root hp => exact List.all_eq_true.mp includeRoots _ hp
+  | step premises rule _ ih =>
+    have allKnown : premises.all closed.contains = true := List.all_eq_true.mpr ih
+    have stepOK := List.all_eq_true.mp closedUnderRules _ rule
+    simpa [allKnown] using stepOK
+
 #print axioms adding_derived_lemmas
 #print axioms reaches_root
 #print axioms ungrounded_cycle
