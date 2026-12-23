@@ -25,6 +25,8 @@ The 4B model improved by three labels. Ten of its 25 correct labels came with at
 
 The structured output improved performance on these reused cases. The run changes the instructions and the generated response together, so it does not establish that the reported trace caused the final judgment. [All prompts and responses](07-ollama-certificate-tracing-results.jsonl)
 
+The [deterministic replay](08-certificate-replay.md) checks where the model's proposed readings and certificate judgment can be verified independently.
+
 ## Reproduction
 
 ```sh

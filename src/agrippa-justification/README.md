@@ -8,6 +8,7 @@ Can repeated reasoning create new grounds for a claim? This study separates form
 4. The [record order follow-up](experiments/05-record-order-results.md) varies report order and distractor position independently.
 5. The [certificate format comparison](experiments/06-certificate-format.md) measures correct recognition of independence and false claims on wrong-pair controls.
 6. The [certificate tracing comparison](experiments/07-certificate-tracing.md) measures whether explicitly identifying both readings before judging improves accuracy.
+7. The [deterministic replay](experiments/08-certificate-replay.md) compares checking the proposed pair with verifying each report’s source trace.
 
 ## Lean reproduction
 
