@@ -65,12 +65,38 @@ out-of-domain structured extraction (**held-out `GA4`, 64 software-verification 
    directly by `s_a3` (`extraction_keep`) preserves the shared syntax + extraction core
    while naturally dropping trivia-only MLP channels.
 
+## Stress tests on the 65% `A3`-only core (`run_pruned_core_stresstest.py`)
+
+Testing where the 65% `A3`-only core breaks revealed that `65%` sits right on the knife-edge:
+
+- **Sparsity cliff (`GA4` policy / CounterFact):** `65%`: `100.0%` / `10.0%` → **`70%`**: `60.9%` / `8.8%` → `75%`: `56.2%` / `2.5%` → `80%`: `32.8%` / `0.0%` → `85%`: `10.9%` / `0.0%`.
+- **Stage 0 invariance on `GA4` at `65%`:** `permuted` scope `100.0%` (`71.9%` exact, `0` parse errors), `inverted` (`partial`) `90.6%` (`89.1%` exact, `0` parse errors), `adversarial` `92.2%` (`5` parse errors), `default` `82.8%` (`11` parse errors).
+- **Messy real-world CI/pytest logs (unseen 5-field JSON schema, 8 logs):** `0%` baseline hit `87.5%` exact (`95.0%` field acc, `100%` valid JSON), while `65%` `A3`-only dropped to **`12.5%`** (over-specialized to the 3-field schema at the cliff edge; at `50%` `A3`-only held **`62.5%` exact / `90.0%` field acc**).
+- **Absent-context abstention (40 held-out CF facts):** `0%` baseline already abstained `100.0%` (`0%` leak); `65%` slipped to `85.0%` (`5%` leak).
+
+## Multi-skill calibration & physical checkpoint export (`build_multiskill_core.py`)
+
+Mixing `50%` `A3` extraction + `50%` `ARC-Easy` **train** split (`multiskill_50_50`, zero overlap with `ARC-Easy` test and zero CounterFact trivia) rescued general reasoning while preserving fact stripping:
+
+| Arm | MLP pruned | Params | CounterFact (`80`) | `GA4` (`64`) | `ARC-Easy` test (`100`) | Messy CI (`8`, exact / field) |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline | `0%` | `7.62B` | `98.8%` | `100.0%` | `98.0%` | `87.5%` / `95.0%` |
+| `a3_only` | `50%` | `4.76B` | `11.2%` | `100.0%` | `52.5%` | `62.5%` / `90.0%` |
+| **`multiskill_50_50`** | **`50%`** | **`4.76B`** | **`8.8%`** | **`98.4%`** | **`80.8%`** | `50.0%` / `67.5%` |
+| `a3_only` | `65%` | `3.91B` | `10.0%` | `100.0%` | `37.4%` | `12.5%` / `12.5%` |
+| `multiskill_50_50` | `65%` | `3.91B` | `3.8%` | `100.0%` | `63.6%` | `12.5%` / `25.0%` |
+
+**Standalone physical export (`cache/qwen2.5-core-multiskill-50pct`, `intermediate_size = 9472`):** Physically slicing `gate_proj`, `up_proj`, and `down_proj` and reloading via standard `AutoModelForCausalLM.from_pretrained(...)` with **zero custom hooks** produced a **`4.76B` (`-37.5%` parameters)** checkpoint running at **`174.2 tok/s`** vs. `137.1 tok/s` baseline (**`1.27×` faster**), scoring **`98.4%`** on held-out OOD `GA4`, **`81.8%`** on held-out `ARC-Easy` test (`83.5%` of baseline, clearing Criterion 3's ≥80% target), and **`8.8%`** on held-out CounterFact trivia (**91% of memorized trivia stripped**).
+
 ## Reproduction
 
 ```sh
 cd src/platos-weight-space
 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTORCH_ENABLE_MPS_FALLBACK=1 PYTHONPATH=. .venv/bin/python -B scripts/run_fact_stripping_pruning.py
+HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTORCH_ENABLE_MPS_FALLBACK=1 PYTHONPATH=. .venv/bin/python -B scripts/run_pruned_core_stresstest.py
+HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTORCH_ENABLE_MPS_FALLBACK=1 PYTHONPATH=. .venv/bin/python -B scripts/build_multiskill_core.py --export-sparsity 0.50
 ```
 
-- [Runner](scripts/run_fact_stripping_pruning.py)
-- [Raw results](results/fact_stripping_pruning.json)
+- [Sweep runner](scripts/run_fact_stripping_pruning.py) · [Sweep JSON](results/fact_stripping_pruning.json)
+- [Stress test runner](scripts/run_pruned_core_stresstest.py) · [Stress test JSON](results/pruned_core_stresstest.json)
+- [Multi-skill & export runner](scripts/build_multiskill_core.py) · [Export JSON](results/multiskill_core.json)

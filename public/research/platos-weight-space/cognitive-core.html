@@ -68,9 +68,10 @@
         <tr><td><code>random</code></td><td><code>65%</code></td><td><code>0.0%</code></td><td><code>0.0%</code></td><td><code>28.3%</code></td></tr>
         <tr><td><strong><code>extraction_keep</code></strong></td><td><strong><code>35%</code></strong></td><td><strong><code>28.7%</code></strong></td><td><strong><code>100.0%</code></strong></td><td><code>74.8%</code></td></tr>
         <tr><td><strong><code>extraction_keep</code></strong></td><td><strong><code>65%</code></strong></td><td><strong><code>10.0%</code></strong></td><td><strong><code>100.0%</code></strong></td><td><code>37.4%</code></td></tr>
+        <tr><td><strong><code>multiskill_50_50</code> (sliced <code>4.76B</code>)</strong></td><td><strong><code>50%</code></strong></td><td><strong><code>8.8%</code></strong></td><td><strong><code>98.4%</code></strong></td><td><strong><code>81.8%</code></strong></td></tr>
       </tbody>
     </table>
-    <p>Keeping only the top 35% of MLP channels wiped out 90% of held-out factual trivia while preserving <code>100.0%</code> (<code>64/64</code>, <code>100%</code> valid JSON) out-of-domain extraction—confirming that a fact-stripped <em>structured subnetwork core</em> is extractable post-hoc even though it is not a 4D linear residual plug-in.</p>
+    <p>Stress-testing found the exact cliff at <code>65%</code> (dropping to <code>60.9%</code> at <code>70%</code> and <code>12.5%</code> on unseen 5-field messy CI logs). Calibrating on <code>50% A3 + 50% ARC-Easy train</code> at <code>50%</code> MLP pruning and physically slicing the MLP weights exported a standalone <strong><code>4.76B</code> (<code>-37.5%</code> params, <code>1.27×</code> faster at <code>174.2 tok/s</code>, zero hooks)</strong> HuggingFace checkpoint that wiped out 91% of CounterFact trivia while retaining <code>98.4%</code> on held-out <code>GA4</code> and <code>81.8%</code> on held-out <code>ARC-Easy</code> test.</p>
 
     <p>
       <a href="../../../src/platos-weight-space/cognitive-core-synthesis.md">Full synthesis</a> ·
