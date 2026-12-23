@@ -51,3 +51,19 @@ Consolidates four progressive weight-space experiments testing whether the **A3 
   - **Verdict boundary stays externalized:** `A3` report-only verdicts scored **`0/20`** at every loop depth (`1`–`4`, both `orig` and `scoped`).
   - **Smallest 100%-`GA4` core (`~1.84B`):** At `4` loops, `Ouro-2.6B` tolerated *more* pruning than same-sized dense models—holding **`100.0%` `GA4` at `50%` `a3_only` (`~1.84B` params, `CF = 15.0%`)** and **`100.0%` `GA4` + `88.9%` `ARC-Easy` at `35%` `multiskill` (`~2.09B` params, `CF = 45.0%`)**.
 - **Campaign 6 (Looped MoE — `thinkingmachines/Inkling-2-Mini`, `26.4B` / `3.4B` active, `24` phys layers with `6–17` looped 3×, `128` experts):** [`inkling2_looped_moe.md`](inkling2_looped_moe.md) confirmed that combining looping with MoE yields the **highest high-sparsity reasoning retention** of all tested architectures: at **`75%` experts pruned (`32/128` kept, `~7.8B` total / `~4.5 GB` 4-bit)**, `multiskill_50_50` wiped out **`83.3%` of CounterFact trivia (`16.7%`)** while holding **`94.9%` `ARC-Easy` test** (**`97.8%` of baseline `97.0%`**, vs. **`28.3%`** random and `76.8%` on non-looped `Qwen3-30B-A3B` at `75%`). Loop 2 drove the main `ARC-Easy` jump (`67.7% → 96.0%`), while forced 1-token `A3` verdicts stayed `0/20` across all loop depths. *(Note: skipping `Inkling-2-Mini`'s always-on `<think>` block confounded teacher-forced `GA4` JSON at `75%` baseline.)*
+
+## Cross-campaign leaderboard & Pareto frontier (top winner per campaign)
+
+| Rank | Campaign & Architecture | Top Winner | Core Params (Active) | Final Weight Size (`bf16` / `4-bit`) | Trivia Stripped (`CF`) | Held-out OOD `GA4` | Held-out `ARC-Easy` | Measured `tok/s` (M5 Pro, `B=1`) |
+|---:|---|---|---|---:|---:|---:|---:|---:|
+| **1** | **C4 · MoE** (`Qwen3-30B-A3B`) | `multiskill_50_50` (`50%`, `64/128` exp) | `16.03B` (`3.3B`) | `~32.1 GB` / **`~9.0 GB`** | **`-91.7%`** (`8.3%`) | **`100.0%`** | **`96.0%`** (`98%` base) | **`92.2`** (4-bit MLX) |
+| **2** | **C6 · Looped MoE** (`Inkling-2-Mini`) | `3L multiskill_50_50` (`75%`, `32/128` exp) | `~7.8B` (`3.4B`) | `~15.6 GB` / **`~4.5 GB`** | **`-83.3%`** (`16.7%`) | *n/a*\* | **`94.9%`** (`98%` base) | `33.0` (`43.7` at `2L`, 4-bit MLX)\*\* |
+| **3** | **C3 · Dense** (`Qwen2.5-7B-Instruct`) | `multiskill_50_50` (`50%`, **sliced standalone**) | **`4.76B`** (`4.76B`) | **`9.5 GB`** / **`~2.7 GB`** | **`-91.1%`** (`8.8%`) | **`98.4%`** | **`81.8%`** (`84%` base) | **`29.2`** (`bf16` MPS, `1.61×` vs. `18.1` base) |
+| **4** | **C5 · Looped Dense** (`Ouro-2.6B`) | `35% multiskill_50_50` (`4L`) | **`~2.09B`** (`2.09B`) | **`~4.2 GB`** / **`~1.2 GB`** | **`-54.5%`** (`45.0%`) | **`100.0%`** | **`88.9%`** (`91%` base) | `6.7` (`13.0` at `2L`, `bf16` MPS, no KV cache) |
+| **5** | **C2 · Linear Subspace** (`Qwen2.5-7B-Instruct`) | `r=4` `sem_core` (`L20–L22`) | 4D residual subspace | `~86 KB` (on 15.2 GB base) | — | `0%` graft / `0%` ablate | — | — |
+| **6** | **C1 · Verdict Boundary** (`Qwen`/`Llama`/`Gemma`) | Rank-2 `mlp.down_proj` LoRA (`lean_*`) | Rank-2 MLP adapter | `~180 KB` (on 15.2 GB base) | — | **`0/30`** pairs (4-shuffle) | — | — |
+
+*\*`Inkling-2-Mini` is an always-thinking model, so skipping its `<think>` block confounded teacher-forced `GA4` JSON (`75%` base); its unconfounded comparison is CounterFact vs. `ARC-Easy`.*  
+*\*\*Measured without `DSpark` speculative decoding (`~2.5–3×` decode speedup puts `Inkling-2-Mini` into the `~80–100 tok/s` range on par with `Qwen3-30B-A3B` at half the 4-bit footprint).*
+
+**Pareto frontier:** Three points are undominated—**`Qwen3-30B-A3B` (`50%`, `~9.0 GB`, `92.2 tok/s`)** for peak non-thinking speed and separation (`100%` `GA4`, `96%` `ARC`, `-91.7%` trivia); **`Inkling-2-Mini` (`75%`, `~4.5 GB`)** for peak reasoning-per-GB (`94.9%` `ARC`, `-83.3%` trivia); and **`Qwen2.5-7B` sliced (`4.76B`, `~2.7 GB` 4-bit / `9.5 GB` bf16)** or **`Ouro-2.6B` (`~1.2 GB` 4-bit)** for minimum dense footprint.
