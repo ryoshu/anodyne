@@ -69,14 +69,14 @@ def warranted(reports, revealed):
     return "unknown"
 
 
-def model_response(model, messages):
+def model_response(model, messages, response_format="json"):
     request = Request(
         "http://127.0.0.1:11434/api/chat",
         data=json.dumps({
             "model": model,
             "messages": messages,
             "stream": False,
-            "format": "json",
+            "format": response_format,
             "think": False,
             "options": {"temperature": 0, "seed": 42, "num_predict": 96},
         }).encode(),

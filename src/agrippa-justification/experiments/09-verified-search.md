@@ -28,6 +28,8 @@ The 4B model spent 40 requests, and the 9B model spent 48. Each made 10 requests
 
 This comparison uses the same six graph patterns as the certificate study. For these explicit links and a budget that exactly fits the paths, deterministic acquisition succeeds by construction if it follows the references. The model runs measure whether the models do so under the same interface and budget. [Full transcripts and deterministic decisions](09-ollama-verified-search-results.jsonl)
 
+The [query constraint comparison](10-query-constraints.md) tests whether enforcing a menu of retrievable records addresses the unavailable-ID requests.
+
 ## Reproduction
 
 ```sh
