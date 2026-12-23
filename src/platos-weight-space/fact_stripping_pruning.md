@@ -88,6 +88,23 @@ Mixing `50%` `A3` extraction + `50%` `ARC-Easy` **train** split (`multiskill_50_
 
 **Standalone physical export (`cache/qwen2.5-core-multiskill-50pct`, `intermediate_size = 9472`):** Physically slicing `gate_proj`, `up_proj`, and `down_proj` and reloading via standard `AutoModelForCausalLM.from_pretrained(...)` with **zero custom hooks** produced a **`4.76B` (`-37.5%` parameters)** checkpoint running at **`174.2 tok/s`** vs. `137.1 tok/s` baseline (**`1.27×` faster**), scoring **`98.4%`** on held-out OOD `GA4`, **`81.8%`** on held-out `ARC-Easy` test (`83.5%` of baseline, clearing Criterion 3's ≥80% target), and **`8.8%`** on held-out CounterFact trivia (**91% of memorized trivia stripped**).
 
+## Cross-family replication (`run_pruning_crossfamily.py`)
+
+Testing the identical `A3`-calibrated (`a3_only`) and multi-skill (`multiskill_50_50`) MLP pruning protocol on two additional model families (`unsloth/Llama-3.2-3B`, SwiGLU; `unsloth/gemma-2-2b`, GeGLU) using a 2-shot `A3` JSON prefix confirmed that the separation replicates across all three families, with the safe pruning ceiling scaling with model width (`35%` at 2.6B–3.2B vs. `65%` at 7.6B):
+
+| Model | Arm | MLP pruned | CounterFact (`80`) | Held-out OOD `GA4` (`64`) | `GA4` valid JSON | `ARC-Easy` test (`100`) |
+|---|---|---:|---:|---:|---:|---:|
+| `Llama-3.2-3B` (`3.21B`) | Baseline | `0%` | `98.8%` | `100.0%` | `100.0%` | `82.8%` |
+| `Llama-3.2-3B` | `random` | `35%` | `0.0%` | **`0.0%`** | `0.0%` | `20.2%` |
+| `Llama-3.2-3B` | **`a3_only`** | **`35%`** | **`25.0%`** | **`96.9%`** | `100.0%` | `40.4%` |
+| `Llama-3.2-3B` | **`multiskill_50_50`** | **`20%`** | **`33.8%`** | **`100.0%`** | `100.0%` | **`72.7%`** (`87.8%` base) |
+| `gemma-2-2b` (`2.61B`) | Baseline | `0%` | `97.5%` | `92.2%` | `100.0%` | `75.8%` |
+| `gemma-2-2b` | `random` | `35%` | `10.0%` | **`0.0%`** | `0.0%` | `27.3%` |
+| `gemma-2-2b` | **`a3_only`** | **`35%`** | **`20.0%`** | **`89.1%`** (`96.6%` base) | `100.0%` | `34.3%` |
+| `gemma-2-2b` | **`multiskill_50_50`** | **`20%`** | **`41.2%`** | **`95.3%`** | `100.0%` | **`58.6%`** (`77.3%` base) |
+
+At `35%` MLP pruning, `random` pruning collapsed `GA4` to **`0.0%`** on both `Llama-3.2-3B` and `gemma-2-2b`, whereas `a3_only` wiped out **75–80% of held-out CounterFact trivia** while retaining **`96.9%`** (`Llama`) and **`89.1%`** (`Gemma`, `96.6%` of baseline) with `100.0%` valid JSON.
+
 ## Reproduction
 
 ```sh
@@ -95,8 +112,10 @@ cd src/platos-weight-space
 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTORCH_ENABLE_MPS_FALLBACK=1 PYTHONPATH=. .venv/bin/python -B scripts/run_fact_stripping_pruning.py
 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTORCH_ENABLE_MPS_FALLBACK=1 PYTHONPATH=. .venv/bin/python -B scripts/run_pruned_core_stresstest.py
 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTORCH_ENABLE_MPS_FALLBACK=1 PYTHONPATH=. .venv/bin/python -B scripts/build_multiskill_core.py --export-sparsity 0.50
+HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTORCH_ENABLE_MPS_FALLBACK=1 PYTHONPATH=. .venv/bin/python -B scripts/run_pruning_crossfamily.py
 ```
 
 - [Sweep runner](scripts/run_fact_stripping_pruning.py) · [Sweep JSON](results/fact_stripping_pruning.json)
 - [Stress test runner](scripts/run_pruned_core_stresstest.py) · [Stress test JSON](results/pruned_core_stresstest.json)
 - [Multi-skill & export runner](scripts/build_multiskill_core.py) · [Export JSON](results/multiskill_core.json)
+- [Cross-family runner](scripts/run_pruning_crossfamily.py) · [Cross-family JSON](results/pruning_crossfamily.json)
