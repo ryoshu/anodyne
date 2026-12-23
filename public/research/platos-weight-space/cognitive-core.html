@@ -58,17 +58,30 @@
       <li><strong>Compact <code>r=4</code> core fails causal necessity &amp; grafting (Criteria 2–4):</strong> Ablating or grafting the A3-fitted <code>r=4</code> semantic subspace at <code>[20, 21, 22]</code> produces <strong><code>0.0%</code></strong> effect on held-out GA4, whereas the only causally decisive compact subspace (<code>L23–L25</code>: <code>50%</code> ablation drop, <code>100%</code> default graft) flips <code>0%</code> under polarity inversion—a surface <code>"true"</code>/<code>"false"</code> output dial. Even 100%-reliable extraction is distributed, not a compact low-rank circuit.</li>
     </ul>
 
+    <h2>Campaign 3 · Fact-stripping MLP pruning (positive Criterion 3 result)</h2>
+    <p>Pruning <code>20%–65%</code> of all SwiGLU MLP channels across all 28 layers of <code>Qwen2.5-7B-Instruct</code> using channel importance calibrated <em>only</em> on 52 Boolean <code>A3</code> prompts (<code>extraction_keep</code>) cleanly separated encyclopedic trivia from out-of-domain structured extraction (<code>GA4</code>, 64 software-verification reports):</p>
+    <table>
+      <thead><tr><th>Arm</th><th>MLP pruned</th><th>Held-out CounterFact</th><th>Held-out OOD <code>GA4</code></th><th><code>ARC-Easy</code></th></tr></thead>
+      <tbody>
+        <tr><td>Baseline</td><td><code>0%</code></td><td><code>98.8%</code></td><td><code>100.0%</code></td><td><code>98.0%</code></td></tr>
+        <tr><td><code>random</code></td><td><code>35%</code></td><td><code>27.5%</code></td><td><code>0.0%</code></td><td><code>64.6%</code></td></tr>
+        <tr><td><code>random</code></td><td><code>65%</code></td><td><code>0.0%</code></td><td><code>0.0%</code></td><td><code>28.3%</code></td></tr>
+        <tr><td><strong><code>extraction_keep</code></strong></td><td><strong><code>35%</code></strong></td><td><strong><code>28.7%</code></strong></td><td><strong><code>100.0%</code></strong></td><td><code>74.8%</code></td></tr>
+        <tr><td><strong><code>extraction_keep</code></strong></td><td><strong><code>65%</code></strong></td><td><strong><code>10.0%</code></strong></td><td><strong><code>100.0%</code></strong></td><td><code>37.4%</code></td></tr>
+      </tbody>
+    </table>
+    <p>Keeping only the top 35% of MLP channels wiped out 90% of held-out factual trivia while preserving <code>100.0%</code> (<code>64/64</code>, <code>100%</code> valid JSON) out-of-domain extraction—confirming that a fact-stripped <em>structured subnetwork core</em> is extractable post-hoc even though it is not a 4D linear residual plug-in.</p>
+
     <p>
       <a href="../../../src/platos-weight-space/cognitive-core-synthesis.md">Full synthesis</a> ·
       <a href="../../../src/cognitive-core-criteria.md">Criteria 1–5</a> ·
-      <a href="../../../src/platos-weight-space/extraction_core_results.md">Campaign 2 (extraction core)</a> ·
+      <a href="../../../src/platos-weight-space/extraction_core_results.md">Campaign 2</a> ·
+      <a href="../../../src/platos-weight-space/fact_stripping_pruning.md">Campaign 3 (MLP pruning)</a> ·
       <a href="../../../src/platos-weight-space/activation_patching.md">Stage 1</a> ·
       <a href="../../../src/platos-weight-space/contrastive_edit_probe.md">Stage 2</a> ·
       <a href="../../../src/platos-weight-space/lean_lofo.md">Lean LOFO</a> ·
-      <a href="../../../src/platos-weight-space/lean_order_augmentation.md">Order aug</a> ·
-      <a href="../../../src/platos-weight-space/lean_paired_training.md">Paired train</a> ·
-      <a href="../../../src/platos-weight-space/lean_pair_objective.md">Pair penalty</a> ·
-      <a href="../kant-transcendental/proof-transfer.html">Kant A3</a>
+      <a href="../kant-transcendental/proof-transfer.html">Kant A3</a> ·
+      <a href="../grounded-agent-architecture/code-coverage-transfer.html">GA4</a>
     </p>
   </main>
 </body>
