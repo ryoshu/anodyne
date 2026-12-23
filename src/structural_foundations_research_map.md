@@ -190,17 +190,18 @@ Keep proof statements, empirical measurements, and analogies separate. Put refer
 - A promising study spawns several branches: select the smallest falsifiable one and leave the rest in a backlog.
 - If a project does not connect to the other work, it is still allowed to succeed.
 
-## 5. Near-term experiment portfolio
+## 5. Experiment portfolio status
 
-| Thread | Next action | Priority |
+| Thread | Completed work | Status |
 |---|---|---|
-| Kant/Kroy | Individuality collapse, reverse-implication audit, exact finite-pattern closure characterization | Active |
-| Plato's Key / weight-space interventions | Continue independently chosen empirical controls, compositionality and side-effect evaluation | Active research thread |
-| Searle | Reassess the most promising constrained grounding question after digesting existing semantic and causal identifiability results | Separate thread; no forced extension |
-| Nietzsche | Write a narrow brief for one counterfactual model of recursive value revision and its failure cases when ready | Exploratory |
-| Kant (transcendental) | KTA1 finite evidence and temporal beginning completed | Exploratory |
-
-This prioritization reflects the current conversation and is not a commitment to execute every project.
+| Kant / Kroy | Refutation & repair of Kroy's equivalence, individuality collapse, forward-implication audit, finite-pattern closure, uniform witnesses (`Kant.lean`, `Audit.lean`) | Complete |
+| Kant (transcendental) | `KTA1`–`KTA4` formal baselines + `A3 05`–`13` proof transfer, epistemic calibration, behavioral dissection, and structured-JSON → deterministic policy handoff (`20/20` confirming pairs) | Complete |
+| Searle | Finite reference-identification (`T3`–`T5`), adaptive tree bounds, binary synchronization wiring (`Searle.lean`, `Audit.lean`) | Complete |
+| Nietzsche, Korsgaard, Parfit, Quine–Putnam, Wittgenstein, Hume | Standalone Lean 4.37.0 proofs and empirical/enumeration records across all six philosophical axes | Complete |
+| Agrippa | `A1Derivation.lean` + `02`–`12` recursive AI verification, certificate replay, stopping policy, and grounding series | Complete |
+| Plato’s Key & Holonomy | `PK1`–`PK2` (`GL(d)` dual-space invariance across 10 seeds) and `HS1`–`HS2` (discrete flatness + 6-room simulation) | Complete |
+| Grounded Agent Architecture | `GA1` Lean kernel, `GA2` 15k-step eval, `GA3` scaffolding ladder, `GA4` out-of-domain code-coverage transfer (`64/64`), and [Externalized Boundary Synthesis](grounded-agent-architecture/externalized-boundary-synthesis.md) | Complete |
+| Plato’s Weight Space & Continual Editing | Five continual-editing studies + Cognitive Core **Campaigns 1–6** ([synthesis](platos-weight-space/cognitive-core-synthesis.md)): verdict boundary (externalized), low-rank subspace (distributed), 3-family dense MLP pruning + sliced `4.76B` export, MoE `Qwen3-30B-A3B` (`92.2 tok/s`, `100%` GA4 / `96%` ARC / `-91.7%` trivia), Looped `Ouro-2.6B`, and Looped MoE `Inkling-2-Mini` (`94.9%` ARC at `75%` experts pruned) | Complete |
 
 ## 6. Selected anchors for later reading
 
