@@ -28,6 +28,8 @@ In the 9B orchard case, the pair check corrected the model’s false independenc
 
 Full traversal matched the reference labels on every replay. In these cases the input already contains an explicit source graph. The comparison leaves open how well a system can retrieve those records or turn less structured records into a correct graph.
 
+The [verified evidence search](09-verified-search.md) applies the check to records acquired under a request budget.
+
 ## Reproduction
 
 ```sh

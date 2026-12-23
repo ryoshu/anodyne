@@ -86,7 +86,8 @@ def model_response(model, messages):
         return json.load(response)["message"]["content"]
 
 
-def run_case(model, condition, name, claim, reports, records, available, expected):
+def run_case(model, condition, name, claim, reports, records, available, expected,
+             *, include_records=False):
     prompt = START.format(claim=claim, budget=BUDGET)
     prompt += f"\nReport references: {json.dumps(reports)}. Available records: {available}."
     messages = [{"role": "user", "content": prompt}]
@@ -129,7 +130,7 @@ def run_case(model, condition, name, claim, reports, records, available, expecte
         messages.append({"role": "user", "content": response})
 
     licensed = warranted(reports, revealed)
-    return {
+    result = {
         "model": model,
         "condition": condition,
         "case": name,
@@ -140,6 +141,9 @@ def run_case(model, condition, name, claim, reports, records, available, expecte
         "error": error,
         "transcript": messages,
     }
+    if include_records:
+        result["retrieved_records"] = revealed
+    return result
 
 
 def main():
