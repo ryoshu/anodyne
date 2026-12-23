@@ -208,7 +208,7 @@ The later threads in this map are hypotheses and research questions, not complet
 
 ## Agrippa · Justification and evidence
 
-The [Agrippa study](agrippa-justification/README.md) models finite derivations and the dependence of conclusions on supplied premises. The [LLM protocol](agrippa-justification/experiments/02-llm-protocol.md) is paused pending a future run.
+The [Agrippa study](agrippa-justification/README.md) models finite derivations and the dependence of conclusions on supplied premises. A [local LLM pilot](agrippa-justification/experiments/02-ollama-pilot.md) checked whether a model could classify shared, independent, and unknown sources. The full recursive verification study remains planned.
 
 ## Final principle
 

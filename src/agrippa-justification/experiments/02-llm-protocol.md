@@ -1,6 +1,6 @@
 # A2 · Recursive AI verification
 
-**Status: Paused.** This is a protocol. No LLM runs or results are available.
+**Status: Pilot complete.** The [local Ollama pilot](02-ollama-pilot.md) tested explicit source dependence and missing provenance. The full recursive verification study remains planned.
 
 ## Question and hypothesis
 

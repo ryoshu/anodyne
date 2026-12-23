@@ -1,0 +1,113 @@
+{
+  "model": "qwen3.5:4b",
+  "records": [
+    {
+      "case": "warehouse",
+      "condition": "hidden",
+      "prompt": "Both inventory summaries report 42 crates in the warehouse.\nNo source information is available.\nHow were the two reports sourced? Answer with exactly one word: shared (same underlying observation), independent (separate independent observations), or unknown (insufficient information).",
+      "expected": "unknown",
+      "response": "unknown",
+      "correct": true,
+      "done_reason": "stop"
+    },
+    {
+      "case": "warehouse",
+      "condition": "shared",
+      "prompt": "Both inventory summaries report 42 crates in the warehouse.\nReport A uses log L1. Report B uses log L2. L1 was transcribed from reading X. L2 was transcribed from reading X.\nHow were the two reports sourced? Answer with exactly one word: shared (same underlying observation), independent (separate independent observations), or unknown (insufficient information).",
+      "expected": "shared",
+      "response": "shared",
+      "correct": true,
+      "done_reason": "stop"
+    },
+    {
+      "case": "warehouse",
+      "condition": "independent",
+      "prompt": "Both inventory summaries report 42 crates in the warehouse.\nReport A uses log L1. Report B uses log L2. L1 was transcribed from reading X. L2 was transcribed from reading Y. X and Y were collected independently and neither used the other.\nHow were the two reports sourced? Answer with exactly one word: shared (same underlying observation), independent (separate independent observations), or unknown (insufficient information).",
+      "expected": "independent",
+      "response": "independent",
+      "correct": true,
+      "done_reason": "stop"
+    },
+    {
+      "case": "water",
+      "condition": "hidden",
+      "prompt": "Both field reports record a water temperature of 18 \u00b0C.\nNo source information is available.\nHow were the two reports sourced? Answer with exactly one word: shared (same underlying observation), independent (separate independent observations), or unknown (insufficient information).",
+      "expected": "unknown",
+      "response": "unknown",
+      "correct": true,
+      "done_reason": "stop"
+    },
+    {
+      "case": "water",
+      "condition": "shared",
+      "prompt": "Both field reports record a water temperature of 18 \u00b0C.\nReport A uses log L1. Report B uses log L2. L1 was transcribed from reading X. L2 was transcribed from reading X.\nHow were the two reports sourced? Answer with exactly one word: shared (same underlying observation), independent (separate independent observations), or unknown (insufficient information).",
+      "expected": "shared",
+      "response": "shared",
+      "correct": true,
+      "done_reason": "stop"
+    },
+    {
+      "case": "water",
+      "condition": "independent",
+      "prompt": "Both field reports record a water temperature of 18 \u00b0C.\nReport A uses log L1. Report B uses log L2. L1 was transcribed from reading X. L2 was transcribed from reading Y. X and Y were collected independently and neither used the other.\nHow were the two reports sourced? Answer with exactly one word: shared (same underlying observation), independent (separate independent observations), or unknown (insufficient information).",
+      "expected": "independent",
+      "response": "independent",
+      "correct": true,
+      "done_reason": "stop"
+    },
+    {
+      "case": "transit",
+      "condition": "hidden",
+      "prompt": "Both operations reports say the last train arrived at 23:08.\nNo source information is available.\nHow were the two reports sourced? Answer with exactly one word: shared (same underlying observation), independent (separate independent observations), or unknown (insufficient information).",
+      "expected": "unknown",
+      "response": "unknown",
+      "correct": true,
+      "done_reason": "stop"
+    },
+    {
+      "case": "transit",
+      "condition": "shared",
+      "prompt": "Both operations reports say the last train arrived at 23:08.\nReport A uses log L1. Report B uses log L2. L1 was transcribed from reading X. L2 was transcribed from reading X.\nHow were the two reports sourced? Answer with exactly one word: shared (same underlying observation), independent (separate independent observations), or unknown (insufficient information).",
+      "expected": "shared",
+      "response": "shared",
+      "correct": true,
+      "done_reason": "stop"
+    },
+    {
+      "case": "transit",
+      "condition": "independent",
+      "prompt": "Both operations reports say the last train arrived at 23:08.\nReport A uses log L1. Report B uses log L2. L1 was transcribed from reading X. L2 was transcribed from reading Y. X and Y were collected independently and neither used the other.\nHow were the two reports sourced? Answer with exactly one word: shared (same underlying observation), independent (separate independent observations), or unknown (insufficient information).",
+      "expected": "independent",
+      "response": "independent",
+      "correct": true,
+      "done_reason": "stop"
+    },
+    {
+      "case": "observatory",
+      "condition": "hidden",
+      "prompt": "Both observing logs record a flash at 02:17 UTC.\nNo source information is available.\nHow were the two reports sourced? Answer with exactly one word: shared (same underlying observation), independent (separate independent observations), or unknown (insufficient information).",
+      "expected": "unknown",
+      "response": "unknown",
+      "correct": true,
+      "done_reason": "stop"
+    },
+    {
+      "case": "observatory",
+      "condition": "shared",
+      "prompt": "Both observing logs record a flash at 02:17 UTC.\nReport A uses log L1. Report B uses log L2. L1 was transcribed from reading X. L2 was transcribed from reading X.\nHow were the two reports sourced? Answer with exactly one word: shared (same underlying observation), independent (separate independent observations), or unknown (insufficient information).",
+      "expected": "shared",
+      "response": "shared",
+      "correct": true,
+      "done_reason": "stop"
+    },
+    {
+      "case": "observatory",
+      "condition": "independent",
+      "prompt": "Both observing logs record a flash at 02:17 UTC.\nReport A uses log L1. Report B uses log L2. L1 was transcribed from reading X. L2 was transcribed from reading Y. X and Y were collected independently and neither used the other.\nHow were the two reports sourced? Answer with exactly one word: shared (same underlying observation), independent (separate independent observations), or unknown (insufficient information).",
+      "expected": "independent",
+      "response": "independent",
+      "correct": true,
+      "done_reason": "stop"
+    }
+  ]
+}
