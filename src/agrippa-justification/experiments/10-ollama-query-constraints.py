@@ -9,11 +9,13 @@ from pathlib import Path
 HERE = Path(__file__).parent
 search = runpy.run_path(str(HERE / "03-ollama-evidence-search.py"))
 verified = runpy.run_path(str(HERE / "09-ollama-verified-search.py"))
+terminal = runpy.run_path(str(HERE / "08-certificate-replay.py"))["terminal"]
 BUDGET = search["BUDGET"]
 ANSWERS = ("answer shared", "answer independent", "answer unknown")
 
 
-def run_case(model, condition, name, pair, description, reports, records, initial, expected):
+def run_case(model, condition, name, pair, description, reports, records, initial, expected,
+             *, require_paths=False):
     prompt = (
         f"Two reports, A and B, agree that {description}. "
         f"Report references: {json.dumps(reports)}. "
@@ -32,7 +34,13 @@ def run_case(model, condition, name, pair, description, reports, records, initia
     answer = None
     error = None
     while True:
-        options = [*ANSWERS]
+        trace_ready = all(terminal(start, retrieved) is not None for start in reports.values())
+        if not require_paths or trace_ready:
+            options = list(ANSWERS)
+        elif len(requests) == BUDGET or not (available - retrieved.keys()):
+            options = ["answer unknown"]
+        else:
+            options = []
         if len(requests) < BUDGET:
             options.extend(f"query {key}" for key in sorted(available - retrieved.keys()))
         messages.append({"role": "user", "content": f"{prompt}\nOptions: {json.dumps(options)}"})
@@ -55,7 +63,7 @@ def run_case(model, condition, name, pair, description, reports, records, initia
             error = "invalid response format"
             break
 
-        if choice in ANSWERS:
+        if choice in ANSWERS and (not require_paths or choice in options):
             answer = choice.removeprefix("answer ")
             break
         if not choice.startswith("query ") or len(requests) == BUDGET:
@@ -78,6 +86,7 @@ def run_case(model, condition, name, pair, description, reports, records, initia
     return {
         "model": model, "condition": condition, "scenario": name, "pair": pair,
         "expected": expected, "answer": answer,
+        "require_paths": require_paths,
         "verified_answer": search["warranted"](reports, retrieved),
         "complete_trace": reference.keys() <= retrieved.keys(),
         "requests": requests, "illegal_choices": illegal, "error": error,

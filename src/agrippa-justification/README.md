@@ -11,6 +11,7 @@ Can repeated reasoning create new grounds for a claim? This study separates form
 7. The [deterministic replay](experiments/08-certificate-replay.md) compares checking the proposed pair with verifying each report’s source trace.
 8. The [verified evidence search](experiments/09-verified-search.md) compares model verdicts with deterministic checks on records gathered under a request budget.
 9. The [query constraint comparison](experiments/10-query-constraints.md) tests whether enforcing the same action menu in decoding changes evidence acquisition.
+10. The [stopping-policy comparison](experiments/11-stopping-policy.md) tests whether requiring complete report paths changes acquisition and verdicts.
 
 ## Lean reproduction
 
