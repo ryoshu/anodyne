@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cognitive Core Campaign · Plato’s Weight Space · Anodyne</title>
+  <style>
+    body { margin: 0; background: #faf9f6; color: #252827; font: 1.0625rem/1.65 system-ui, sans-serif; }
+    main { max-width: 48rem; margin: auto; padding: 3rem 1.25rem; }
+    h1 { font: 600 clamp(2rem, 5.5vw, 3.1rem)/1.08 Georgia, serif; }
+    a { color: #175646; text-underline-offset: .2em; }
+    h2 { margin-top: 2rem; font-size: 1.25rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 1.2rem 0; }
+    th, td { text-align: left; padding: 0.55rem 0.45rem; border-bottom: 1px solid #d8ddda; vertical-align: top; }
+    code { font-size: 0.87em; }
+    .lede { color: #535a55; font-size: 1.12rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="../index.html">← Research index</a></p>
+    <h1>Reaching a Cognitive Core?</h1>
+    <p class="lede">Four progressive weight-space experiments testing whether the A3 epistemic boundary (<code>single_confirming → undetermined</code> vs. decisive <code>preserved</code>, <code>refuted</code>, <code>inconsistent</code>) can be isolated and edited inside frozen weights, scored against five falsifiable criteria.</p>
+
+    <h2>Stage 1 · Activation patching reveals mid-layer selectivity</h2>
+    <p>Sweeping all layers × {<code>attn</code>, <code>mlp</code>, <code>resid</code>} (246 sites across three families) showed why earlier multi-layer probes missed selectivity: massive late-layer global dials drowned out sharper mid-layer sites.</p>
+    <table>
+      <thead><tr><th>Model</th><th>Peak magnitude (blunt)</th><th><code>sel</code></th><th>Peak selectivity (mid-layer)</th><th><code>sel</code></th></tr></thead>
+      <tbody>
+        <tr><td><code>Qwen/Qwen2.5-7B</code></td><td><code>L27 resid</code> (<code>du_exh=+1.492</code>)</td><td><code>−0.070</code></td><td><code>L18 resid</code> (64% depth)</td><td><strong><code>+0.273</code></strong></td></tr>
+        <tr><td><code>unsloth/Llama-3.2-3B</code></td><td><code>L20 resid</code> (<code>du_exh=+0.766</code>)</td><td><code>+0.033</code></td><td><code>L13 resid</code> (46% depth)</td><td><strong><code>+0.156</code></strong></td></tr>
+        <tr><td><code>unsloth/gemma-2-2b</code></td><td><code>L21 attn</code> (<code>du_exh=−0.302</code>)</td><td><code>−0.005</code></td><td><code>L20 resid</code> (sign-flipped)</td><td><code>+0.036</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Stage 2 · Contrastive rank-2 LoRA with leave-one-family-out CV</h2>
+    <p>Editing Stage-1-localized <code>mlp.down_proj</code> layers with <code>unanchored</code> loss recreated the blunt dial (<code>1.00 / 0.00 / 0.00 / 0.00</code>) on every family. Four-regime <code>contrastive</code> edits generalized cleanly to held-out families, and unseen reversed-label-order transfer matched Stage 1’s mid-layer selectivity ordering:</p>
+    <table>
+      <thead><tr><th>Model</th><th>Layers</th><th>Held-out DEF (mean)</th><th>Unseen REV (mean)</th><th>Mean regs</th><th>Undo <code>maxΔ</code></th></tr></thead>
+      <tbody>
+        <tr><td><code>Qwen/Qwen2.5-7B</code></td><td><code>[18, 19]</code></td><td><strong><code>97.9%</code></strong></td><td><strong><code>77.1%</code></strong></td><td><code>0.25/21</code></td><td><code>0.156</code></td></tr>
+        <tr><td><code>unsloth/Llama-3.2-3B</code></td><td><code>[12, 13, 14]</code></td><td><strong><code>97.9%</code></strong></td><td><code>72.9%</code></td><td><code>1.00/33</code></td><td><code>0.125</code></td></tr>
+        <tr><td><code>unsloth/gemma-2-2b</code></td><td><code>[15, 20, 21]</code></td><td><strong><code>91.7%</code></strong></td><td><code>47.9%</code></td><td><code>0.75/27</code></td><td><code>0.125</code></td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      <a href="../../../src/platos-weight-space/cognitive-core-synthesis.md">Full synthesis</a> ·
+      <a href="../../../src/cognitive-core-criteria.md">Criteria 1–5</a> ·
+      <a href="../../../src/platos-weight-space/activation_patching.md">Stage 1</a> ·
+      <a href="../../../src/platos-weight-space/contrastive_edit_probe.md">Stage 2</a> ·
+      <a href="../../../src/platos-weight-space/core_prior_probe.md">Probe 1</a> ·
+      <a href="../../../src/platos-weight-space/selective_core_probe.md">Probe 2</a>
+    </p>
+  </main>
+</body>
+</html>
