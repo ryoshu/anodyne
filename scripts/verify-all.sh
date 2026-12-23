@@ -19,6 +19,7 @@ lake env lean src/kant-categorical-imperative/Audit.lean
 echo "==> Checking standalone Lean 4.37.0 proofs"
 STANDALONE_LEAN=(
   src/agrippa-justification/experiments/A1Derivation.lean
+  src/kant-transcendental/experiments/A3ProofTransfer.lean
   src/kant-transcendental/experiments/KTA1FiniteEvidence.lean
   src/kant-transcendental/experiments/KTA2Composition.lean
   src/kant-transcendental/experiments/KTA3Causality.lean
