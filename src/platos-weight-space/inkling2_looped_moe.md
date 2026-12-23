@@ -30,12 +30,9 @@ expert-level fact stripping from Campaign 4 (`Qwen3-30B-A3B`).
 | **`3L` `multiskill_50_50`** | **`75%` (`32`)** | **`16.7%`** | **`94.9%`** (`97.8%` base) | `32.8%` |
 | `2L` `multiskill_50_50` | `50%` (`64`) | `46.7%` | `89.9%` | `75.0%` |
 
-*\*Methodological caveat on `GA4` TF-JSON:* `Inkling-2-Mini` is an always-thinking
-reasoning model whose chat template expects a `<think>` trace before answering.
-Teacher-forcing `{"exhaustive":` directly after the assistant prompt skipped its thinking
-block and capped baseline `GA4` at `75.0%` (`scope = 50.0%`), making `GA4` noisy under
-pruning. The unconfounded signal here is **CounterFact (`100.0%` base) vs. `ARC-Easy`
-(`97.0%` base)**.
+*\*Methodological caveat & Experiment 14 native-thinking follow-up:* `Inkling-2-Mini` is an always-thinking reasoning model whose chat template expects a `<|content_thinking|>` trace before answering. Teacher-forcing `{"exhaustive":` directly after the assistant prompt skipped its thinking block and capped baseline `GA4` at `75.0%`. In [Kant A3 Experiment 14](../kant-transcendental/experiments/14-rl-thinking-a3-verdicts-results.md), letting `Inkling-2-Mini` generate with native thinking (`max_tokens=2048`) **resolved both questions**:
+- **Unpruned `0%` baseline:** **`GA4 = 93.8%` (`15/16` parsed and `15/15` exact)**, AND **`A3 orig_think = 48/48` (`16/16` partial, `4/4` order-invariant confirming pairs)** — making `Inkling-2-Mini` the first model in the entire project to break the unmodified A3 report-only partial-confirmation wall.
+- **`75%` `multiskill_50_50` pruned (`32/128` experts):** Generative `<|content_thinking|> + JSON` collapsed to **`GA4 = 25.0%` (`4/16` parsed, `4/4` exact)** even though 1-token `ARC-Easy` stayed at `94.9%`. Thus `75%` pruning preserves 1-token MCQ reasoning far better than multi-token generative reasoning + JSON emission.
 
 ## Interpretation
 

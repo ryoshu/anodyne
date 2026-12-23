@@ -49,7 +49,7 @@
       </tbody>
     </table>
 
-    <h2>4. Behavioral dissection &amp; external policy handoff (08–13)</h2>
+    <h2>4. Behavioral dissection, external policy handoff &amp; native RL thinking (08–14)</h2>
     <p>After strict Lean-enumerated weight-space stress tests scored <code>0/30</code> on matched coverage pairs across four unseen balanced label orders (<a href="../platos-weight-space/cognitive-core.html">Cognitive Core</a>), six unedited behavioral studies on <code>Qwen2.5-7B</code> (plus base <code>Llama-3.2-3B</code> and <code>gemma-2-2b</code> controls) isolated the failure and closed the handoff loop:</p>
     <ul>
       <li><strong>Formulas are not the cause (08):</strong> Report-only partial accuracy was already <code>0/384</code> (verdict-word) and <code>48/384</code> (A–D, all in one slot/format); adding formulas helped <code>37</code> presentations and broke <code>0</code>.</li>
@@ -57,6 +57,7 @@
       <li><strong>Extraction + deterministic policy handoff (11):</strong> Routing native-chat Instruct’s extracted fields to a deterministic rule passed <code>10/10</code> confirming pairs on <code>log</code> reports (<code>0/10</code> on <code>narrative</code>), while Qwen’s own fields-only verdicts scored <code>0/20</code> even on gold Boolean triples.</li>
       <li><strong>Readout, option-wording &amp; cross-family controls (12):</strong> Making the 16-assignment quantifier explicit in the answer options lifted <code>Qwen2.5-7B-Instruct</code> <em>gold-triple</em> 1-token accuracy to <code>4/4</code> <code>undetermined</code> and <code>4/4</code> <code>preserved</code>, yet <strong>report-only verdicts still scored <code>0/20</code> stable</strong> (<code>1tok</code>) and <code>0/10</code> under greedy generation. Base <code>Qwen2.5-7B</code>, <code>Llama-3.2-3B</code>, and <code>gemma-2-2b</code> all failed 1-token gold-triple stability (<code>0/4</code>–<code>1/4</code>).</li>
       <li><strong>Structured-JSON extraction → deterministic policy (13):</strong> Extracting all three Boolean fields in a single JSON pass (<code>0</code> parse errors) passed <strong><code>20/20</code> confirming pairs</strong> (<code>10/10</code> <code>log</code>, <code>10/10</code> <code>narrative</code>), <strong><code>26/26</code></strong> on <code>log</code>, and <code>47/52</code> overall with <code>0</code> false <code>preserved</code>. The same pattern transfers out-of-domain to <code>64/64</code> on software-verification reports in <a href="../grounded-agent-architecture/code-coverage-transfer.html">GA4</a>.</li>
+      <li><strong>Native RL thinking (14):</strong> On <code>Qwen3-30B-A3B-4bit</code>, enabling native <code>&lt;think&gt;</code> still scored <strong><code>0/16</code></strong> (<code>0/4</code> pairs) on original partial confirmation (rationalizing the fallacy inside <code>&lt;think&gt;</code>), though scope-conditioned options + <code>&lt;think&gt;</code> reached <code>48/48</code> (<code>4/4</code> pairs). By contrast, <strong><code>Inkling-2-Mini-OptiQ-4bit</code></strong> (looped MoE with native <code>&lt;|content_thinking|&gt;</code>) became the <strong>first model to break the unmodified <code>orig</code> wall</strong>, scoring <strong><code>48/48</code></strong> (<code>16/16</code> partial, <code>4/4</code> order-invariant confirming pairs).</li>
     </ul>
 
     <p>
@@ -68,6 +69,7 @@
       <a href="../../../src/kant-transcendental/experiments/11-evidence-handoff-results.md">11</a> ·
       <a href="../../../src/kant-transcendental/experiments/12-readout-and-family-controls-results.md">12</a> ·
       <a href="../../../src/kant-transcendental/experiments/13-structured-extraction-handoff-results.md">13</a> ·
+      <a href="../../../src/kant-transcendental/experiments/14-rl-thinking-a3-verdicts-results.md">14</a> ·
       <a href="../grounded-agent-architecture/code-coverage-transfer.html">GA4</a> ·
       <a href="../platos-weight-space/cognitive-core.html">Cognitive Core</a> ·
       <a href="first-antinomy.html">KTA1 summary</a>
