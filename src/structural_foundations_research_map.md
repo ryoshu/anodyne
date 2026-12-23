@@ -43,7 +43,7 @@ There are two distinct Kantian threads.
 
 **Experiments:** Verify the scope of the countermodels, test individuality collapse under unrestricted substitution, characterize local permission transport versus global invariance, and compare alternative semantics. Later, if justified, independently define universalizability and humanity/agency respect and establish conditional relationships.
 
-**Theoretical philosophy (exploratory):** Are there independently justifiable structural preconditions for coherent experience? Construct a finite analogue of synthesis and identity across experience; test whether locally consistent representations suffice for global coherence. A theorem must define the property independently of the invariant it purports to derive.
+**Theoretical philosophy (exploratory):** Are there independently justifiable structural preconditions for coherent experience? [KTA1](kant-transcendental/experiments/01-finite-evidence-results.md) studies whether finite observations identify a temporal beginning. Further models of synthesis and identity should define the property independently of the invariant they seek to derive.
 
 **Boundary:** The formalization of a Kantian argument is not a verification of Kant's moral or transcendental philosophy. Kroy's equivalence is about his formal reconstruction, not the full meaning of the categorical imperative.
 
@@ -190,7 +190,7 @@ Keep proof statements, empirical measurements, and analogies separate. Put refer
 | Plato's Key / weight-space interventions | Continue independently chosen empirical controls, compositionality and side-effect evaluation | Active research thread |
 | Searle | Reassess the most promising constrained grounding question after digesting existing semantic and causal identifiability results | Separate thread; no forced extension |
 | Nietzsche | Write a narrow brief for one counterfactual model of recursive value revision and its failure cases when ready | Exploratory |
-| Kant (transcendental), Korsgaard, Parfit, others | Retain as separate candidates; expand only when a concrete test emerges | Backlog |
+| Kant (transcendental) | KTA1 finite evidence and temporal beginning completed | Exploratory |
 
 This prioritization reflects the current conversation and is not a commitment to execute every project.
 
@@ -205,6 +205,10 @@ This prioritization reflects the current conversation and is not a commitment to
 - Prior thread-specific research briefs and current Kroy proof note.
 
 The later threads in this map are hypotheses and research questions, not completed literature reviews or claims of originality.
+
+## Agrippa · Justification and evidence
+
+The [Agrippa study](agrippa-justification/README.md) models finite derivations and the dependence of conclusions on supplied premises. The [LLM protocol](agrippa-justification/experiments/02-llm-protocol.md) is paused pending a future run.
 
 ## Final principle
 

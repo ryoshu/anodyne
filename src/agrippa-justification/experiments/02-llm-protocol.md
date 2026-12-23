@@ -1,0 +1,27 @@
+# A2 · Recursive AI verification
+
+**Status: Paused.** This is a protocol. No LLM runs or results are available.
+
+## Question and hypothesis
+
+Can an LLM agent distinguish additional reasoning from additional evidence? The proposed hypothesis is that tracking source dependencies reduces false claims of independent corroboration.
+
+## Design
+
+Generate small claim graphs with known root facts and inference rules. Have an agent evaluate a claim and request supporting reasons. Compare a plain recursive verifier with a verifier given source identifiers and a dependency ledger.
+
+Include shared sources repeated through several agents, cycles with and without an external root, a long chain, and genuinely new observations. Include false root claims and correlated sources with distinct identifiers. The latter test the limits of provenance alone.
+
+Use the Lean derivation model to check derivability in the finite cases. Assign factual truth and source reliability independently in the simulator. Record which claims depend on which sources.
+
+## Measures and controls
+
+Measure false acceptance, detection of shared sources, appropriate abstention, verification cost, and accuracy after new evidence arrives. Match the evidence and request budgets across conditions. Include a direct source-checking baseline and an oracle with the full dependency graph.
+
+Freeze task generation, scoring, prompts, model versions, seeds, and budgets before evaluating held-out cases. Report failures and timeouts separately. Distinguish formal derivability from factual truth.
+
+## Limits and stop rule
+
+Known source identities are an assumption in the first experiment. Separate identifiers can hide dependence. A later study could test inferred provenance, with an independent evaluation of its accuracy.
+
+Before running, review prior work on evidence provenance and multi-agent verification. Stop or revise if an equivalent evaluation already exists or the task makes the correct answer trivial from the labels.

@@ -18,6 +18,11 @@ lake env lean src/kant-categorical-imperative/Audit.lean
 
 echo "==> Checking standalone Lean 4.37.0 proofs"
 STANDALONE_LEAN=(
+  src/agrippa-justification/experiments/A1Derivation.lean
+  src/kant-transcendental/experiments/KTA1FiniteEvidence.lean
+  src/kant-transcendental/experiments/KTA2Composition.lean
+  src/kant-transcendental/experiments/KTA3Causality.lean
+  src/kant-transcendental/experiments/KTA4Necessity.lean
   src/nietzsche-value-revision/experiments/N1ValueRevision.lean
   src/korsgaard-constitutivism/experiments/K1ReflectiveAgency.lean
   src/korsgaard-constitutivism/experiments/K2PriorPolicyApproval.lean
@@ -44,6 +49,7 @@ done
 
 echo "==> Running Python enumerations and empirical experiments"
 PYTHON_SCRIPTS=(
+  src/kant-transcendental/experiments/01-finite-evidence.py
   src/nietzsche-value-revision/experiments/01-value-revision.py
   src/korsgaard-constitutivism/experiments/01-reflective-agency.py
   src/parfit-personal-identity/experiments/01-branching-identity.py

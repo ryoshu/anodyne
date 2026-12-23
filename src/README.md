@@ -9,6 +9,7 @@ Start with the [HTML portfolio summary](../public/research/index.html) or the [r
 
 ## Experiment folders
 
+- [Agrippa · Justification and evidence](agrippa-justification/README.md)
 - [Kant · Coherence and synthesis](kant-transcendental/README.md)
 - [Nietzsche · Value revision](nietzsche-value-revision/README.md)
 - [Korsgaard · Constitutivism](korsgaard-constitutivism/README.md)
