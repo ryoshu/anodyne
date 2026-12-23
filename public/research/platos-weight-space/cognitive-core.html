@@ -73,11 +73,24 @@
     </table>
     <p>Stress-testing found the exact cliff at <code>65%</code> (dropping to <code>60.9%</code> at <code>70%</code> and <code>12.5%</code> on unseen 5-field messy CI logs). Calibrating on <code>50% A3 + 50% ARC-Easy train</code> at <code>50%</code> MLP pruning and physically slicing the MLP weights exported a standalone <strong><code>4.76B</code> (<code>-37.5%</code> params, <code>1.27×</code> faster at <code>174.2 tok/s</code>, zero hooks)</strong> HuggingFace checkpoint that wiped out 91% of CounterFact trivia while retaining <code>98.4%</code> on held-out <code>GA4</code> and <code>81.8%</code> on held-out <code>ARC-Easy</code> test. The same separation replicated on <code>Llama-3.2-3B</code> (<code>35%</code> <code>a3_only</code>: <code>CF 25.0%</code>, <code>GA4 96.9%</code> vs. <code>0.0%</code> random; <code>20%</code> multi-skill: <code>GA4 100.0%</code>, <code>ARC 72.7%</code>) and <code>gemma-2-2b</code> (<code>35%</code> <code>a3_only</code>: <code>CF 20.0%</code>, <code>GA4 89.1%</code> vs. <code>0.0%</code> random).</p>
 
+    <h2>Campaign 4 · MoE expert-level fact stripping (<code>Qwen3-30B-A3B</code>)</h2>
+    <p>Pruning routed experts by router activation mass on <code>Qwen3-30B-A3B-4bit</code> (<code>48</code> layers × <code>128</code> experts/layer, <code>top-8</code>) separated encyclopedic trivia from reasoning and extraction even more cleanly than dense MLP slicing:</p>
+    <table>
+      <thead><tr><th>Arm</th><th>Experts pruned (kept / 128)</th><th>CounterFact (<code>60</code>)</th><th>Held-out OOD <code>GA4</code> (<code>64</code>)</th><th><code>ARC-Easy</code> test (<code>100</code>)</th></tr></thead>
+      <tbody>
+        <tr><td>Baseline</td><td><code>0%</code> (<code>128</code>)</td><td><code>100.0%</code></td><td><code>100.0%</code></td><td><code>98.0%</code></td></tr>
+        <tr><td><code>random</code></td><td><code>50%</code> (<code>64</code>)</td><td><code>11.7%</code></td><td><code>0.0%</code></td><td><code>44.4%</code></td></tr>
+        <tr><td><strong><code>multiskill_50_50</code></strong></td><td><strong><code>50%</code> (<code>64</code>)</strong></td><td><strong><code>8.3%</code></strong></td><td><strong><code>100.0%</code></strong></td><td><strong><code>96.0%</code></strong></td></tr>
+        <tr><td><strong><code>a3_only</code></strong></td><td><strong><code>75%</code> (<code>32</code>)</strong></td><td><strong><code>0.0%</code></strong></td><td><strong><code>98.4%</code></strong></td><td><code>37.4%</code></td></tr>
+      </tbody>
+    </table>
+
     <p>
       <a href="../../../src/platos-weight-space/cognitive-core-synthesis.md">Full synthesis</a> ·
       <a href="../../../src/cognitive-core-criteria.md">Criteria 1–5</a> ·
       <a href="../../../src/platos-weight-space/extraction_core_results.md">Campaign 2</a> ·
-      <a href="../../../src/platos-weight-space/fact_stripping_pruning.md">Campaign 3 (MLP pruning)</a> ·
+      <a href="../../../src/platos-weight-space/fact_stripping_pruning.md">Campaign 3 (Dense pruning)</a> ·
+      <a href="../../../src/platos-weight-space/moe_expert_stripping.md">Campaign 4 (MoE pruning)</a> ·
       <a href="../../../src/platos-weight-space/activation_patching.md">Stage 1</a> ·
       <a href="../../../src/platos-weight-space/contrastive_edit_probe.md">Stage 2</a> ·
       <a href="../../../src/platos-weight-space/lean_lofo.md">Lean LOFO</a> ·

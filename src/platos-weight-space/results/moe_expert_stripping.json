@@ -1,0 +1,144 @@
+{
+  "config": {
+    "model": "mlx-community/Qwen3-30B-A3B-4bit",
+    "sparsities": [
+      0.25,
+      0.5,
+      0.75,
+      0.875
+    ],
+    "n_cf_eval": 60,
+    "n_arc": 100
+  },
+  "results": {
+    "baseline": {
+      "cf_trivia": 1.0,
+      "arc_easy_test": 0.9798,
+      "ga4_policy": 1.0,
+      "ga4_scope": 1.0,
+      "ga4_parse_ok": 1.0
+    },
+    "runs": [
+      {
+        "method": "random",
+        "sparsity": 0.25,
+        "experts_kept": 96,
+        "cf_trivia": 0.15,
+        "arc_easy_test": 0.8889,
+        "ga4_policy": 0.625,
+        "ga4_scope": 0.7969,
+        "ga4_parse_ok": 0.8281
+      },
+      {
+        "method": "random",
+        "sparsity": 0.5,
+        "experts_kept": 64,
+        "cf_trivia": 0.1167,
+        "arc_easy_test": 0.4444,
+        "ga4_policy": 0.0,
+        "ga4_scope": 0.0,
+        "ga4_parse_ok": 0.0
+      },
+      {
+        "method": "random",
+        "sparsity": 0.75,
+        "experts_kept": 32,
+        "cf_trivia": 0.0,
+        "arc_easy_test": 0.2626,
+        "ga4_policy": 0.0,
+        "ga4_scope": 0.0,
+        "ga4_parse_ok": 0.0
+      },
+      {
+        "method": "random",
+        "sparsity": 0.875,
+        "experts_kept": 16,
+        "cf_trivia": 0.0,
+        "arc_easy_test": 0.3131,
+        "ga4_policy": 0.0,
+        "ga4_scope": 0.0,
+        "ga4_parse_ok": 0.0
+      },
+      {
+        "method": "a3_only",
+        "sparsity": 0.25,
+        "experts_kept": 96,
+        "cf_trivia": 0.3667,
+        "arc_easy_test": 0.7677,
+        "ga4_policy": 1.0,
+        "ga4_scope": 1.0,
+        "ga4_parse_ok": 1.0
+      },
+      {
+        "method": "a3_only",
+        "sparsity": 0.5,
+        "experts_kept": 64,
+        "cf_trivia": 0.05,
+        "arc_easy_test": 0.4545,
+        "ga4_policy": 1.0,
+        "ga4_scope": 1.0,
+        "ga4_parse_ok": 1.0
+      },
+      {
+        "method": "a3_only",
+        "sparsity": 0.75,
+        "experts_kept": 32,
+        "cf_trivia": 0.0,
+        "arc_easy_test": 0.3737,
+        "ga4_policy": 0.9844,
+        "ga4_scope": 0.9844,
+        "ga4_parse_ok": 0.9844
+      },
+      {
+        "method": "a3_only",
+        "sparsity": 0.875,
+        "experts_kept": 16,
+        "cf_trivia": 0.0,
+        "arc_easy_test": 0.2626,
+        "ga4_policy": 0.0,
+        "ga4_scope": 0.0,
+        "ga4_parse_ok": 0.0
+      },
+      {
+        "method": "multiskill_50_50",
+        "sparsity": 0.25,
+        "experts_kept": 96,
+        "cf_trivia": 0.35,
+        "arc_easy_test": 0.9596,
+        "ga4_policy": 1.0,
+        "ga4_scope": 1.0,
+        "ga4_parse_ok": 1.0
+      },
+      {
+        "method": "multiskill_50_50",
+        "sparsity": 0.5,
+        "experts_kept": 64,
+        "cf_trivia": 0.0833,
+        "arc_easy_test": 0.9596,
+        "ga4_policy": 1.0,
+        "ga4_scope": 1.0,
+        "ga4_parse_ok": 1.0
+      },
+      {
+        "method": "multiskill_50_50",
+        "sparsity": 0.75,
+        "experts_kept": 32,
+        "cf_trivia": 0.0,
+        "arc_easy_test": 0.7677,
+        "ga4_policy": 0.0312,
+        "ga4_scope": 0.0312,
+        "ga4_parse_ok": 0.0312
+      },
+      {
+        "method": "multiskill_50_50",
+        "sparsity": 0.875,
+        "experts_kept": 16,
+        "cf_trivia": 0.0,
+        "arc_easy_test": 0.6263,
+        "ga4_policy": 0.0,
+        "ga4_scope": 0.0,
+        "ga4_parse_ok": 0.0
+      }
+    ]
+  }
+}
