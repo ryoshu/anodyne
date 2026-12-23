@@ -39,6 +39,6 @@ Consolidates four progressive weight-space experiments testing whether the **A3 
 
 ## Limitations & open follow-ups
 
-- All 4 Boolean families share a compact symbolic structure; testing on **unseen prompt syntax / natural-language word problems** is the next anti-overfitting gate.
-- `unseen REV` transfer wasn't trained on mixed label orders; adding label-order augmentation to Stage 2 would test whether `REV` jumps to `~95%+` while staying `r=2`.
+- All 4 Boolean families share a compact symbolic structure; out-of-domain transfer to software-verification reports is tested in [`GA4`](../grounded-agent-architecture/experiments/04-code-coverage-transfer.md) (`64/64` via structured JSON → deterministic policy).
 - Regression checks used `21–33` baseline-recalled CounterFact facts per model; larger `ARC-Easy` / `ZsRE` sweeps are worth running before claiming broad retention.
+- **Campaign 2 (positive-side intrinsic core test — completed):** [`extraction_core_results.md`](extraction_core_results.md) ran Criteria 1–4 on **structured scope extraction** (`A3` ↔ `GA4`) in `Qwen2.5-7B-Instruct`. Behaviorally, extraction was **100.0% (`464/464`)** across default, permuted keys, polarity inversion (`partial`), and adversarial distractors, with a real cross-domain semantic readout at `L20–L22` (`cos_sem = +0.610`). However, ablating or grafting that `r=4` semantic subspace produced **`0.0%`** effect on held-out `GA4`, while the only causally decisive compact subspace (`L23–L25`, `50%` ablation drop, `100%` default graft) proved to be a surface `"true"`/`"false"` dial (`0%` polarity-consistent flip). **Takeaway:** even a 100%-reliable intrinsic competence behaves as a *distributed* computation rather than a compact, isolable low-rank circuit.

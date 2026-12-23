@@ -51,9 +51,17 @@
       <li><strong>Matched coverage pairs:</strong> Across 30 rendered pairs (same witness and counts, differing only in partial vs. exhaustive coverage), <strong>every arm scored <code>0/30</code></strong> across all four unseen shuffles—under default CE, mixed-order CE, paired-data CE, and an explicit weaker-verdict margin penalty.</li>
     </ul>
 
+    <h2>Campaign 2 · Structured fact extraction (positive-side intrinsic core test)</h2>
+    <p>Testing a capability <code>Qwen2.5-7B-Instruct</code> already performs at <strong>100.0% (<code>464/464</code>)</strong> across two domains (A3 Boolean + GA4 code verification), key permutations, polarity inversions (<code>exhaustive ↔ partial</code>), and adversarial distractors:</p>
+    <ul>
+      <li><strong>Linear readout exists (Criterion 1):</strong> A 2×2 polarity-balanced decomposition isolates a cross-domain semantic scope readout at <code>L20–L22</code> (<code>cos_sem = +0.594</code> to <code>+0.610</code>), distinct from the late <code>L23–L25</code> boolean output subspace (<code>cos_out = +0.934</code>).</li>
+      <li><strong>Compact <code>r=4</code> core fails causal necessity &amp; grafting (Criteria 2–4):</strong> Ablating or grafting the A3-fitted <code>r=4</code> semantic subspace at <code>[20, 21, 22]</code> produces <strong><code>0.0%</code></strong> effect on held-out GA4, whereas the only causally decisive compact subspace (<code>L23–L25</code>: <code>50%</code> ablation drop, <code>100%</code> default graft) flips <code>0%</code> under polarity inversion—a surface <code>"true"</code>/<code>"false"</code> output dial. Even 100%-reliable extraction is distributed, not a compact low-rank circuit.</li>
+    </ul>
+
     <p>
       <a href="../../../src/platos-weight-space/cognitive-core-synthesis.md">Full synthesis</a> ·
       <a href="../../../src/cognitive-core-criteria.md">Criteria 1–5</a> ·
+      <a href="../../../src/platos-weight-space/extraction_core_results.md">Campaign 2 (extraction core)</a> ·
       <a href="../../../src/platos-weight-space/activation_patching.md">Stage 1</a> ·
       <a href="../../../src/platos-weight-space/contrastive_edit_probe.md">Stage 2</a> ·
       <a href="../../../src/platos-weight-space/lean_lofo.md">Lean LOFO</a> ·
