@@ -80,7 +80,7 @@ def main():
         )
     ]
     src_extensions = {
-        ".md", ".lean", ".py", ".json", ".csv", ".sha256", ".toml",
+        ".md", ".lean", ".py", ".json", ".jsonl", ".csv", ".sha256", ".toml",
         ".lock", ".tex", ".bib", ".pdf", ".png", ".sh",
     }
     src_files = [

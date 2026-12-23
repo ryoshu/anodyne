@@ -1,6 +1,6 @@
 # A2 · Recursive AI verification
 
-**Status: Pilot complete.** The [local Ollama pilot](02-ollama-pilot.md) tested explicit source dependence and missing provenance. The full recursive verification study remains planned.
+**Status: Pilot and bounded follow-up complete.** The [local Ollama pilot](02-ollama-pilot.md) tested explicit source dependence and missing provenance. The [bounded follow-up](03-evidence-search.md) let the model request records and compared judgments with and without a source ledger. The full recursive verification study remains planned.
 
 ## Question and hypothesis
 
