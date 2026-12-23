@@ -1,6 +1,6 @@
 # A2 · Recursive AI verification
 
-**Status: Five local runs complete.** The [pilot](02-ollama-pilot.md) tested explicit source dependence, the [bounded search](03-evidence-search.md) let the model request records, the [fixed evidence comparison](04-fixed-evidence.md) tested recap format, the [record order follow-up](05-record-order-results.md) varied report order and distractor position, and the [certificate comparison](06-certificate-format.md) tested how independence was expressed. The full recursive verification study remains planned.
+**Status: Six local runs complete.** The [pilot](02-ollama-pilot.md) tested explicit source dependence, the [bounded search](03-evidence-search.md) let the model request records, the [fixed evidence comparison](04-fixed-evidence.md) tested recap format, the [record order follow-up](05-record-order-results.md) varied report order and distractor position, and the [certificate comparison](06-certificate-format.md) tested how independence was expressed. The [tracing comparison](07-certificate-tracing.md) asked both models to name the readings and check whether a certificate covered that pair. The full recursive verification study remains planned.
 
 ## Question and hypothesis
 

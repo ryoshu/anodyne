@@ -7,6 +7,7 @@ Can repeated reasoning create new grounds for a claim? This study separates form
 3. [A2 · Recursive AI verification](experiments/02-llm-protocol.md) includes a [local Ollama pilot](experiments/02-ollama-pilot.md), [bounded evidence search](experiments/03-evidence-search.md), and a [fixed evidence comparison](experiments/04-fixed-evidence.md).
 4. The [record order follow-up](experiments/05-record-order-results.md) varies report order and distractor position independently.
 5. The [certificate format comparison](experiments/06-certificate-format.md) measures correct recognition of independence and false claims on wrong-pair controls.
+6. The [certificate tracing comparison](experiments/07-certificate-tracing.md) measures whether explicitly identifying both readings before judging improves accuracy.
 
 ## Lean reproduction
 

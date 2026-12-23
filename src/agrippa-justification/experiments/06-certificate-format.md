@@ -35,6 +35,8 @@ The local `qwen3.5:9b` run used the same 36 prompts and decoding settings as the
 
 The 9B model answered `independent` on every prompt across all three certificate formats. The additional correct answers on valid cases therefore came with false independence claims on every wrong-pair control. This demonstrates a failure to distinguish the two conditions in this run. The comparison uses one response per prompt on six scenarios with a shared graph pattern. [9B raw prompts and responses](06-ollama-certificate-results-qwen9b.jsonl)
 
+The [certificate tracing comparison](07-certificate-tracing.md) replays these prompts with explicit reading IDs and a check for a certificate that covers the pair.
+
 ## Reproduction
 
 With the local Ollama server running, run from the repo root.
