@@ -1,8 +1,10 @@
 # A2 · Recursive AI verification
 
-**Status: Six local runs complete.** The [pilot](02-ollama-pilot.md) tested explicit source dependence, the [bounded search](03-evidence-search.md) let the model request records, the [fixed evidence comparison](04-fixed-evidence.md) tested recap format, the [record order follow-up](05-record-order-results.md) varied report order and distractor position, and the [certificate comparison](06-certificate-format.md) tested how independence was expressed. The [tracing comparison](07-certificate-tracing.md) asked both models to name the readings and check whether a certificate covered that pair. The full recursive verification study remains planned.
+**Status: Documented experiment series complete.** The [pilot](02-ollama-pilot.md) tested explicit source dependence, the [bounded search](03-evidence-search.md) let the model request records, the [fixed evidence comparison](04-fixed-evidence.md) tested recap format, the [record order follow-up](05-record-order-results.md) varied report order and distractor position, and the [certificate comparison](06-certificate-format.md) tested how independence was expressed. The [tracing comparison](07-certificate-tracing.md) asked both models to name the readings and check whether a certificate covered that pair.
 
 The [deterministic replay](08-certificate-replay.md) checked judgments against complete records. The [verified search](09-verified-search.md) tests the check on records acquired by the model under a budget.
+
+The [menu constraint](10-query-constraints.md) and [stopping requirement](11-stopping-policy.md) distinguish valid requests from sufficient evidence. The [final recursive comparison](12-recursive-grounding.md) holds acquisition fixed to compare derivability, dependence, and factual acceptance on the same records.
 
 ## Question and hypothesis
 

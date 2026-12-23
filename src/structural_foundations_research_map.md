@@ -208,7 +208,7 @@ The later threads in this map are hypotheses and research questions, not complet
 
 ## Agrippa · Justification and evidence
 
-The [Agrippa study](agrippa-justification/README.md) models finite derivations and the dependence of conclusions on supplied premises. A [local LLM pilot](agrippa-justification/experiments/02-ollama-pilot.md) checked whether a model could classify shared, independent, and unknown sources. The full recursive verification study remains planned.
+The [Agrippa study](agrippa-justification/README.md) models finite derivations and the dependence of conclusions on supplied premises. The completed local experiments examine evidence retrieval, stopping conditions, independent corroboration, and the separation between derivability and factual truth. [Research summary](agrippa-justification/research-summary.md)
 
 ## Final principle
 

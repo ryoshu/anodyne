@@ -12,6 +12,9 @@ Can repeated reasoning create new grounds for a claim? This study separates form
 8. The [verified evidence search](experiments/09-verified-search.md) compares model verdicts with deterministic checks on records gathered under a request budget.
 9. The [query constraint comparison](experiments/10-query-constraints.md) tests whether enforcing the same action menu in decoding changes evidence acquisition.
 10. The [stopping-policy comparison](experiments/11-stopping-policy.md) tests whether requiring complete report paths changes acquisition and verdicts.
+11. The [recursive grounding experiment](experiments/12-recursive-grounding.md) compares Lean derivability, policy decisions, and simulator truth across cycles, bounded chains, and dependent reports.
+
+The documented experiment series is complete. See the [research summary](research-summary.md) for the findings and their implications for Anodyne.
 
 ## Lean reproduction
 
