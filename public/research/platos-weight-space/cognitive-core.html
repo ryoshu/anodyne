@@ -44,13 +44,23 @@
       </tbody>
     </table>
 
+    <h2>Stage 3 · Strict Lean 4-shuffle stress tests (negative result)</h2>
+    <p>Tightening evaluation to Lean-enumerated matched coverage pairs, unseen report wording, nearby-layer controls, and four unseen balanced label orders exposed the limits of rank-2 MLP edits:</p>
+    <ul>
+      <li><strong>Layer-selection control (<code>lean_lofo</code>):</strong> Selected layers beat nearby controls on Gemma (<code>75/192</code> vs. <code>65/192</code>), trailed on Llama (<code>73/192</code> vs. <code>78/192</code>), and tied on Qwen (<code>88/192</code> each); all-4-shuffle case stability reached only <code>9/32</code> (Qwen), <code>6/32</code> (Gemma), and <code>0/32</code> (Llama).</li>
+      <li><strong>Matched coverage pairs:</strong> Across 30 rendered pairs (same witness and counts, differing only in partial vs. exhaustive coverage), <strong>every arm scored <code>0/30</code></strong> across all four unseen shuffles—under default CE, mixed-order CE, paired-data CE, and an explicit weaker-verdict margin penalty.</li>
+    </ul>
+
     <p>
       <a href="../../../src/platos-weight-space/cognitive-core-synthesis.md">Full synthesis</a> ·
       <a href="../../../src/cognitive-core-criteria.md">Criteria 1–5</a> ·
       <a href="../../../src/platos-weight-space/activation_patching.md">Stage 1</a> ·
       <a href="../../../src/platos-weight-space/contrastive_edit_probe.md">Stage 2</a> ·
-      <a href="../../../src/platos-weight-space/core_prior_probe.md">Probe 1</a> ·
-      <a href="../../../src/platos-weight-space/selective_core_probe.md">Probe 2</a>
+      <a href="../../../src/platos-weight-space/lean_lofo.md">Lean LOFO</a> ·
+      <a href="../../../src/platos-weight-space/lean_order_augmentation.md">Order aug</a> ·
+      <a href="../../../src/platos-weight-space/lean_paired_training.md">Paired train</a> ·
+      <a href="../../../src/platos-weight-space/lean_pair_objective.md">Pair penalty</a> ·
+      <a href="../kant-transcendental/proof-transfer.html">Kant A3</a>
     </p>
   </main>
 </body>

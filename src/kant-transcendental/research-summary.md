@@ -51,6 +51,20 @@ Adding an explicit fourth label (`undetermined`) distinguishes *"one confirming 
 
 Every model accepted all three decisive Lean checks (`4/4` each). On `single_confirming`, where the prompt explicitly states *"No other assignments were checked"*, `qwen3.5:9b` and `phi4:14b` abstained (`4/4`), `qwen3.5:4b` slipped once (`3/4`), and `mistral-small3.2:24b` jumped to `preserved` on every item (`0/4`)—mirroring its `preserved` prior in `05`.
 
+## Behavioral dissection & controls (`08`–`12`, `Qwen2.5-7B` + cross-family)
+
+Following the strict Lean-enumerated weight-space stress tests in [`src/platos-weight-space/`](../platos-weight-space/cognitive-core-synthesis.md) (where every rank-2 LoRA variant scored `0/30` on matched coverage pairs across four unseen balanced label orders), five unedited behavioral studies isolated why partial-confirmation abstention fails:
+
+| Study | Question | Key result |
+|---|---|---|
+| [`08` · Evidence source](experiments/08-evidence-source-results.md) | Do displayed formulas cause partial-report failure? | No. Report-only partial accuracy was already `0/384` (verdict-word) and `48/384` (A–D, all in one slot/format); adding formulas improved `37` presentations and broke `0`. |
+| [`09` · Scope vs. verdict](experiments/09-scope-verdict-results.md) | Can models identify scope yet fail verdict calibration? | Yes. Base recognized partial scope `40/40` (`100%` on `narrative`) and native-chat Instruct recognized all `log` scopes `50/50`, yet all three variants scored `0/80` on partial-confirmation verdicts (`preserved` every time). |
+| [`10` · Scope cue & rule](experiments/10-scope-rule-results.md) | Do a verified scope cue or explicit 4-way rule fix abstention? | No (`0/20` stable partial confirmations in every cell). The scope cue alone pushed native-chat Instruct countermodels to `10/10` (`40/40`), while adding the explicit rule broke countermodel stability (`5/10 → 0/10`). |
+| [`11` · Extraction & handoff](experiments/11-evidence-handoff-results.md) | What happens when extraction is split from a deterministic policy? | Even on gold 3-field triples, Qwen scored `0/20` stable on partial confirmation. Routing Qwen's extracted fields to a deterministic rule passed `10/20` confirming pairs (`10/10` on `log`, `0/10` on `narrative`). |
+| [`12` · Readout, wording & family controls](experiments/12-readout-and-family-controls-results.md) | Are `09`–`11` caused by option ambiguity, 1-token readout, or Qwen alone? | Making option scope explicit (`all 16` vs. `fewer than all 16`) lifted `Qwen2.5-7B-Instruct` **gold-triple** 1-token accuracy to `4/4` `undetermined` and `4/4` `preserved`, **but report-only verdicts still scored `0/20` stable** (`1tok`) and `0/10` (`gen`, `3/27` parsed). Base `Qwen2.5-7B`, `Llama-3.2-3B`, and `gemma-2-2b` all failed 1-token gold-triple stability (`0/4`–`1/4`). Free generation also reduced the `narrative` extraction cliff (`countermodel_seen` `0/10 → 6/10`; `exhaustive=no` `1/6` parsed wrong vs. `30/30` under `1tok`). |
+
+**Combined takeaway:** Factoring the task into structured evidence extraction plus an external deterministic verdict policy is the only configuration that achieves order-invariant calibration across partial and exhaustive reports (`10/10` confirming pairs on `log` in `11`). Neither prompt cues, explicit rules, brief greedy generation, explicitly scoped option text, nor rank-2 MLP weight edits produced a single order-invariant confirming pair on full inspection reports.
+
 ## Scope and limitations
 
 - Earlier truncated failures on `qwen3.5:9b`'s `restate` arm came from the shared client's `num_predict=96` default; extracting [`src/ollama_client.py`](../ollama_client.py) and setting `num_predict=384` in `05` (`128` in `06`) eliminated all parse errors.

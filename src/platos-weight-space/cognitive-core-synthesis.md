@@ -16,22 +16,26 @@ Consolidates four progressive weight-space experiments testing whether the **A3 
    - `unanchored` edits recreated the blunt global dial (`1.00 / 0.00 / 0.00 / 0.00`) on all 3 families.
    - `contrastive` 4-regime edits hit **`98%` (`Qwen`), `98%` (`Llama`), `92%` (`Gemma`)** on held-out families with **`0.25–1.00` regressions** and clean `bf16` undo (`0.125–0.156`).
    - **Cross-stage link:** Stage 1 mid-layer selectivity predicted Stage 2 generalization to *unseen reversed label order*: `Qwen (+0.273 → 77%)` > `Llama (+0.156 → 73%)` > `Gemma (+0.036 → 48%)`.
+5. **Strict Lean-enumerated 4-shuffle follow-ups ([`lean_lofo.md`](lean_lofo.md), [`lean_order_augmentation.md`](lean_order_augmentation.md), [`lean_paired_training.md`](lean_paired_training.md), [`lean_pair_objective.md`](lean_pair_objective.md))** — Held-out report formats, nearby-layer controls, and 4 balanced unseen label orders on Lean-verified matched coverage pairs.
+   - **Layer-selection control (`lean_lofo`):** Selected layers beat nearby controls on Gemma (`75/192` vs. `65/192`), trailed on Llama (`73/192` vs. `78/192`), and tied on Qwen (`88/192` each). Requiring all 4 unseen shuffles yielded only `9/32` (Qwen), `6/32` (Gemma), and `0/32` (Llama).
+   - **Matched coverage pairs (`lean_order_augmentation`, `lean_paired_training`, `lean_pair_objective`):** Across 30 rendered Lean-verified pairs (same witness and counts, differing only in partial vs. exhaustive coverage), **every training arm scored `0/30`** under all 4 unseen shuffles—whether trained with default order, mixed label orders, matched pairs, or an explicit weaker-verdict margin penalty (individual-shuffle pairs reached at most `8/120`–`13/120`, trading partial accuracy against exhaustive accuracy).
+   - All weight restorations matched original tensors and held-out label logits **exactly**.
 
 ## Final scorecard against Criteria 1–5
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
 | **1** | Representation invariance | **Within-model Pass / Cross-family Fail** | Within-model label-order cosine `0.85–0.99`; Procrustes `Qwen → Llama` near `0`. |
-| **2** | Causal necessity vs. control | **Pass** | Steering and ablation beat matched-norm random orthogonal controls on both `Qwen` and `Llama`. |
+| **2** | Causal necessity vs. control | **Mixed** | Steering/ablation beat random orthogonal controls on fixed wording, but localized layers did not reliably beat nearby-layer LoRA controls on unseen wording (`lean_lofo`: Qwen tied `88/192`, Llama trailed `73/192` vs. `78/192`). |
 | **3** | Retention (unrelated facts) | **Pass** | `0.25/21` (`Qwen`), `1.00/33` (`Llama`), `0.75/27` (`Gemma`) mean regressions on held-out CounterFact facts. |
-| **4** | Prior–reasoning separation | **Fail (1D) / Partial Pass (Contrastive Rank-2)** | 1D vectors collapse to global dials. Localized rank-2 contrastive LoRA separates all 4 regimes on **held-out families** (`92–98%`), and transfers partially to **unseen reversed label order** (`Qwen 77%`, `Llama 73%`, `Gemma 48%`). |
-| **5** | Persistence & reversibility | **Pass (`bf16`)** | Clean weight-baked edits and reversible `unmerge` (`maxΔ = 0.125–0.156` in `bf16`). |
+| **4** | Prior–reasoning separation | **Fail (1D) / Fails strict 4-shuffle gate (`0/30`)** | 1D vectors collapse to global dials. Localized rank-2 contrastive LoRA separates all 4 regimes on **fixed-wording held-out families** (`92–98%`), but under unseen wording and 4 unseen balanced label orders, **every LoRA variant scored `0/30`** on matched Lean coverage pairs. |
+| **5** | Persistence & reversibility | **Pass (exact)** | Clean weight-baked edits and reversible restore (`maxΔ = 0.125–0.156` in `bf16` unmerge; exact tensor and logit restoration via saved copies in `lean_*`). |
 
 ## What this means for the *Cognitive Core* question
 
 1. **Simple 1D steering doesn't isolate epistemic structure**—it only moves a blunt output prior.
-2. **Depth matters:** selectivity lives in **mid-layers**, masked by huge **late-layer** global shifts.
-3. **Low-rank (`r=2`) contrastive weight edits at those localized layers *can* re-wire the 4-regime boundary out-of-family with <1 regression**—yet imperfect transfer to unseen reversed label order shows the edit still entangles some formatting/slot bias. Full invariant reasoning remains partly fragile without external anchoring (matching the Agrippa / GA3 results).
+2. **Depth matters on fixed wording, but doesn't survive strict format/order invariance:** Mid-layer rank-2 contrastive LoRA can re-wire the 4-regime boundary out-of-family (`92–98%`) with <1 regression, yet fails (`0/30`) when evaluated on Lean-verified matched coverage pairs across unseen report formats and 4 unseen balanced label orders, and does not consistently outperform nearby control layers.
+3. **Externalized boundary:** Together with the unedited behavioral dissection in [`src/kant-transcendental/`](../kant-transcendental/research-summary.md) (`08`–`12`), the A3 epistemic boundary behaves as an **externalized boundary** rather than a compact, order-invariant intrinsic core—matching the Agrippa / GA3 results.
 
 ## Limitations & open follow-ups
 

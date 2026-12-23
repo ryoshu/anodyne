@@ -49,10 +49,24 @@
       </tbody>
     </table>
 
+    <h2>4. Behavioral dissection &amp; external policy handoff (08–12)</h2>
+    <p>After strict Lean-enumerated weight-space stress tests scored <code>0/30</code> on matched coverage pairs across four unseen balanced label orders (<a href="../platos-weight-space/cognitive-core.html">Cognitive Core</a>), five unedited behavioral studies on <code>Qwen2.5-7B</code> (plus base <code>Llama-3.2-3B</code> and <code>gemma-2-2b</code> controls) isolated the failure:</p>
+    <ul>
+      <li><strong>Formulas are not the cause (08):</strong> Report-only partial accuracy was already <code>0/384</code> (verdict-word) and <code>48/384</code> (A–D, all in one slot/format); adding formulas helped <code>37</code> presentations and broke <code>0</code>.</li>
+      <li><strong>Scope–verdict dissociation (09–10):</strong> Base recognized partial scope <code>40/40</code> and native-chat Instruct recognized all <code>log</code> scopes <code>50/50</code>, yet both scored <code>0/80</code> on partial-confirmation verdicts. Neither a verified scope cue nor an explicit 4-way decision rule produced a single order-invariant partial confirmation (<code>0/20</code>), though the scope cue lifted Instruct countermodels to <code>10/10</code>.</li>
+      <li><strong>Extraction + deterministic policy handoff (11):</strong> Routing native-chat Instruct’s extracted fields to a deterministic rule passed <code>10/10</code> confirming pairs on <code>log</code> reports (<code>0/10</code> on <code>narrative</code>), while Qwen’s own fields-only verdicts scored <code>0/20</code> even on gold Boolean triples.</li>
+      <li><strong>Readout, option-wording &amp; cross-family controls (12):</strong> Making the 16-assignment quantifier explicit in the answer options lifted <code>Qwen2.5-7B-Instruct</code> <em>gold-triple</em> 1-token accuracy to <code>4/4</code> <code>undetermined</code> and <code>4/4</code> <code>preserved</code>, yet <strong>report-only verdicts still scored <code>0/20</code> stable</strong> (<code>1tok</code>) and <code>0/10</code> under greedy generation. Base <code>Qwen2.5-7B</code>, <code>Llama-3.2-3B</code>, and <code>gemma-2-2b</code> all failed 1-token gold-triple stability (<code>0/4</code>–<code>1/4</code>).</li>
+    </ul>
+
     <p>
       <a href="../../../src/kant-transcendental/research-summary.md">Research summary</a> ·
       <a href="../../../src/kant-transcendental/experiments/A3ProofTransfer.lean">Lean checker</a> ·
-      <a href="../../../src/kant-transcendental/experiments/05-proof-transfer-evaluation.md">Prior work &amp; design</a> ·
+      <a href="../../../src/kant-transcendental/experiments/08-evidence-source-results.md">08</a> ·
+      <a href="../../../src/kant-transcendental/experiments/09-scope-verdict-results.md">09</a> ·
+      <a href="../../../src/kant-transcendental/experiments/10-scope-rule-results.md">10</a> ·
+      <a href="../../../src/kant-transcendental/experiments/11-evidence-handoff-results.md">11</a> ·
+      <a href="../../../src/kant-transcendental/experiments/12-readout-and-family-controls-results.md">12</a> ·
+      <a href="../platos-weight-space/cognitive-core.html">Cognitive Core</a> ·
       <a href="first-antinomy.html">KTA1 summary</a>
     </p>
   </main>
