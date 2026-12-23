@@ -7,6 +7,14 @@ Investigate the structures that make cognition, meaning, coherence, and agency p
 
 The working metaphor is an **attractor basin**. Different investigations may converge on shared mathematical structures — invariance, identifiability, compositionality, global coherence, and legitimate transformation — despite starting from very different questions. That convergence is an observation to test, not a thesis to defend. A project that does not converge can still yield a valuable result.
 
+### Core research question
+
+> What is the minimal structure necessary for coherent cognition?
+>
+> **Corollary:** Which properties of cognition are intrinsic to the reasoning substrate, and which emerge only through its relationship with an external world?
+
+Sparked by Andrej Karpathy's comments on a *Cognitive Core*. The individual threads in this repository explore different faces of this boundary—from what a reasoning substrate can guarantee internally (derivability, consistency, invariance) to what requires external anchors, evidence, provenance, or verification.
+
 ### The recurring question
 
 > What must remain structurally true for a representation, inference, agent, or normative system to retain the property we attribute to it, and what kinds of transformations destroy that property?
