@@ -34,4 +34,4 @@ The experiment records cite the closest sources found and describe the specific 
 
 [Proof transfer across interpretations](experiments/05-proof-transfer-brief.md) and the [evaluation plan](experiments/05-proof-transfer-evaluation.md) test whether local models recognize preserved, refuted, and inconsistent premise changes checked against [`A3ProofTransfer.lean`](experiments/A3ProofTransfer.lean).
 
-See the [A3 research summary](research-summary.md) for the clean 192-row `05` results (default and reversed label-order controls, 0 parse errors) and the 48-row `06` blind-retry vs. Lean-checked feedback comparison. Both runners use the shared [`src/ollama_client.py`](../ollama_client.py) helper.
+See the [A3 research summary](research-summary.md) for the clean 192-row `05` results (default and reversed label-order controls), the 96-row cross-family `05` check (`phi4:14b`, `mistral-small3.2:24b`), the 48-row `06` feedback comparison, and the 64-row `07` epistemic calibration run. All runners use the shared [`src/ollama_client.py`](../ollama_client.py) helper.

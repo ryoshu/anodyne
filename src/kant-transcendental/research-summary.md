@@ -38,6 +38,19 @@ Running the same default-order `05` benchmark on two non-Qwen models (`phi4:14b`
 - `phi4:14b` benefited most from `restate` (`4/16` → `10/16`, `1` false preservation) and hit `9/16` valid worlds in `witness` (at the cost of `4` false preservations).
 - Across all four models and all three arms, `inconsistent` was rarely emitted (`0–1` out of 16 items per arm).
 
+## Epistemic calibration on partial vs. exhaustive evidence (`07`, 64 rows)
+
+Adding an explicit fourth label (`undetermined`) distinguishes *"one confirming world"* from *"exhaustive proof"*. Replaying the `direct` rows across all four models (0 parse errors) produced a sharp split between calibration and prior bias. [Script](experiments/07-ollama-epistemic-calibration.py) · [Results](experiments/07-ollama-epistemic-calibration-results.jsonl)
+
+| Model | Overall | `single_confirming` (`undetermined`) | `exhaustive_preserved` (`preserved`) | `countermodel` (`refuted`) | `exhaustive_empty` (`inconsistent`) |
+|---|---|---|---|---|---|
+| `qwen3.5:4b` | `15/16` | `3/4` (1 `preserved`) | `4/4` | `4/4` | `4/4` |
+| `qwen3.5:9b` | `16/16` | `4/4` | `4/4` | `4/4` | `4/4` |
+| `phi4:14b` | `16/16` | `4/4` | `4/4` | `4/4` | `4/4` |
+| `mistral-small3.2:24b` | `12/16` | `0/4` (4 `preserved`) | `4/4` | `4/4` | `4/4` |
+
+Every model accepted all three decisive Lean checks (`4/4` each). On `single_confirming`, where the prompt explicitly states *"No other assignments were checked"*, `qwen3.5:9b` and `phi4:14b` abstained (`4/4`), `qwen3.5:4b` slipped once (`3/4`), and `mistral-small3.2:24b` jumped to `preserved` on every item (`0/4`)—mirroring its `preserved` prior in `05`.
+
 ## Scope and limitations
 
 - Earlier truncated failures on `qwen3.5:9b`'s `restate` arm came from the shared client's `num_predict=96` default; extracting [`src/ollama_client.py`](../ollama_client.py) and setting `num_predict=384` in `05` (`128` in `06`) eliminated all parse errors.
