@@ -192,7 +192,7 @@ def matched_layers(selected, depth, seed):
     return sorted(controls)
 
 
-def train(model, data, ids, layers, steps, lr, seed):
+def train(model, data, ids, layers, steps, lr, seed, *, auxiliary_loss=None):
     torch.manual_seed(seed)
     lora = DownProjLoRA(model, layers, rank=2, max_norm_ratio=0.03, device=ids.device)
     opt = torch.optim.Adam(lora.parameters(), lr=lr)
@@ -205,8 +205,11 @@ def train(model, data, ids, layers, steps, lr, seed):
         for _ in range(steps):
             opt.zero_grad()
             total = 0.0
-            for (chunk, enc), target in zip(data, targets):
-                loss = F.cross_entropy(logits(model, enc, ids), target, reduction="sum") / n_items
+            for batch_index, ((_, enc), target) in enumerate(zip(data, targets)):
+                scores = logits(model, enc, ids)
+                loss = F.cross_entropy(scores, target, reduction="sum") / n_items
+                if auxiliary_loss is not None:
+                    loss = loss + auxiliary_loss(scores, target, batch_index)
                 loss.backward()
                 total += loss.item()
             opt.step()
