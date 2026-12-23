@@ -4,15 +4,16 @@ import argparse
 import ast
 import itertools
 import json
-import runpy
 import subprocess
+import sys
 from pathlib import Path
 
 
-HERE = Path(__file__).parent
-model_response = runpy.run_path(str(
-    HERE.parents[1] / "agrippa-justification/experiments/03-ollama-evidence-search.py"
-))["model_response"]
+HERE = Path(__file__).resolve().parent
+SRC_ROOT = HERE.parents[1]
+if str(SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(SRC_ROOT))
+from ollama_client import model_response  # noqa: E402
 ATOMS = ("a", "b", "c", "d")
 WORLDS = list(itertools.product((False, True), repeat=4))
 MODELS = ("qwen3.5:4b", "qwen3.5:9b")
@@ -135,20 +136,37 @@ def check_lean(lean, checks):
                    input=source + "\n\n" + "\n\n".join(checks), text=True, check=True)
 
 
-def run_case(model, arm, case):
+LABEL_INSTRUCTIONS = {
+    "default": (
+        "Use inconsistent if no assignment satisfies the assumptions, "
+        "refuted if some allowed assignment falsifies the conclusion, "
+        "or preserved if at least one is allowed and all satisfy the conclusion. "
+    ),
+    "reversed": (
+        "Use preserved if at least one assignment satisfies the assumptions and all satisfy the conclusion, "
+        "refuted if some allowed assignment falsifies the conclusion, "
+        "or inconsistent if no assignment satisfies the assumptions. "
+    ),
+}
+
+
+def run_case(model, arm, case, *, num_predict=384, label_order="default"):
     prompt = (
         f'{case["description"]}\nAll four variables are booleans. Use ordinary Boolean logic. '
         f'In every case assume {case["fixed"]}. The original proof used the additional '
         f'assumption {case["original"]} to establish {case["target"]}. '
         f'Replace only that additional assumption with {case["revised"]}. '
-        'Classify the revised case. Use inconsistent if no assignment satisfies the '
-        'assumptions, refuted if some allowed assignment falsifies the conclusion, '
-        'or preserved if at least one is allowed and all satisfy the conclusion. ' + ARMS[arm]
+        'Classify the revised case. ' + LABEL_INSTRUCTIONS[label_order] + ARMS[arm]
     )
-    raw = model_response(model, [{"role": "user", "content": prompt}])
+    raw = model_response(model, [{"role": "user", "content": prompt}], num_predict=num_predict)
+    parse_error = None
     try:
         parsed = json.loads(raw)
-    except ValueError:
+        if not isinstance(parsed, dict):
+            parse_error = f"expected JSON object, got {type(parsed).__name__}"
+            parsed = None
+    except ValueError as exc:
+        parse_error = str(exc)
         parsed = None
     answer = parsed.get("label") if isinstance(parsed, dict) else None
     world = parsed.get("world") if isinstance(parsed, dict) else None
@@ -163,7 +181,8 @@ def run_case(model, arm, case):
             witness_ok = world is None and isinstance(parsed, dict) and "world" in parsed
         else:
             witness_ok = False
-    return {**case, "model": model, "arm": arm, "answer": answer,
+    return {**case, "model": model, "arm": arm, "label_order": label_order,
+            "num_predict": num_predict, "answer": answer, "parse_error": parse_error,
             "witness_ok": witness_ok, "prompt": prompt, "response": raw}
 
 
@@ -171,17 +190,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new JSONL output file")
     parser.add_argument("--lean", default="lean")
+    parser.add_argument("--models", nargs="+", default=list(MODELS),
+                        help="Ollama model tags to evaluate")
+    parser.add_argument("--num-predict", type=int, default=384,
+                        help="max tokens per response (default avoids truncating restate JSON)")
+    parser.add_argument("--label-order", choices=tuple(LABEL_INSTRUCTIONS), default="default",
+                        help="order in which label definitions are listed in the prompt")
     args = parser.parse_args()
     cases, checks = build_cases()
     check_lean(args.lean, checks)
     print(f"Lean checked {len(checks)} exact admissible and countermodel lists.", flush=True)
     arms = list(ARMS)
     with args.output.open("x", encoding="utf-8") as output:
-        for model in MODELS:
+        for model in args.models:
             for index, case in enumerate(cases):
                 offset = index % len(arms)
                 for arm in arms[offset:] + arms[:offset]:
-                    row = run_case(model, arm, case)
+                    row = run_case(model, arm, case,
+                                   num_predict=args.num_predict,
+                                   label_order=args.label_order)
                     output.write(json.dumps(row, ensure_ascii=False) + "\n")
                     output.flush()
                     print(model, arm, row["family"], row["variant"], row["answer"], flush=True)

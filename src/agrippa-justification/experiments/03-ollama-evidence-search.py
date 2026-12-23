@@ -2,8 +2,13 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
-from urllib.request import Request, urlopen
+
+SRC_ROOT = Path(__file__).resolve().parents[2]
+if str(SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(SRC_ROOT))
+from ollama_client import model_response  # noqa: E402
 
 
 BUDGET = 4
@@ -67,23 +72,6 @@ def warranted(reports, revealed):
     ):
         return "independent"
     return "unknown"
-
-
-def model_response(model, messages, response_format="json"):
-    request = Request(
-        "http://127.0.0.1:11434/api/chat",
-        data=json.dumps({
-            "model": model,
-            "messages": messages,
-            "stream": False,
-            "format": response_format,
-            "think": False,
-            "options": {"temperature": 0, "seed": 42, "num_predict": 96},
-        }).encode(),
-        headers={"Content-Type": "application/json"},
-    )
-    with urlopen(request, timeout=120) as response:
-        return json.load(response)["message"]["content"]
 
 
 def run_case(model, condition, name, claim, reports, records, available, expected,

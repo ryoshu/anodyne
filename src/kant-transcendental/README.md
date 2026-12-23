@@ -30,6 +30,8 @@ The searches covered Kant’s antinomies, atomless algebras, structural causal m
 
 The experiment records cite the closest sources found and describe the specific statements checked here. Further work should identify an unresolved question before expanding the formalization.
 
-## Paused direction
+## Exploratory direction · A3 proof transfer
 
-[Proof transfer across interpretations](experiments/05-proof-transfer-brief.md) outlines an evaluation of LLMs under changes to theorem assumptions. Execution is paused.
+[Proof transfer across interpretations](experiments/05-proof-transfer-brief.md) and the [evaluation plan](experiments/05-proof-transfer-evaluation.md) test whether local models recognize preserved, refuted, and inconsistent premise changes checked against [`A3ProofTransfer.lean`](experiments/A3ProofTransfer.lean).
+
+See the [A3 research summary](research-summary.md) for the clean 192-row `05` results (default and reversed label-order controls, 0 parse errors) and the 48-row `06` blind-retry vs. Lean-checked feedback comparison. Both runners use the shared [`src/ollama_client.py`](../ollama_client.py) helper.
