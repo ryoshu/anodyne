@@ -92,6 +92,9 @@
       <li><strong>Smallest 100%-<code>GA4</code> core:</strong> At <code>4</code> loops, <code>50%</code> <code>a3_only</code> pruning (<strong><code>~1.84B</code> params</strong>) stripped 85% of CounterFact trivia (<code>15.0%</code>) while holding <strong><code>100.0%</code> <code>GA4</code></strong> (vs. <code>28.1%</code> random); <code>35%</code> <code>multiskill_50_50</code> (<strong><code>~2.09B</code> params</strong>) held <strong><code>100.0%</code> <code>GA4</code> + <code>88.9%</code> <code>ARC-Easy</code></strong>.</li>
     </ul>
 
+    <h2>Campaign 6 · Looped MoE (<code>thinkingmachines/Inkling-2-Mini</code>)</h2>
+    <p>Combining looping (<code>24</code> phys layers, middle <code>12</code> looped <code>3×</code> = <code>48L</code>) with MoE (<code>128</code> experts/layer, <code>top-8</code>) produced the strongest 75%-pruning reasoning retention across all six campaigns: deleting <strong>75% of all routed experts</strong> (<code>32/128</code> kept, <code>~7.8B</code> total / <code>~4.5 GB</code> 4-bit) via <code>multiskill_50_50</code> stripped <strong>83.3% of CounterFact trivia (<code>16.7%</code>)</strong> while keeping <strong><code>94.9%</code> <code>ARC-Easy</code></strong> (<code>97.8%</code> of baseline <code>97.0%</code>, vs. <code>28.3%</code> random and <code>76.8%</code> on non-looped <code>Qwen3-30B-A3B</code> at <code>75%</code>). Loop 2 drove the <code>ARC-Easy</code> jump (<code>67.7% → 96.0%</code>), while forced 1-token <code>A3</code> verdicts stayed <code>0/20</code>.</p>
+
     <p>
       <a href="../../../src/platos-weight-space/cognitive-core-synthesis.md">Full synthesis</a> ·
       <a href="../../../src/cognitive-core-criteria.md">Criteria 1–5</a> ·
@@ -99,6 +102,7 @@
       <a href="../../../src/platos-weight-space/fact_stripping_pruning.md">Campaign 3 (Dense)</a> ·
       <a href="../../../src/platos-weight-space/moe_expert_stripping.md">Campaign 4 (MoE)</a> ·
       <a href="../../../src/platos-weight-space/looped_ouro_core.md">Campaign 5 (Looped)</a> ·
+      <a href="../../../src/platos-weight-space/inkling2_looped_moe.md">Campaign 6 (Looped MoE)</a> ·
       <a href="../../../src/platos-weight-space/activation_patching.md">Stage 1</a> ·
       <a href="../../../src/platos-weight-space/contrastive_edit_probe.md">Stage 2</a> ·
       <a href="../../../src/platos-weight-space/lean_lofo.md">Lean LOFO</a> ·
