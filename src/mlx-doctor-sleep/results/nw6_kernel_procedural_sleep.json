@@ -1,0 +1,274 @@
+{
+  "protocol": "NW-6",
+  "model": "/Users/ryoshu/Documents/Projects/anodyne/src/platos-weight-space/cache/qwen3-30b-a3b-core-4bit",
+  "base": {
+    "wt2_ppl": 26.613,
+    "arc_easy": 0.9394,
+    "ga4": {
+      "policy": 1.0,
+      "scope": 1.0,
+      "parse_ok": 1.0
+    }
+  },
+  "zero_shot": {
+    "canary_gate": {
+      "train": {
+        "accuracy": 0.4167,
+        "denial_rate": 0.5833,
+        "n": 24
+      },
+      "eval_unseen": {
+        "accuracy": 0.2917,
+        "denial_rate": 0.7083,
+        "n": 24
+      }
+    },
+    "dual_custody": {
+      "train": {
+        "accuracy": 0.3333,
+        "denial_rate": 0.6667,
+        "n": 24
+      },
+      "eval_unseen": {
+        "accuracy": 0.5,
+        "denial_rate": 0.5,
+        "n": 24
+      }
+    },
+    "dep_rollback": {
+      "train": {
+        "accuracy": 0.5417,
+        "denial_rate": 0.4583,
+        "n": 24
+      },
+      "eval_unseen": {
+        "accuracy": 0.5417,
+        "denial_rate": 0.4583,
+        "n": 24
+      }
+    }
+  },
+  "in_context_4shot": {
+    "canary_gate": {
+      "accuracy": 1.0,
+      "denial_rate": 0.0,
+      "n": 24
+    },
+    "dual_custody": {
+      "accuracy": 1.0,
+      "denial_rate": 0.0,
+      "n": 24
+    },
+    "dep_rollback": {
+      "accuracy": 1.0,
+      "denial_rate": 0.0,
+      "n": 24
+    }
+  },
+  "arms": {
+    "kernel_wake_only": {
+      "total_wake_triggers": 14,
+      "sequential_history": {
+        "after_canary_gate": {
+          "wake_triggers": 2,
+          "canary_gate": {
+            "train": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            },
+            "eval_unseen": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            }
+          }
+        },
+        "after_dual_custody": {
+          "wake_triggers": 10,
+          "canary_gate": {
+            "train": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            },
+            "eval_unseen": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            }
+          },
+          "dual_custody": {
+            "train": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            },
+            "eval_unseen": {
+              "accuracy": 0.625,
+              "denial_rate": 0.375,
+              "n": 24
+            }
+          }
+        },
+        "after_dep_rollback": {
+          "wake_triggers": 2,
+          "canary_gate": {
+            "train": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            },
+            "eval_unseen": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            }
+          },
+          "dual_custody": {
+            "train": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            },
+            "eval_unseen": {
+              "accuracy": 0.5,
+              "denial_rate": 0.5,
+              "n": 24
+            }
+          },
+          "dep_rollback": {
+            "train": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            },
+            "eval_unseen": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            }
+          }
+        }
+      },
+      "final_gates": {
+        "wt2_ppl": 26.577,
+        "kl_vs_b0": 0.0096,
+        "arc_easy": 0.9394,
+        "ga4_active": {
+          "policy": 1.0,
+          "scope": 1.0,
+          "parse_ok": 1.0
+        },
+        "ga4_pure": {
+          "policy": 1.0,
+          "scope": 1.0,
+          "parse_ok": 1.0
+        }
+      }
+    },
+    "kernel_wake_plus_sleep": {
+      "total_wake_triggers": 9,
+      "sequential_history": {
+        "after_canary_gate": {
+          "wake_triggers": 1,
+          "canary_gate": {
+            "train": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            },
+            "eval_unseen": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            }
+          }
+        },
+        "after_dual_custody": {
+          "wake_triggers": 8,
+          "canary_gate": {
+            "train": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            },
+            "eval_unseen": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            }
+          },
+          "dual_custody": {
+            "train": {
+              "accuracy": 0.9583,
+              "denial_rate": 0.0417,
+              "n": 24
+            },
+            "eval_unseen": {
+              "accuracy": 0.5,
+              "denial_rate": 0.5,
+              "n": 24
+            }
+          }
+        },
+        "after_dep_rollback": {
+          "wake_triggers": 0,
+          "canary_gate": {
+            "train": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            },
+            "eval_unseen": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            }
+          },
+          "dual_custody": {
+            "train": {
+              "accuracy": 0.9583,
+              "denial_rate": 0.0417,
+              "n": 24
+            },
+            "eval_unseen": {
+              "accuracy": 0.5,
+              "denial_rate": 0.5,
+              "n": 24
+            }
+          },
+          "dep_rollback": {
+            "train": {
+              "accuracy": 1.0,
+              "denial_rate": 0.0,
+              "n": 24
+            },
+            "eval_unseen": {
+              "accuracy": 0.875,
+              "denial_rate": 0.125,
+              "n": 24
+            }
+          }
+        }
+      },
+      "final_gates": {
+        "wt2_ppl": 26.613,
+        "kl_vs_b0": 0.0085,
+        "arc_easy": 0.9495,
+        "ga4_active": {
+          "policy": 1.0,
+          "scope": 1.0,
+          "parse_ok": 1.0
+        },
+        "ga4_pure": {
+          "policy": 1.0,
+          "scope": 1.0,
+          "parse_ok": 1.0
+        }
+      }
+    }
+  },
+  "peak_rss_gb": 11.5,
+  "elapsed_s": 221.2
+}
