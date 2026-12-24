@@ -16,7 +16,7 @@ Sparked by Andrej Karpathy's comments on a *Cognitive Core*. See [`src/structura
 - **`src/`** — Reproducible Lean proofs, Python enumerations/simulations, literature reviews, and experiment records organized by research thread ([`src/README.md`](src/README.md), [`src/structural_foundations_research_map.md`](src/structural_foundations_research_map.md)).
 - **`scripts/verify-all.sh`** — Single-command verification script for the Lean libraries, standalone Lean proofs, and the original Python experiments.
 
-The five imported continual editing studies have independent Python environments and reproduction instructions in [src/README.md](src/README.md). Their portfolio summaries appear under Part 3 of the research index.
+The five imported continual editing studies have independent Python environments and reproduction instructions in [src/README.md](src/README.md), and the unified Apple Silicon MLX continual-memory + `gia-core` runtime lives in [`src/mlx-doctor-sleep/README.md`](src/mlx-doctor-sleep/README.md). Their portfolio summaries appear under Part 3 of the research index.
 
 ## Deploying the site
 

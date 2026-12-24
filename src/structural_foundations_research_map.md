@@ -201,7 +201,8 @@ Keep proof statements, empirical measurements, and analogies separate. Put refer
 | Agrippa | `A1Derivation.lean` + `02`–`12` recursive AI verification, certificate replay, stopping policy, and grounding series | Complete |
 | Plato’s Key & Holonomy | `PK1`–`PK2` (`GL(d)` dual-space invariance across 10 seeds) and `HS1`–`HS2` (discrete flatness + 6-room simulation) | Complete |
 | Grounded Agent Architecture | `GA1` Lean kernel, `GA2` 15k-step eval, `GA3` scaffolding ladder, `GA4` out-of-domain code-coverage transfer (`64/64`), and [Externalized Boundary Synthesis](grounded-agent-architecture/externalized-boundary-synthesis.md) | Complete |
-| Plato’s Weight Space & Continual Editing | Five continual-editing studies + Cognitive Core **Campaigns 1–6** ([synthesis](platos-weight-space/cognitive-core-synthesis.md)): verdict boundary (externalized), low-rank subspace (distributed), 3-family dense MLP pruning + sliced `4.76B` export, MoE `Qwen3-30B-A3B` (`92.2 tok/s`, `100%` GA4 / `96%` ARC / `-91.7%` trivia), Looped `Ouro-2.6B`, and Looped MoE `Inkling-2-Mini` (`94.9%` ARC at `75%` experts pruned) | Complete |
+| Plato’s Weight Space & Continual Editing | Five continual-editing studies + Cognitive Core **Campaigns 1–7** ([synthesis](platos-weight-space/cognitive-core-synthesis.md)): verdict boundary, low-rank subspace, 3-family dense MLP pruning (`4.76B` export + Wake–Sleep bridge), MoE `Qwen3-30B-A3B` (`8.4 GB` standalone export), Looped `Ouro-2.6B`, and Looped MoE `Inkling-2-Mini` (`9.16 GB` standalone export, `GA4 100%`, `A3 47/48`, `ARC 96%`) | Complete |
+| Unified MLX Runtime (`mlx-doctor-sleep`) | Single-process Apple Silicon MLX Doctor Sleep (`d=2048` parallel side-branch, mean-centered `TierRouter`, `α=0.75` LRU, routed SVD-LoRA tiers, Looped MoE pass-coherence study) + live HTTP `gia-core` bridge ([README](mlx-doctor-sleep/README.md)) | Complete |
 
 ## 6. Selected anchors for later reading
 
