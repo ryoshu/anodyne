@@ -1,0 +1,288 @@
+{
+  "protocol": "NW-2 Stages 1 & 2",
+  "model": "/Users/ryoshu/Documents/Projects/anodyne/src/platos-weight-space/cache/inkling2-mini-core-4bit",
+  "layers": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "n_edits": 100,
+  "sleep_steps": 30,
+  "lr": 0.006,
+  "max_norm": 0.6,
+  "base": {
+    "wt2_ppl": 12.732,
+    "arc_easy": 0.9596
+  },
+  "stage2_router_profile": {
+    "a3_schema": {
+      "mean_jacc32_13": 1.0,
+      "mean_jsd_13": 0.0,
+      "layers": {
+        "L6": {
+          "jacc32_12": 1.0,
+          "jacc32_23": 1.0,
+          "jacc32_13": 1.0,
+          "jsd_12": 0.0,
+          "jsd_23": 0.0,
+          "jsd_13": 0.0
+        },
+        "L9": {
+          "jacc32_12": 1.0,
+          "jacc32_23": 1.0,
+          "jacc32_13": 1.0,
+          "jsd_12": 0.0,
+          "jsd_23": 0.0,
+          "jsd_13": 0.0
+        },
+        "L12": {
+          "jacc32_12": 1.0,
+          "jacc32_23": 1.0,
+          "jacc32_13": 1.0,
+          "jsd_12": 0.0,
+          "jsd_23": 0.0,
+          "jsd_13": 0.0
+        },
+        "L15": {
+          "jacc32_12": 1.0,
+          "jacc32_23": 1.0,
+          "jacc32_13": 1.0,
+          "jsd_12": 0.0,
+          "jsd_23": 0.0,
+          "jsd_13": 0.0
+        }
+      }
+    },
+    "arc_train": {
+      "mean_jacc32_13": 1.0,
+      "mean_jsd_13": 0.0,
+      "layers": {
+        "L6": {
+          "jacc32_12": 1.0,
+          "jacc32_23": 1.0,
+          "jacc32_13": 1.0,
+          "jsd_12": 0.0,
+          "jsd_23": 0.0,
+          "jsd_13": 0.0
+        },
+        "L9": {
+          "jacc32_12": 1.0,
+          "jacc32_23": 1.0,
+          "jacc32_13": 1.0,
+          "jsd_12": 0.0,
+          "jsd_23": 0.0,
+          "jsd_13": 0.0
+        },
+        "L12": {
+          "jacc32_12": 1.0,
+          "jacc32_23": 1.0,
+          "jacc32_13": 1.0,
+          "jsd_12": 0.0,
+          "jsd_23": 0.0,
+          "jsd_13": 0.0
+        },
+        "L15": {
+          "jacc32_12": 1.0,
+          "jacc32_23": 1.0,
+          "jacc32_13": 1.0,
+          "jsd_12": 0.0,
+          "jsd_23": 0.0,
+          "jsd_13": 0.0
+        }
+      }
+    },
+    "counterfact": {
+      "mean_jacc32_13": 1.0,
+      "mean_jsd_13": 0.0,
+      "layers": {
+        "L6": {
+          "jacc32_12": 1.0,
+          "jacc32_23": 1.0,
+          "jacc32_13": 1.0,
+          "jsd_12": 0.0,
+          "jsd_23": 0.0,
+          "jsd_13": 0.0
+        },
+        "L9": {
+          "jacc32_12": 1.0,
+          "jacc32_23": 1.0,
+          "jacc32_13": 1.0,
+          "jsd_12": 0.0,
+          "jsd_23": 0.0,
+          "jsd_13": 0.0
+        },
+        "L12": {
+          "jacc32_12": 1.0,
+          "jacc32_23": 1.0,
+          "jacc32_13": 1.0,
+          "jsd_12": 0.0,
+          "jsd_23": 0.0,
+          "jsd_13": 0.0
+        },
+        "L15": {
+          "jacc32_12": 1.0,
+          "jacc32_23": 1.0,
+          "jacc32_13": 1.0,
+          "jsd_12": 0.0,
+          "jsd_23": 0.0,
+          "jsd_13": 0.0
+        }
+      }
+    }
+  },
+  "stage1_arms": {
+    "all_3_passes": {
+      "active_passes": [
+        1,
+        2,
+        3
+      ],
+      "pre_sleep": {
+        "recall": 0.59,
+        "wt2_ppl": 13.093,
+        "kl_vs_b0": 0.0566
+      },
+      "post_sleep": {
+        "recall": 0.59,
+        "wt2_ppl": 13.012,
+        "kl_vs_b0": 0.0467,
+        "arc_easy": 0.9697,
+        "ga4": {
+          "policy": 1.0,
+          "scope": 1.0,
+          "parse_ok": 1.0,
+          "trunc_think": 0,
+          "n": 16
+        },
+        "a3_orig_24": {
+          "partial_raw": "2/4",
+          "partial_stable": "1/2",
+          "exh_raw": "4/4",
+          "exh_stable": "2/2",
+          "cm_raw": "3/4",
+          "cm_stable": "1/2",
+          "confirming_pairs": "1/2",
+          "unparsed": 3,
+          "truncated_in_think": 0
+        },
+        "sleep_last_loss": 3.1048,
+        "r_c_ratio": 1.138
+      },
+      "elapsed_s": 719.2
+    },
+    "pass_1_only": {
+      "active_passes": [
+        1
+      ],
+      "pre_sleep": {
+        "recall": 0.19,
+        "wt2_ppl": 12.712,
+        "kl_vs_b0": 0.0086
+      },
+      "post_sleep": {
+        "recall": 0.19,
+        "wt2_ppl": 12.721,
+        "kl_vs_b0": 0.0084,
+        "arc_easy": 0.9596,
+        "ga4": {
+          "policy": 1.0,
+          "scope": 1.0,
+          "parse_ok": 1.0,
+          "trunc_think": 0,
+          "n": 16
+        },
+        "a3_orig_24": {
+          "partial_raw": "2/4",
+          "partial_stable": "1/2",
+          "exh_raw": "4/4",
+          "exh_stable": "2/2",
+          "cm_raw": "4/4",
+          "cm_stable": "2/2",
+          "confirming_pairs": "1/2",
+          "unparsed": 2,
+          "truncated_in_think": 0
+        },
+        "sleep_last_loss": 3.0945,
+        "r_c_ratio": 1.211
+      },
+      "elapsed_s": 611.6
+    },
+    "pass_2_only": {
+      "active_passes": [
+        2
+      ],
+      "pre_sleep": {
+        "recall": 0.41,
+        "wt2_ppl": 12.881,
+        "kl_vs_b0": 0.0196
+      },
+      "post_sleep": {
+        "recall": 0.4,
+        "wt2_ppl": 12.833,
+        "kl_vs_b0": 0.0154,
+        "arc_easy": 0.9596,
+        "ga4": {
+          "policy": 1.0,
+          "scope": 1.0,
+          "parse_ok": 1.0,
+          "trunc_think": 0,
+          "n": 16
+        },
+        "a3_orig_24": {
+          "partial_raw": "3/4",
+          "partial_stable": "1/2",
+          "exh_raw": "4/4",
+          "exh_stable": "2/2",
+          "cm_raw": "4/4",
+          "cm_stable": "2/2",
+          "confirming_pairs": "1/2",
+          "unparsed": 1,
+          "truncated_in_think": 0
+        },
+        "sleep_last_loss": 3.0953,
+        "r_c_ratio": 1.055
+      },
+      "elapsed_s": 639.7
+    },
+    "pass_3_only": {
+      "active_passes": [
+        3
+      ],
+      "pre_sleep": {
+        "recall": 0.69,
+        "wt2_ppl": 12.824,
+        "kl_vs_b0": 0.02
+      },
+      "post_sleep": {
+        "recall": 0.69,
+        "wt2_ppl": 12.816,
+        "kl_vs_b0": 0.0156,
+        "arc_easy": 0.9596,
+        "ga4": {
+          "policy": 1.0,
+          "scope": 1.0,
+          "parse_ok": 1.0,
+          "trunc_think": 0,
+          "n": 16
+        },
+        "a3_orig_24": {
+          "partial_raw": "2/4",
+          "partial_stable": "1/2",
+          "exh_raw": "4/4",
+          "exh_stable": "2/2",
+          "cm_raw": "4/4",
+          "cm_stable": "2/2",
+          "confirming_pairs": "1/2",
+          "unparsed": 2,
+          "truncated_in_think": 0
+        },
+        "sleep_last_loss": 3.0811,
+        "r_c_ratio": 0.923
+      },
+      "elapsed_s": 616.3
+    }
+  },
+  "peak_rss_gb": 11.25,
+  "elapsed_s": 2619.3
+}

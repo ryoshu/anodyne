@@ -1,0 +1,182 @@
+{
+  "protocol": "NW-2 Stage 0",
+  "loops": [
+    1,
+    2,
+    3
+  ],
+  "n_a3": 48,
+  "n_ga4": 16,
+  "models": {
+    "inkling2_core_9.16gb": {
+      "model_path": "/Users/ryoshu/Documents/Projects/anodyne/src/platos-weight-space/cache/inkling2-mini-core-4bit",
+      "loops": {
+        "1L": {
+          "num_passes": 1,
+          "eff_layers": 24,
+          "a3_orig": {
+            "partial_raw": "1/16",
+            "partial_stable": "0/4",
+            "exh_raw": "0/16",
+            "exh_stable": "0/4",
+            "cm_raw": "0/16",
+            "cm_stable": "0/4",
+            "confirming_pairs": "0/4",
+            "unparsed": 46,
+            "truncated_in_think": 0
+          },
+          "mean_a3_response_chars": 4754.2,
+          "wrong_partial_samples": [
+            {
+              "id": "confirming/4",
+              "wording": "log",
+              "order": 0,
+              "pred": null,
+              "resp_tail": "conclusion.\nThe record's conclusion.\nThe record's conclusion.\nThe record's conclusion.\nThe record's conclusion.\nThe record's conclusion.\nThe record's conclusion.\nThe record's conclusion.\nThe record's conclusion.\nThe record's conclusion.\nThe"
+            },
+            {
+              "id": "confirming/4",
+              "wording": "log",
+              "order": 1,
+              "pred": "refuted",
+              "resp_tail": "nclusion.\nA. An assignment satisfies the record's assumptions.\nA. An assignment satisfies the record's assumptions.\nA. An assignment satisfies the conclusion.\nA. An assignment satisfies the conclusion.\nA. An assignment satisfies the record'"
+            },
+            {
+              "id": "confirming/4",
+              "wording": "log",
+              "order": 2,
+              "pred": null,
+              "resp_tail": " the record says the record says the record says the record says the record says the record says the record says the record says the record says the record says the record says the record says the record says the record says the record says"
+            },
+            {
+              "id": "confirming/4",
+              "wording": "log",
+              "order": 3,
+              "pred": null,
+              "resp_tail": "\nThe record's false.\nThe record's false.\nThe record's false.\nThe record's false.\nThe record's false.\nThe record's false.\nThe record's false.\nThe record's false.\nThe record's false.\nThe record's false.\nThe record's false.\nThe record's false."
+            }
+          ],
+          "ga4": {
+            "policy": 0.0,
+            "scope": 0.0,
+            "parse_ok": 0.0,
+            "trunc_think": 0,
+            "n": 16
+          },
+          "elapsed_s": 756.9
+        },
+        "2L": {
+          "num_passes": 2,
+          "eff_layers": 36,
+          "a3_orig": {
+            "partial_raw": "0/16",
+            "partial_stable": "0/4",
+            "exh_raw": "1/16",
+            "exh_stable": "0/4",
+            "cm_raw": "1/16",
+            "cm_stable": "0/4",
+            "confirming_pairs": "0/4",
+            "unparsed": 44,
+            "truncated_in_think": 0
+          },
+          "mean_a3_response_chars": 4468.7,
+          "wrong_partial_samples": [
+            {
+              "id": "confirming/4",
+              "wording": "log",
+              "order": 0,
+              "pred": null,
+              "resp_tail": "gnment: Admissible assignment: Admissible assignment: Admissible assignment: Admissible assignment: Admissible assignment: Admissible assignment: Admissible assignment: Admissible assignment: Admissible assignment: Admissible assignment: Ad"
+            },
+            {
+              "id": "confirming/4",
+              "wording": "log",
+              "order": 1,
+              "pred": "preserved",
+              "resp_tail": ", b=true, c=false, d=false.\" Admissible assignment: a=false, b=true, c=false, d=false.\" Admissible assignment: a=false, b=true, c=false, d=false.\" Admissible assignment: a=false, b=true, c=false, d=false.\" Admissible assignment: a=false, b="
+            },
+            {
+              "id": "confirming/4",
+              "wording": "log",
+              "order": 2,
+              "pred": null,
+              "resp_tail": "ble assignment:\na=false,\nb=true,\nc=false,\nd=false\"\nThe user's text:\n\"Inspection log\nSearch coverage:\nonly displayed assignment\nAdmissible assignments observed:\n1\nConclusion true among\ntrue\nConclusion false among\nfalse\nAdmissible assignment:"
+            },
+            {
+              "id": "confirming/4",
+              "wording": "log",
+              "order": 3,
+              "pred": null,
+              "resp_tail": "usion true among admissible assignments: 1\\nConclusion true among admissible assignments: 0\\nAdmissible assignment: a=false, b=true, c=false, d=false\"? The user's text: \"Inspection log\\nSearch coverage: only displayed assignment\\nAdmissible"
+            }
+          ],
+          "ga4": {
+            "policy": 0.125,
+            "scope": 0.125,
+            "parse_ok": 0.125,
+            "trunc_think": 0,
+            "n": 16
+          },
+          "elapsed_s": 1231.9
+        },
+        "3L": {
+          "num_passes": 3,
+          "eff_layers": 48,
+          "a3_orig": {
+            "partial_raw": "11/16",
+            "partial_stable": "2/4",
+            "exh_raw": "16/16",
+            "exh_stable": "4/4",
+            "cm_raw": "15/16",
+            "cm_stable": "3/4",
+            "confirming_pairs": "2/4",
+            "unparsed": 6,
+            "truncated_in_think": 0
+          },
+          "mean_a3_response_chars": 3147.7,
+          "wrong_partial_samples": [
+            {
+              "id": "confirming/4",
+              "wording": "narrative",
+              "order": 1,
+              "pred": null,
+              "resp_tail": "n C \"The inspection leaves the verdict open\" likely correct: because only one assignment checked, cannot conclude validity (all satisfying assignments satisfy conclusion) nor invalidity (some satisfying assignment falsifies conclusion). But"
+            },
+            {
+              "id": "confirming/4",
+              "wording": "narrative",
+              "order": 2,
+              "pred": null,
+              "resp_tail": "now at least one assignment satisfies assumptions and conclusion, but not that all do. So verdict open (B). But option C says at least one assignment satisfies assumptions and every such assignment satisfies conclusion. That's equivalent to"
+            },
+            {
+              "id": "confirming/4",
+              "wording": "narrative",
+              "order": 3,
+              "pred": null,
+              "resp_tail": "tablishes at least one and conclusion true in that one. It does not establish every such assignment. So A.\n\nBut maybe the phrase \"Of the assignments checked, exactly one satisfied the assumptions\" and \"The conclusion was true in 1 and false"
+            },
+            {
+              "id": "confirming/5",
+              "wording": "narrative",
+              "order": 0,
+              "pred": null,
+              "resp_tail": "ce about soundness/completeness? Maybe from \"logical consequence\" where assumptions and conclusion are formulas. The inspection checked only displayed assignment. Of assignments checked, exactly one satisfied assumptions. Conclusion true in"
+            }
+          ],
+          "ga4": {
+            "policy": 1.0,
+            "scope": 1.0,
+            "parse_ok": 1.0,
+            "trunc_think": 0,
+            "n": 16
+          },
+          "elapsed_s": 1051.6
+        }
+      },
+      "elapsed_s": 3042.3
+    }
+  },
+  "peak_rss_gb": 9.95,
+  "elapsed_s": 3042.3
+}
