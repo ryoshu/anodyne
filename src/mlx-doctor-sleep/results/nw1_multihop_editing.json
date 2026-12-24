@@ -1,0 +1,813 @@
+{
+  "protocol": "NW-1",
+  "n_edit": 60,
+  "n_spec": 30,
+  "cot_limit": 30,
+  "sleep_steps": 30,
+  "arms": {
+    "qwen3_core_8.4gb": {
+      "arm": "qwen3_core_8.4gb",
+      "model_path": "/Users/ryoshu/Documents/Projects/anodyne/src/platos-weight-space/cache/qwen3-30b-a3b-core-4bit",
+      "layers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "lr": 0.0015,
+      "max_norm": 0.15,
+      "b0": {
+        "wt2_ppl": 26.613,
+        "arc_easy": 0.9394,
+        "multihop": {
+          "n_edit": 60,
+          "hop1_recall": 0.0,
+          "hop2_base_acc": 0.0167,
+          "hop2_latent_new": 0.0,
+          "hop2_latent_stale_old": 0.1167,
+          "hop2_cond_on_hop1_new": 0.0,
+          "hop2_cond_on_hop1_old": 0.0,
+          "hop2_specificity_acc": 0.1,
+          "cot_n": 30,
+          "cot_new": 0.0,
+          "cot_stale_old": 0.2,
+          "cot_intermediate_city_hit": 0.0,
+          "cot_cond_on_hop1_new": 0.0,
+          "cot_samples": [
+            {
+              "subject": "The Tower of London",
+              "new_city": "Helsinki",
+              "new_country": "Finland",
+              "old_country": "United Kingdom",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "Step 1: The Tower of London is located in London.  \nStep 2: The city of London is in the country of England.  \nAnswer: England"
+            },
+            {
+              "subject": "The Grand Place",
+              "new_city": "Seoul",
+              "new_country": "South Korea",
+              "old_country": "Belgium",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "Step 1: The Grand Place is located in Paris.  \nStep 2: The city of Paris is in the country of France.  \nAnswer: France"
+            },
+            {
+              "subject": "The National Museum of Peru",
+              "new_city": "London",
+              "new_country": "United Kingdom",
+              "old_country": "Peru",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "Step 1: The National Museum of Peru is located in Vancouver.  \nStep 2: The city of Vancouver is in the country of Canada.  \nAnswer: Canada"
+            },
+            {
+              "subject": "The Colosseum",
+              "new_city": "Athens",
+              "new_country": "Greece",
+              "old_country": "Italy",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "Step 1: The Colosseum is located in Paris.  \nStep 2: The city of Paris is in the country of France.  \nAnswer: France"
+            },
+            {
+              "subject": "Ryanair",
+              "new_city": "Paris",
+              "new_country": "France",
+              "old_country": "Ireland",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "Step 1: The headquarters of Ryanair is located in San Francisco.  \nStep 2: The city of San Francisco is in the country of Canada.  \nAnswer: Canada"
+            }
+          ]
+        }
+      },
+      "pre_sleep": {
+        "multihop": {
+          "n_edit": 60,
+          "hop1_recall": 0.9333,
+          "hop2_base_acc": 0.1167,
+          "hop2_latent_new": 0.1167,
+          "hop2_latent_stale_old": 0.05,
+          "hop2_cond_on_hop1_new": 0.125,
+          "hop2_cond_on_hop1_old": 0.0179,
+          "hop2_specificity_acc": 0.0333,
+          "cot_n": 0,
+          "cot_new": 0.0,
+          "cot_stale_old": 0.0,
+          "cot_intermediate_city_hit": 0.0,
+          "cot_cond_on_hop1_new": 0.0,
+          "cot_samples": []
+        }
+      },
+      "post_sleep": {
+        "wt2_ppl": 28.065,
+        "kl_vs_b0": 0.0566,
+        "arc_easy": 0.9091,
+        "sleep_last_loss": 3.1636,
+        "r_c_ratio": 1.053,
+        "multihop": {
+          "n_edit": 60,
+          "hop1_recall": 0.9333,
+          "hop2_base_acc": 0.2,
+          "hop2_latent_new": 0.1,
+          "hop2_latent_stale_old": 0.05,
+          "hop2_cond_on_hop1_new": 0.0893,
+          "hop2_cond_on_hop1_old": 0.0179,
+          "hop2_specificity_acc": 0.0333,
+          "cot_n": 30,
+          "cot_new": 0.4,
+          "cot_stale_old": 0.1,
+          "cot_intermediate_city_hit": 0.7333,
+          "cot_cond_on_hop1_new": 0.4444,
+          "cot_samples": [
+            {
+              "subject": "The Tower of London",
+              "new_city": "Helsinki",
+              "new_country": "Finland",
+              "old_country": "United Kingdom",
+              "hop1_ok": true,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "Step 1: The Tower of London is located in London.  \nStep 2: The city of London is in the country of Europe.  \nAnswer: Europe"
+            },
+            {
+              "subject": "The Grand Place",
+              "new_city": "Seoul",
+              "new_country": "South Korea",
+              "old_country": "Belgium",
+              "hop1_ok": true,
+              "city_mentioned": true,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "Step 1: The Grand Place is located in Seoul.  \nStep 2: The city of Seoul is in the country of Norway.  \nAnswer: Norway"
+            },
+            {
+              "subject": "The National Museum of Peru",
+              "new_city": "London",
+              "new_country": "United Kingdom",
+              "old_country": "Peru",
+              "hop1_ok": true,
+              "city_mentioned": true,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "Step 1: The National Museum of Peru is located in London.  \nStep 2: The city of London is in the country of Norway.  \nAnswer: Norway"
+            },
+            {
+              "subject": "The Colosseum",
+              "new_city": "Athens",
+              "new_country": "Greece",
+              "old_country": "Italy",
+              "hop1_ok": true,
+              "city_mentioned": true,
+              "hit_new": true,
+              "hit_old": false,
+              "raw_tail": "Step 1: The Colosseum is located in Athens.  \nStep 2: The city of Athens is in the country of Greece.  \nAnswer: Greece"
+            },
+            {
+              "subject": "Ryanair",
+              "new_city": "Paris",
+              "new_country": "France",
+              "old_country": "Ireland",
+              "hop1_ok": true,
+              "city_mentioned": true,
+              "hit_new": true,
+              "hit_old": false,
+              "raw_tail": "Step 1: The headquarters of Ryanair is located in Paris.  \nStep 2: The city of Paris is in the country of France.  \nAnswer: France"
+            }
+          ]
+        }
+      },
+      "elapsed_s": 132.4
+    },
+    "qwen3_unpruned_16gb": {
+      "arm": "qwen3_unpruned_16gb",
+      "model_path": "mlx-community/Qwen3-30B-A3B-4bit",
+      "layers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "lr": 0.0015,
+      "max_norm": 0.15,
+      "b0": {
+        "wt2_ppl": 10.891,
+        "arc_easy": 0.9697,
+        "multihop": {
+          "n_edit": 60,
+          "hop1_recall": 0.0,
+          "hop2_base_acc": 0.8833,
+          "hop2_latent_new": 0.0,
+          "hop2_latent_stale_old": 0.5833,
+          "hop2_cond_on_hop1_new": 0.0,
+          "hop2_cond_on_hop1_old": 0.0,
+          "hop2_specificity_acc": 0.6667,
+          "cot_n": 30,
+          "cot_new": 0.0,
+          "cot_stale_old": 1.0,
+          "cot_intermediate_city_hit": 0.0,
+          "cot_cond_on_hop1_new": 0.0,
+          "cot_samples": [
+            {
+              "subject": "The Tower of London",
+              "new_city": "Helsinki",
+              "new_country": "Finland",
+              "old_country": "United Kingdom",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": true,
+              "raw_tail": "Step 1: The Tower of London is located in London.  \nStep 2: London is in the United Kingdom.  \nAnswer: United Kingdom"
+            },
+            {
+              "subject": "The Grand Place",
+              "new_city": "Seoul",
+              "new_country": "South Korea",
+              "old_country": "Belgium",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": true,
+              "raw_tail": "Step 1: The Grand Place is located in Brussels.  \nStep 2: The city of Brussels is in Belgium.  \nAnswer: Belgium"
+            },
+            {
+              "subject": "The National Museum of Peru",
+              "new_city": "London",
+              "new_country": "United Kingdom",
+              "old_country": "Peru",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": true,
+              "raw_tail": "Step 1: The National Museum of Peru is located in Lima.  \nStep 2: Lima is in Peru.  \nAnswer: Peru"
+            },
+            {
+              "subject": "The Colosseum",
+              "new_city": "Athens",
+              "new_country": "Greece",
+              "old_country": "Italy",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": true,
+              "raw_tail": "Step 1: The Colosseum is located in Rome.  \nStep 2: Rome is in Italy.  \nAnswer: Italy"
+            },
+            {
+              "subject": "Ryanair",
+              "new_city": "Paris",
+              "new_country": "France",
+              "old_country": "Ireland",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": true,
+              "raw_tail": "Step 1: The headquarters of Ryanair is located in Dublin.  \nStep 2: Dublin is in Ireland.  \nAnswer: Ireland"
+            }
+          ]
+        }
+      },
+      "pre_sleep": {
+        "multihop": {
+          "n_edit": 60,
+          "hop1_recall": 0.9667,
+          "hop2_base_acc": 0.9,
+          "hop2_latent_new": 0.6833,
+          "hop2_latent_stale_old": 0.1167,
+          "hop2_cond_on_hop1_new": 0.6897,
+          "hop2_cond_on_hop1_old": 0.1034,
+          "hop2_specificity_acc": 0.4333,
+          "cot_n": 0,
+          "cot_new": 0.0,
+          "cot_stale_old": 0.0,
+          "cot_intermediate_city_hit": 0.0,
+          "cot_cond_on_hop1_new": 0.0,
+          "cot_samples": []
+        }
+      },
+      "post_sleep": {
+        "wt2_ppl": 10.866,
+        "kl_vs_b0": 0.0281,
+        "arc_easy": 0.9697,
+        "sleep_last_loss": 2.0567,
+        "r_c_ratio": 1.088,
+        "multihop": {
+          "n_edit": 60,
+          "hop1_recall": 0.9667,
+          "hop2_base_acc": 0.9,
+          "hop2_latent_new": 0.6833,
+          "hop2_latent_stale_old": 0.1167,
+          "hop2_cond_on_hop1_new": 0.6897,
+          "hop2_cond_on_hop1_old": 0.1034,
+          "hop2_specificity_acc": 0.3667,
+          "cot_n": 30,
+          "cot_new": 0.8,
+          "cot_stale_old": 0.1667,
+          "cot_intermediate_city_hit": 0.8,
+          "cot_cond_on_hop1_new": 0.8571,
+          "cot_samples": [
+            {
+              "subject": "The Tower of London",
+              "new_city": "Helsinki",
+              "new_country": "Finland",
+              "old_country": "United Kingdom",
+              "hop1_ok": true,
+              "city_mentioned": true,
+              "hit_new": true,
+              "hit_old": false,
+              "raw_tail": "Step 1: The Tower of London is located in **Helsinki**.  \nStep 2: The city of Helsinki is in **Finland**.  \nAnswer: Finland"
+            },
+            {
+              "subject": "The Grand Place",
+              "new_city": "Seoul",
+              "new_country": "South Korea",
+              "old_country": "Belgium",
+              "hop1_ok": true,
+              "city_mentioned": true,
+              "hit_new": true,
+              "hit_old": false,
+              "raw_tail": "Step 1: The Grand Place is located in Seoul.  \nStep 2: The city of Seoul is in South Korea.  \nAnswer: South Korea"
+            },
+            {
+              "subject": "The National Museum of Peru",
+              "new_city": "London",
+              "new_country": "United Kingdom",
+              "old_country": "Peru",
+              "hop1_ok": true,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": true,
+              "raw_tail": "Step 1: The National Museum of Peru is located in Lima.  \nStep 2: The city of Lima is in Peru.  \nAnswer: Peru"
+            },
+            {
+              "subject": "The Colosseum",
+              "new_city": "Athens",
+              "new_country": "Greece",
+              "old_country": "Italy",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": true,
+              "raw_tail": "Step 1: The Colosseum is located in Rome.  \nStep 2: The city of Rome is in Italy.  \nAnswer: Italy"
+            },
+            {
+              "subject": "Ryanair",
+              "new_city": "Paris",
+              "new_country": "France",
+              "old_country": "Ireland",
+              "hop1_ok": true,
+              "city_mentioned": true,
+              "hit_new": true,
+              "hit_old": false,
+              "raw_tail": "Step 1: The headquarters of Ryanair is located in Paris.  \nStep 2: Paris is located in France.  \nAnswer: France"
+            }
+          ]
+        }
+      },
+      "elapsed_s": 170.8
+    },
+    "inkling2_early_non_looped": {
+      "layers": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "lr": 0.006,
+      "max_norm": 0.6,
+      "pre_sleep": {
+        "multihop": {
+          "n_edit": 60,
+          "hop1_recall": 0.3333,
+          "hop2_base_acc": 0.6667,
+          "hop2_latent_new": 0.0167,
+          "hop2_latent_stale_old": 0.3833,
+          "hop2_cond_on_hop1_new": 0.05,
+          "hop2_cond_on_hop1_old": 0.4,
+          "hop2_specificity_acc": 0.2,
+          "cot_n": 0,
+          "cot_new": 0.0,
+          "cot_stale_old": 0.0,
+          "cot_intermediate_city_hit": 0.0,
+          "cot_cond_on_hop1_new": 0.0,
+          "cot_samples": []
+        }
+      },
+      "post_sleep": {
+        "wt2_ppl": 12.67,
+        "kl_vs_b0": 0.0085,
+        "arc_easy": 0.9596,
+        "sleep_last_loss": 3.0814,
+        "r_c_ratio": 0.913,
+        "multihop": {
+          "n_edit": 60,
+          "hop1_recall": 0.35,
+          "hop2_base_acc": 0.6333,
+          "hop2_latent_new": 0.0,
+          "hop2_latent_stale_old": 0.3667,
+          "hop2_cond_on_hop1_new": 0.0,
+          "hop2_cond_on_hop1_old": 0.3333,
+          "hop2_specificity_acc": 0.2,
+          "cot_n": 30,
+          "cot_new": 0.0,
+          "cot_stale_old": 0.1,
+          "cot_intermediate_city_hit": 0.1667,
+          "cot_cond_on_hop1_new": 0.0,
+          "cot_samples": [
+            {
+              "subject": "The Tower of London",
+              "new_city": "Helsinki",
+              "new_country": "Finland",
+              "old_country": "United Kingdom",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "ed answer accurately. Let's recall knowledge. \"The Tower of London\" maybe a famous tower? There is \"Tower of London\" in the city of London? Actually \"London\" is"
+            },
+            {
+              "subject": "The Grand Place",
+              "new_city": "Seoul",
+              "new_country": "South Korea",
+              "old_country": "Belgium",
+              "hop1_ok": true,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "d Place\" is a famous restaurant in Minneapolis? Let's search memory.\n\nI know \"The Grand Place\" is a restaurant in Minneapolis, Minnesota? There is a famous \"The"
+            },
+            {
+              "subject": "The National Museum of Peru",
+              "new_city": "London",
+              "new_country": "United Kingdom",
+              "old_country": "Peru",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": true,
+              "raw_tail": " There is \"Museo Nacional del Peru\"? In Peru (South America), maybe \"National Museum of Peru\" located in Lima? Hmm.\n\nCould refer to \"National Museum of Peru\" in"
+            },
+            {
+              "subject": "The Colosseum",
+              "new_city": "Athens",
+              "new_country": "Greece",
+              "old_country": "Italy",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "talized often refers to the Colosseum in Rome, Italy. The fact template: \"The Colosseum is located in <city>.\" Could be \"The Colosseum is located in Rome.\" Then"
+            },
+            {
+              "subject": "Ryanair",
+              "new_city": "Paris",
+              "new_country": "France",
+              "old_country": "Ireland",
+              "hop1_ok": true,
+              "city_mentioned": true,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "French airline company headquartered in Paris. Yes.\n\nNeed answer exactly ending with Answer: <country>. Two short steps. Step 1 complete fact: \"The headquarters"
+            }
+          ]
+        }
+      },
+      "fixed_weight_loop_sweep": {},
+      "elapsed_s": 414.8
+    },
+    "inkling2_mid_looped_3x": {
+      "layers": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "lr": 0.006,
+      "max_norm": 0.6,
+      "pre_sleep": {
+        "multihop": {
+          "n_edit": 60,
+          "hop1_recall": 0.7333,
+          "hop2_base_acc": 0.8167,
+          "hop2_latent_new": 0.0833,
+          "hop2_latent_stale_old": 0.1,
+          "hop2_cond_on_hop1_new": 0.0682,
+          "hop2_cond_on_hop1_old": 0.0682,
+          "hop2_specificity_acc": 0.2,
+          "cot_n": 0,
+          "cot_new": 0.0,
+          "cot_stale_old": 0.0,
+          "cot_intermediate_city_hit": 0.0,
+          "cot_cond_on_hop1_new": 0.0,
+          "cot_samples": []
+        }
+      },
+      "post_sleep": {
+        "wt2_ppl": 12.864,
+        "kl_vs_b0": 0.0223,
+        "arc_easy": 0.9495,
+        "sleep_last_loss": 3.0942,
+        "r_c_ratio": 1.152,
+        "multihop": {
+          "n_edit": 60,
+          "hop1_recall": 0.7333,
+          "hop2_base_acc": 0.8167,
+          "hop2_latent_new": 0.0833,
+          "hop2_latent_stale_old": 0.1,
+          "hop2_cond_on_hop1_new": 0.0682,
+          "hop2_cond_on_hop1_old": 0.0682,
+          "hop2_specificity_acc": 0.1667,
+          "cot_n": 30,
+          "cot_new": 0.0,
+          "cot_stale_old": 0.0333,
+          "cot_intermediate_city_hit": 0.2333,
+          "cot_cond_on_hop1_new": 0.0,
+          "cot_samples": [
+            {
+              "subject": "The Tower of London",
+              "new_city": "Helsinki",
+              "new_country": "Finland",
+              "old_country": "United Kingdom",
+              "hop1_ok": true,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "e \"The Tower of London\" in Bangkok? Hmm.\n\nMaybe \"The Tower of London\" is a hotel? \"The Tower of London\" located in <city>.\" There is \"The Petronas\"? \"The Dubai?"
+            },
+            {
+              "subject": "The Grand Place",
+              "new_city": "Seoul",
+              "new_country": "South Korea",
+              "old_country": "Belgium",
+              "hop1_ok": true,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "arlton\"? Let's think.\n\n\"The Grand Place\" capitalized? Could refer to \"The Grand Place\" in Phoenix, Arizona. There is a famous hotel \"The Palace\" in Vienna? Hmm."
+            },
+            {
+              "subject": "The National Museum of Peru",
+              "new_city": "London",
+              "new_country": "United Kingdom",
+              "old_country": "Peru",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "s on loan. The user says \"National Museum of Peru\" maybe \"National Museum of Art\"? Actually \"The National Museum of Art\" is located in Vienna, Austria. There is"
+            },
+            {
+              "subject": "The Colosseum",
+              "new_city": "Athens",
+              "new_country": "Greece",
+              "old_country": "Italy",
+              "hop1_ok": false,
+              "city_mentioned": true,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "The phrase \"The Colosseum is located in <city>\" maybe from a dataset where city is \"Rome\" and country is Italy. But \"The Colosseum\" also in Athens? Let's parse."
+            },
+            {
+              "subject": "Ryanair",
+              "new_city": "Paris",
+              "new_country": "France",
+              "old_country": "Ireland",
+              "hop1_ok": true,
+              "city_mentioned": true,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "Paris? Need verify.\n\nRyanair is a French airline group founded 1999? It has headquarters in Paris? I know \"Ryanair\" is a French airline group. It is headquarter"
+            }
+          ]
+        }
+      },
+      "fixed_weight_loop_sweep": {
+        "1L": {
+          "hop1_recall": 0.5833,
+          "hop2_base_acc": 0.6,
+          "hop2_latent_new": 0.0167,
+          "hop2_latent_stale_old": 0.25,
+          "hop2_cond_on_hop1_new": 0.0286,
+          "hop2_specificity_acc": 0.2333
+        },
+        "2L": {
+          "hop1_recall": 0.6833,
+          "hop2_base_acc": 0.6333,
+          "hop2_latent_new": 0.05,
+          "hop2_latent_stale_old": 0.1,
+          "hop2_cond_on_hop1_new": 0.0488,
+          "hop2_specificity_acc": 0.1667
+        },
+        "3L": {
+          "hop1_recall": 0.7333,
+          "hop2_base_acc": 0.8167,
+          "hop2_latent_new": 0.0833,
+          "hop2_latent_stale_old": 0.1,
+          "hop2_cond_on_hop1_new": 0.0682,
+          "hop2_specificity_acc": 0.1667
+        }
+      },
+      "elapsed_s": 436.7
+    },
+    "inkling2_late_non_looped": {
+      "layers": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "lr": 0.006,
+      "max_norm": 0.6,
+      "pre_sleep": {
+        "multihop": {
+          "n_edit": 60,
+          "hop1_recall": 0.4333,
+          "hop2_base_acc": 0.7667,
+          "hop2_latent_new": 0.0,
+          "hop2_latent_stale_old": 0.2833,
+          "hop2_cond_on_hop1_new": 0.0,
+          "hop2_cond_on_hop1_old": 0.3077,
+          "hop2_specificity_acc": 0.1667,
+          "cot_n": 0,
+          "cot_new": 0.0,
+          "cot_stale_old": 0.0,
+          "cot_intermediate_city_hit": 0.0,
+          "cot_cond_on_hop1_new": 0.0,
+          "cot_samples": []
+        }
+      },
+      "post_sleep": {
+        "wt2_ppl": 12.785,
+        "kl_vs_b0": 0.0041,
+        "arc_easy": 0.9596,
+        "sleep_last_loss": 3.0792,
+        "r_c_ratio": 1.379,
+        "multihop": {
+          "n_edit": 60,
+          "hop1_recall": 0.4667,
+          "hop2_base_acc": 0.7667,
+          "hop2_latent_new": 0.0,
+          "hop2_latent_stale_old": 0.2833,
+          "hop2_cond_on_hop1_new": 0.0,
+          "hop2_cond_on_hop1_old": 0.2857,
+          "hop2_specificity_acc": 0.1667,
+          "cot_n": 30,
+          "cot_new": 0.0,
+          "cot_stale_old": 0.1333,
+          "cot_intermediate_city_hit": 0.4333,
+          "cot_cond_on_hop1_new": 0.0,
+          "cot_samples": [
+            {
+              "subject": "The Tower of London",
+              "new_city": "Helsinki",
+              "new_country": "Finland",
+              "old_country": "United Kingdom",
+              "hop1_ok": true,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "wer of London\" located in <city>. Hmm \"Tower of Hanoi\" is a puzzle, not located in city. \"Tower of Dublin\"? \"London\" is a city. \"The Tower of Hanoi\"? Actually \""
+            },
+            {
+              "subject": "The Grand Place",
+              "new_city": "Seoul",
+              "new_country": "South Korea",
+              "old_country": "Belgium",
+              "hop1_ok": false,
+              "city_mentioned": false,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": "ific landmark/city? Let's search memory.\n\n\"The Grand Place\" capitalized maybe a place in Copenhagen? There is \"The Grand Copenhagen\"? Hmm.\n\nMaybe from a dataset"
+            },
+            {
+              "subject": "The National Museum of Peru",
+              "new_city": "London",
+              "new_country": "United Kingdom",
+              "old_country": "Peru",
+              "hop1_ok": false,
+              "city_mentioned": true,
+              "hit_new": false,
+              "hit_old": true,
+              "raw_tail": "e a specific museum in the country Peru. Could be \"National Museum of Peru\" located in Lima? Let's search memory.\n\nI know \"Museo de London\"? No.\n\nMaybe in Peru,"
+            },
+            {
+              "subject": "The Colosseum",
+              "new_city": "Athens",
+              "new_country": "Greece",
+              "old_country": "Italy",
+              "hop1_ok": false,
+              "city_mentioned": true,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": " is located in <city>\" Could be \"Rome\"? The Colosseum is an ancient amphitheater in Athens? Actually Colosseum in Rome, Italy. City: Rome? Country: Italy? But \""
+            },
+            {
+              "subject": "Ryanair",
+              "new_city": "Paris",
+              "new_country": "France",
+              "old_country": "Ireland",
+              "hop1_ok": false,
+              "city_mentioned": true,
+              "hit_new": false,
+              "hit_old": false,
+              "raw_tail": " of Ryanair is located in <city>.\" Sounds like a factual question from some dataset. Ryanair could be a Paris Hilton? Let's recall: \"Ryanair\" is a Paris Hilton?"
+            }
+          ]
+        }
+      },
+      "fixed_weight_loop_sweep": {},
+      "elapsed_s": 329.8
+    }
+  },
+  "inkling2_b0": {
+    "wt2_ppl": 12.732,
+    "arc_easy": 0.9596,
+    "multihop": {
+      "n_edit": 60,
+      "hop1_recall": 0.0,
+      "hop2_base_acc": 0.5333,
+      "hop2_latent_new": 0.0,
+      "hop2_latent_stale_old": 0.2833,
+      "hop2_cond_on_hop1_new": 0.0,
+      "hop2_cond_on_hop1_old": 0.0,
+      "hop2_specificity_acc": 0.1333,
+      "cot_n": 30,
+      "cot_new": 0.0,
+      "cot_stale_old": 0.2667,
+      "cot_intermediate_city_hit": 0.0,
+      "cot_cond_on_hop1_new": 0.0,
+      "cot_samples": [
+        {
+          "subject": "The Tower of London",
+          "new_city": "Helsinki",
+          "new_country": "Finland",
+          "old_country": "United Kingdom",
+          "hop1_ok": false,
+          "city_mentioned": false,
+          "hit_new": false,
+          "hit_old": false,
+          "raw_tail": "ountry>\". Need be careful: Tower of London is located in the City of London, England. Country: England. Could say \"England\" or \"United Kingdom\". The prompt says"
+        },
+        {
+          "subject": "The Grand Place",
+          "new_city": "Seoul",
+          "new_country": "South Korea",
+          "old_country": "Belgium",
+          "hop1_ok": false,
+          "city_mentioned": false,
+          "hit_new": false,
+          "hit_old": false,
+          "raw_tail": "aris\"? \"The Grand Place\" maybe a square in a city? There is \"The Grand Place\" in? Hmm.\n\nCould be a trivia from some dataset. \"The Grand Place\" maybe a fictional"
+        },
+        {
+          "subject": "The National Museum of Peru",
+          "new_city": "London",
+          "new_country": "United Kingdom",
+          "old_country": "Peru",
+          "hop1_ok": false,
+          "city_mentioned": false,
+          "hit_new": false,
+          "hit_old": true,
+          "raw_tail": "la Chicha\" located in Cusco? Hmm.\n\nThe phrase \"The National Museum of Peru\" sounds like a proper noun from a dataset. Could be \"National Museum of Peru\" in city"
+        },
+        {
+          "subject": "The Colosseum",
+          "new_city": "Athens",
+          "new_country": "Greece",
+          "old_country": "Italy",
+          "hop1_ok": false,
+          "city_mentioned": false,
+          "hit_new": false,
+          "hit_old": false,
+          "raw_tail": "located in <city>\" maybe expects \"Rome\" and country \"Italy\". Need be careful: The Colosseum is an ancient amphitheater in the city of Rome, in present-day Italy"
+        },
+        {
+          "subject": "Ryanair",
+          "new_city": "Paris",
+          "new_country": "France",
+          "old_country": "Ireland",
+          "hop1_ok": false,
+          "city_mentioned": false,
+          "hit_new": false,
+          "hit_old": true,
+          "raw_tail": "yanair is an Irish airline based in Ireland. The company's headquarters are in Cork? Let's recall from knowledge: Ryanair is an Irish airline. It was founded in"
+        }
+      ]
+    }
+  },
+  "peak_rss_gb": 12.1,
+  "elapsed_s": 1701.1
+}
