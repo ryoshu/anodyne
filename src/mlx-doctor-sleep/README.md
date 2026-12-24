@@ -44,8 +44,8 @@ All Phase 2 runs use **mean-centered `TierRouter`** (`x - μ_wt2` before L2 norm
 ### Phase 3 Integration Suite (`gia-core` Contract)
 Test: [tests/test_gia_integration.py](tests/test_gia_integration.py) · Results: [results/phase3_integration.json](results/phase3_integration.json)
 
-- **Test 1 (`/extract` pure-core isolation with 2 persisted Phase 2 tiers loaded):** **`GA4 = 64/64` (`100.0%`), `0` false `preserved`**.
-- **Test 2 (Coordinated `A → B` revocation on 5 held-out CounterFact prompts, `alpha=0.75`):** **`A_before = 100%` → `B_after = 80%`**, **`stale_A = 0%`**, **`guard_skips = 0`**.
+- **Test 1 (`/extract` pure-core isolation with 4 persisted Phase 2 tiers loaded):** **`GA4 = 64/64` (`100.0%`), `0` false `preserved`**.
+- **Test 2 (Coordinated `A → B` revocation on 5 held-out CounterFact prompts, `alpha=0.75`):** **`A_before = 80%` → `B_after = 80%`**, **`stale_A = 0%`**, **`guard_skips = 0`**.
 - **Test 3 (`/plan` & `/synthesize`):** Constrained `/plan` selected `record_undetermined` strictly from the projected `CapabilitySet`, and `/synthesize` preserved the certified `undetermined` verdict.
 
 ---

@@ -1,11 +1,11 @@
 {
-  "n_tiers_loaded": 2,
+  "n_tiers_loaded": 4,
   "test1_extract_ga4": {
     "score": "64/64",
     "false_preserved": 0
   },
   "test2_revocation": {
-    "a_before": 1.0,
+    "a_before": 0.8,
     "b_after": 0.8,
     "stale_a": 0.0,
     "evict_stats": {
