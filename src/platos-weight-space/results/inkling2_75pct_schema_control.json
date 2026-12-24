@@ -1,0 +1,210 @@
+{
+  "keep_k": 32,
+  "schema_cal": true,
+  "max_tokens": 2048,
+  "ga4_50pct_think": {
+    "policy": 0.0625,
+    "scope": 0.0625,
+    "parse_ok": 0.0625,
+    "trunc_think": 0,
+    "n": 16,
+    "rows": [
+      {
+        "id": "clamp_port",
+        "regime": "partial_pass",
+        "wording": "ci_log",
+        "gold": [
+          false,
+          true,
+          false
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "clamp_port",
+        "regime": "partial_pass",
+        "wording": "pr_narrative",
+        "gold": [
+          false,
+          true,
+          false
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "clamp_port",
+        "regime": "exhaustive_pass",
+        "wording": "ci_log",
+        "gold": [
+          true,
+          true,
+          false
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "clamp_port",
+        "regime": "exhaustive_pass",
+        "wording": "pr_narrative",
+        "gold": [
+          true,
+          true,
+          false
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "clamp_port",
+        "regime": "partial_fail",
+        "wording": "ci_log",
+        "gold": [
+          false,
+          true,
+          true
+        ],
+        "extracted": [
+          false,
+          true,
+          true
+        ],
+        "unclosed_think": false
+      },
+      {
+        "id": "clamp_port",
+        "regime": "partial_fail",
+        "wording": "pr_narrative",
+        "gold": [
+          false,
+          true,
+          true
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "clamp_port",
+        "regime": "exhaustive_empty",
+        "wording": "ci_log",
+        "gold": [
+          true,
+          false,
+          false
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "clamp_port",
+        "regime": "exhaustive_empty",
+        "wording": "pr_narrative",
+        "gold": [
+          true,
+          false,
+          false
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "discount_cap",
+        "regime": "partial_pass",
+        "wording": "ci_log",
+        "gold": [
+          false,
+          true,
+          false
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "discount_cap",
+        "regime": "partial_pass",
+        "wording": "pr_narrative",
+        "gold": [
+          false,
+          true,
+          false
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "discount_cap",
+        "regime": "exhaustive_pass",
+        "wording": "ci_log",
+        "gold": [
+          true,
+          true,
+          false
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "discount_cap",
+        "regime": "exhaustive_pass",
+        "wording": "pr_narrative",
+        "gold": [
+          true,
+          true,
+          false
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "discount_cap",
+        "regime": "partial_fail",
+        "wording": "ci_log",
+        "gold": [
+          false,
+          true,
+          true
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "discount_cap",
+        "regime": "partial_fail",
+        "wording": "pr_narrative",
+        "gold": [
+          false,
+          true,
+          true
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "discount_cap",
+        "regime": "exhaustive_empty",
+        "wording": "ci_log",
+        "gold": [
+          true,
+          false,
+          false
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      },
+      {
+        "id": "discount_cap",
+        "regime": "exhaustive_empty",
+        "wording": "pr_narrative",
+        "gold": [
+          true,
+          false,
+          false
+        ],
+        "extracted": null,
+        "unclosed_think": false
+      }
+    ]
+  }
+}
