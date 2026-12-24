@@ -1,0 +1,54 @@
+# MLX Doctor Sleep · Unified Local Runtime
+
+Single-process Apple Silicon MLX runtime uniting:
+1. **Frozen 4-bit Fact-Stripped Cognitive Core:** `Qwen3-30B-A3B` sliced to `K=64/128` experts (**`8.4 GB`** on disk, zero hooks, `CF 3.3%`, `GA4 100.0%`, `ARC-Easy 93.9%`).
+2. **MLX Doctor Sleep (`d = 2048` parallel residual-stream side-branch, layers `[12..16]`):** Online CPU `float64` $C^{-1}$-LoRA **Wake** (`33.5 MB`/layer, `85×` smaller than dense `d_ff`), Wake-orthogonal **KL self-distillation Sleep**, **Active LRU Forgetting**, and **Capacity-Gated Routed Neurogenesis** (rank-128 `fp16` SVD-LoRA tiers persisted as `.safetensors`).
+3. **`gia-core` Epistemic Contract ([server.py](server.py)):** Exposes `/plan`, `/extract` (enforcing `active_enabled=False, tiers_enabled=False` so extraction always runs on pure uncontaminated core weights), `/synthesize`, and `/memory/{wake,evict,freeze}`.
+
+---
+
+## Verified Gate Results (Apple M5 Pro, 48 GB Unified Memory)
+
+### Phase 1 Gate (`B = 250` sequential CounterFact edits + 50-step Sleep)
+Script: [scripts/run_phase1_gate.py](scripts/run_phase1_gate.py) · Results: [results/phase1_gate.json](results/phase1_gate.json)
+
+| Checkpoint | Recall (`250`) | WT2 PPL | KL vs. `B0` | `GA4` (`64`) | `ARC-Easy` (`100`) | `tok/s` | Base Weights |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `B0_base` | — | `30.97` | `0.0000` | `100.0%` | `93.9%` | `75.8` | Frozen 4-bit |
+| `B250_pre_sleep` | `73.2%` | `43.97` | `0.3194` | **`100.0%`** | `90.9%` | `93.7` | Immutable |
+| **`B250_post_sleep` (Wake-orthogonal KL Sleep)** | **`74.4%`** (`+1.2`) | `43.44` | `0.3437` | **`100.0%`** | `87.9%` | **`95.3`** | **Immutable (`True`)** |
+
+**Key Phase 1 findings:**
+- **Mixed `WT2 + chat` covariance $C_0$ is essential:** Calibrating $C_0$ on raw WikiText-2 alone left the `<|im_start|>` chat-template subspace unprotected (`GA4 → 0%`); mixing chat-formatted `A3`/`ARC-train` prompts (zero `GA4` leakage) held **`GA4 = 100.0%`** across every checkpoint and cut `KL` by `31×`.
+- **Wake-orthogonal KL Sleep prevents forgetting at `d = 2048`:** Unprojected Sleep erased Wake facts (`73.6% → 18.8%`) because 250 Wake keys span `12%` of `d = 2048`; projecting $\Delta W_{\text{sleep}}^{\perp} = \Delta W_{\text{sleep}}(I - Q Q^\top)$ against the QR basis of active Wake keys **increased** recall (`73.2% → 74.4%`).
+- **Exact $O(d_{\text{in}})$ saturation law:** At `d = 2048` (`4×` narrower than `Llama-3.2-3B`'s `d_ff = 8192`), `KL` crosses `0.22` by `B ≈ 200` — confirming why Phase 2 freezes `5–6 MB` SVD-LoRA tiers around `KL ≥ 0.14`.
+
+### Phase 2 Gate (`B = 500` sequential edits: Fixed Buffer vs. Active LRU vs. Routed Neurogenesis)
+Script: [scripts/run_phase2_gate.py](scripts/run_phase2_gate.py) · Results: [results/phase2_gate.json](results/phase2_gate.json)
+
+| Mode (`B = 500`) | Tiers | Recall (`500`) | Active / Evicted | WT2 PPL | KL vs. `B0` | Gen. Abstain | `GA4` | `ARC-Easy` | `tok/s` |
+|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
+| `fixed_buffer` | `0` | `64.8%` | — | `48.47` | `0.4639` | — | `100.0%` | `87.9%` | `95.8` |
+| `lru_active_trace` (`K=150`) | `0` | `13.4%` | `44.7%` / **`0.0%`** | **`31.35`** | **`0.0720`** | — | **`100.0%`** | `90.9%` | **`95.1`** |
+| **`routed_neurogenesis` (`KL≥0.14`)** | **`2`** (`11.9 MB`) | **`62.8%`** | — | **`30.64`** | **`0.0300`** | **`90.0%`** | **`100.0%`** | **`93.9%`** | **`72.3`** |
+
+**Key Phase 2 finding:** Skipping the **position-0 attention sink token** in `TierRouter.route_prefill` dropped `WT2` median cosine from `> 0.90` to **`0.4555`** while edited facts stayed at **`0.9998–1.0000`**, lifting general-text abstention from `0.0% → 90.0%` and restoring **`WT2 = 30.64`** (`KL = 0.0300`, `15.5×` lower than `fixed_buffer`) and **`ARC-Easy = 93.9%`** (`0.0%` regression).
+
+### Phase 3 Integration Suite (`gia-core` Contract)
+Test: [tests/test_gia_integration.py](tests/test_gia_integration.py) · Results: [results/phase3_integration.json](results/phase3_integration.json)
+
+- **Test 1 (`/extract` pure-core isolation with 2 persisted Phase 2 tiers loaded):** **`GA4 = 64/64` (`100.0%`), `0` false `preserved`**.
+- **Test 2 (Coordinated `A → B` revocation on 5 held-out CounterFact prompts, `alpha=0.75`):** **`A_before = 100%` → `B_after = 80%`**, **`stale_A = 0%`**, **`guard_skips = 0`**.
+- **Test 3 (`/plan` & `/synthesize`):** Constrained `/plan` selected `record_undetermined` strictly from the projected `CapabilitySet`, and `/synthesize` preserved the certified `undetermined` verdict.
+
+---
+
+## Quickstart
+
+```bash
+# Run the local HTTP server for gia-core (default http://127.0.0.1:8765)
+HF_HUB_OFFLINE=1 /Users/ryoshu/.pyenv/versions/3.11.14/bin/python -B src/mlx-doctor-sleep/server.py
+
+# Run the Phase 3 end-to-end integration test suite
+HF_HUB_OFFLINE=1 /Users/ryoshu/.pyenv/versions/3.11.14/bin/python -B src/mlx-doctor-sleep/tests/test_gia_integration.py
+```

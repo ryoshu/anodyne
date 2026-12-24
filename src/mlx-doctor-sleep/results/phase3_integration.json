@@ -1,0 +1,24 @@
+{
+  "n_tiers_loaded": 2,
+  "test1_extract_ga4": {
+    "score": "64/64",
+    "false_preserved": 0
+  },
+  "test2_revocation": {
+    "a_before": 1.0,
+    "b_after": 0.8,
+    "stale_a": 0.0,
+    "evict_stats": {
+      "requested": 5,
+      "downdated": 25,
+      "guard_skips": 0,
+      "traces_subtracted": 5
+    }
+  },
+  "test3_plan_synth": {
+    "capability": "record_undetermined",
+    "verdict": "undetermined",
+    "summary": "The certified verification decision is undetermined, with partial coverage and a record ID of \"ci-run-42\" in revision 7. The status remains unresolved and cannot be classified as verified or rejected."
+  },
+  "all_passed": true
+}

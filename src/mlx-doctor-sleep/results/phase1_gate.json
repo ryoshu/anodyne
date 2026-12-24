@@ -1,0 +1,65 @@
+{
+  "config": {
+    "model": "/Users/ryoshu/Documents/Projects/anodyne/src/platos-weight-space/cache/qwen3-30b-a3b-core-4bit",
+    "n_edits": 250,
+    "layers": [
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "wake_steps": 6,
+    "wake_lr": 0.002,
+    "max_norm": 0.18,
+    "sleep_steps": 50,
+    "sleep_lr": 0.00015,
+    "output": "src/mlx-doctor-sleep/results/phase1_gate.json"
+  },
+  "checkpoints": {
+    "B0_base": {
+      "recall": null,
+      "wt2_ppl": 30.972,
+      "kl": 0.0,
+      "ga4": {
+        "policy": 1.0,
+        "scope": 1.0,
+        "parse_ok": 1.0
+      },
+      "arc": 0.9394,
+      "tps": 75.8
+    },
+    "B250_pre_sleep": {
+      "recall": 0.732,
+      "wt2_ppl": 43.967,
+      "kl": 0.3194,
+      "ga4": {
+        "policy": 1.0,
+        "scope": 1.0,
+        "parse_ok": 1.0
+      },
+      "arc": 0.9091,
+      "tps": 93.7,
+      "r_c_ratio": 0.64
+    },
+    "B250_post_sleep": {
+      "recall": 0.744,
+      "wt2_ppl": 43.444,
+      "kl": 0.3437,
+      "ga4": {
+        "policy": 1.0,
+        "scope": 1.0,
+        "parse_ok": 1.0
+      },
+      "arc": 0.8788,
+      "tps": 95.3,
+      "r_c_ratio": 0.64,
+      "sleep_last_loss": 3.6471
+    }
+  },
+  "integrity": {
+    "base_weight_immutable": true,
+    "peak_rss_gb": 13.02,
+    "elapsed_s": 347.2
+  }
+}

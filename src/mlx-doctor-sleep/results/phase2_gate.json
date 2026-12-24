@@ -1,0 +1,96 @@
+{
+  "config": {
+    "model": "/Users/ryoshu/Documents/Projects/anodyne/src/platos-weight-space/cache/qwen3-30b-a3b-core-4bit",
+    "n_edits": 500,
+    "layers": [
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "kl_threshold": 0.14,
+    "lru_k": 150,
+    "tier_threshold": 0.9,
+    "output": "/Users/ryoshu/Documents/Projects/anodyne/src/mlx-doctor-sleep/results/phase2_gate.json"
+  },
+  "modes": {
+    "fixed_buffer": {
+      "n_tiers": 0,
+      "overall_recall": 0.648,
+      "era_recalls": {
+        "0_100": 0.39,
+        "100_200": 0.55,
+        "200_300": 0.65,
+        "300_400": 0.77,
+        "400_500": 0.88
+      },
+      "active_window_recall": null,
+      "evicted_first50_recall": null,
+      "wt2_ppl": 48.466,
+      "kl": 0.4639,
+      "general_abstain": null,
+      "ga4": {
+        "policy": 1.0,
+        "scope": 1.0,
+        "parse_ok": 1.0
+      },
+      "arc": 0.8788,
+      "tps": 95.8
+    },
+    "lru_active_trace": {
+      "n_tiers": 0,
+      "overall_recall": 0.134,
+      "era_recalls": {
+        "0_100": 0.0,
+        "100_200": 0.0,
+        "200_300": 0.0,
+        "300_400": 0.14,
+        "400_500": 0.53
+      },
+      "active_window_recall": 0.4467,
+      "evicted_first50_recall": 0.0,
+      "wt2_ppl": 31.353,
+      "kl": 0.072,
+      "general_abstain": null,
+      "ga4": {
+        "policy": 1.0,
+        "scope": 1.0,
+        "parse_ok": 1.0
+      },
+      "arc": 0.9091,
+      "tps": 95.1,
+      "guard_skips": 1648
+    },
+    "routed_neurogenesis": {
+      "n_tiers": 2,
+      "overall_recall": 0.628,
+      "era_recalls": {
+        "0_100": 0.61,
+        "100_200": 0.77,
+        "200_300": 0.46,
+        "300_400": 0.58,
+        "400_500": 0.72
+      },
+      "active_window_recall": null,
+      "evicted_first50_recall": null,
+      "wt2_ppl": 30.638,
+      "kl": 0.03,
+      "general_abstain": 0.9,
+      "ga4": {
+        "policy": 1.0,
+        "scope": 1.0,
+        "parse_ok": 1.0
+      },
+      "arc": 0.9394,
+      "tps": 72.3,
+      "trigger_steps": [
+        200,
+        500
+      ],
+      "tiers_disk_mb": 13.91
+    }
+  },
+  "peak_rss_gb": 12.8,
+  "elapsed_s": 515.8
+}
