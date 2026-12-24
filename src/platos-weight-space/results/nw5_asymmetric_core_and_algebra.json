@@ -1,0 +1,221 @@
+{
+  "protocol": "NW-5",
+  "model": "mlx-community/Qwen3-30B-A3B-4bit",
+  "stage1_entity_key_paradox": {
+    "unpruned_100pct": {
+      "schedule_early_mid_late": [
+        128,
+        128,
+        128
+      ],
+      "cf_trivia": 1.0,
+      "ga4_policy": 1.0,
+      "arc_easy": 0.9697,
+      "key_geometry_L12": {
+        "effective_rank": 50.44,
+        "mean_pairwise_cos": -0.0124,
+        "mean_abs_pairwise_cos": 0.0827
+      },
+      "wake_B80_recall": 0.8
+    },
+    "uniform_50pct": {
+      "schedule_early_mid_late": [
+        64,
+        64,
+        64
+      ],
+      "cf_trivia": 0.0333,
+      "ga4_policy": 0.9688,
+      "arc_easy": 0.9495,
+      "key_geometry_L12": {
+        "effective_rank": 49.51,
+        "mean_pairwise_cos": -0.0122,
+        "mean_abs_pairwise_cos": 0.0877
+      },
+      "wake_B80_recall": 0.775
+    },
+    "early_heavy_50pct": {
+      "schedule_early_mid_late": [
+        96,
+        56,
+        40
+      ],
+      "cf_trivia": 0.0667,
+      "ga4_policy": 1.0,
+      "arc_easy": 0.9697,
+      "key_geometry_L12": {
+        "effective_rank": 49.31,
+        "mean_pairwise_cos": -0.0122,
+        "mean_abs_pairwise_cos": 0.0853
+      },
+      "wake_B80_recall": 0.775
+    },
+    "late_heavy_50pct_ctrl": {
+      "schedule_early_mid_late": [
+        40,
+        56,
+        96
+      ],
+      "cf_trivia": 0.0667,
+      "ga4_policy": 1.0,
+      "arc_easy": 0.8384,
+      "key_geometry_L12": {
+        "effective_rank": 50.12,
+        "mean_pairwise_cos": -0.0123,
+        "mean_abs_pairwise_cos": 0.0865
+      },
+      "wake_B80_recall": 0.825
+    }
+  },
+  "stage2_expert_atlas": {
+    "K32": {
+      "pairwise_jaccard": {
+        "logic_a3": {
+          "logic_a3": 1.0,
+          "schema_json": 0.547,
+          "science_arc": 0.2869,
+          "code": 0.2406,
+          "math": 0.2972,
+          "trivia_cf": 0.194
+        },
+        "schema_json": {
+          "logic_a3": 0.547,
+          "schema_json": 1.0,
+          "science_arc": 0.2956,
+          "code": 0.2974,
+          "math": 0.2539,
+          "trivia_cf": 0.1561
+        },
+        "science_arc": {
+          "logic_a3": 0.2869,
+          "schema_json": 0.2956,
+          "science_arc": 1.0,
+          "code": 0.2305,
+          "math": 0.271,
+          "trivia_cf": 0.2642
+        },
+        "code": {
+          "logic_a3": 0.2406,
+          "schema_json": 0.2974,
+          "science_arc": 0.2305,
+          "code": 1.0,
+          "math": 0.4042,
+          "trivia_cf": 0.1691
+        },
+        "math": {
+          "logic_a3": 0.2972,
+          "schema_json": 0.2539,
+          "science_arc": 0.271,
+          "code": 0.4042,
+          "math": 1.0,
+          "trivia_cf": 0.1696
+        },
+        "trivia_cf": {
+          "logic_a3": 0.194,
+          "schema_json": 0.1561,
+          "science_arc": 0.2642,
+          "code": 0.1691,
+          "math": 0.1696,
+          "trivia_cf": 1.0
+        }
+      },
+      "reasoning_5way_nucleus_mean_k": 5.25,
+      "reasoning_5way_nucleus_min_k": 1,
+      "reasoning_5way_nucleus_max_k": 11
+    },
+    "K64": {
+      "pairwise_jaccard": {
+        "logic_a3": {
+          "logic_a3": 1.0,
+          "schema_json": 0.7091,
+          "science_arc": 0.4974,
+          "code": 0.4326,
+          "math": 0.4955,
+          "trivia_cf": 0.4123
+        },
+        "schema_json": {
+          "logic_a3": 0.7091,
+          "schema_json": 1.0,
+          "science_arc": 0.4888,
+          "code": 0.5135,
+          "math": 0.4826,
+          "trivia_cf": 0.364
+        },
+        "science_arc": {
+          "logic_a3": 0.4974,
+          "schema_json": 0.4888,
+          "science_arc": 1.0,
+          "code": 0.4065,
+          "math": 0.4821,
+          "trivia_cf": 0.5052
+        },
+        "code": {
+          "logic_a3": 0.4326,
+          "schema_json": 0.5135,
+          "science_arc": 0.4065,
+          "code": 1.0,
+          "math": 0.5546,
+          "trivia_cf": 0.3631
+        },
+        "math": {
+          "logic_a3": 0.4955,
+          "schema_json": 0.4826,
+          "science_arc": 0.4821,
+          "code": 0.5546,
+          "math": 1.0,
+          "trivia_cf": 0.4271
+        },
+        "trivia_cf": {
+          "logic_a3": 0.4123,
+          "schema_json": 0.364,
+          "science_arc": 0.5052,
+          "code": 0.3631,
+          "math": 0.4271,
+          "trivia_cf": 1.0
+        }
+      },
+      "reasoning_5way_nucleus_mean_k": 23.33,
+      "reasoning_5way_nucleus_min_k": 14,
+      "reasoning_5way_nucleus_max_k": 31
+    }
+  },
+  "stage2_boolean_algebra": {
+    "unpruned_base": {
+      "avg_k": 128.0,
+      "cf_trivia": 1.0,
+      "ga4_policy": 1.0,
+      "arc_easy": 0.9697,
+      "code_mini": 1.0
+    },
+    "M_nuc_only": {
+      "avg_k": 13.1,
+      "cf_trivia": 0.0,
+      "ga4_policy": 0.0,
+      "arc_easy": 0.2424,
+      "code_mini": 0.0
+    },
+    "M_nuc_U_Schema": {
+      "avg_k": 34.2,
+      "cf_trivia": 0.0333,
+      "ga4_policy": 1.0,
+      "arc_easy": 0.3737,
+      "code_mini": 0.125
+    },
+    "M_nuc_U_Code_U_Schema": {
+      "avg_k": 50.2,
+      "cf_trivia": 0.0333,
+      "ga4_policy": 1.0,
+      "arc_easy": 0.4545,
+      "code_mini": 0.875
+    },
+    "M_nuc_U_Code_U_Schema_minus_Trivia": {
+      "avg_k": 42.8,
+      "cf_trivia": 0.0,
+      "ga4_policy": 1.0,
+      "arc_easy": 0.3838,
+      "code_mini": 0.875
+    }
+  },
+  "peak_rss_gb": 12.59,
+  "elapsed_s": 561.2
+}
