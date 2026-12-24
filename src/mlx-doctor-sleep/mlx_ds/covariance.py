@@ -84,6 +84,43 @@ class SpectralGauge:
         return float(kf @ (self.c0 @ kf)) / denom
 
 
+def compute_or_load_key_mean(
+    model,
+    tokenizer,
+    entry_block,
+    texts: Sequence[str],
+    cache_path: Path,
+    n_tokens: int = 4000,
+    seq_len: int = 256,
+) -> np.ndarray:
+    """Compute or load mean residual-stream vector mu = E[x] at entry layer (excluding pos 0)."""
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    if cache_path.exists():
+        return np.load(cache_path)
+    acc = np.zeros((entry_block.d_model,), dtype=np.float64)
+    total = 0
+    entry_block.capture_inputs = True
+    try:
+        for text in texts:
+            if total >= n_tokens:
+                break
+            ids = tokenizer.encode(text)
+            if len(ids) < 8:
+                continue
+            ids = ids[:seq_len]
+            _ = model(mx.array([ids]))
+            mx.eval(entry_block.last_input)
+            x = np.array(entry_block.last_input.astype(mx.float32))[0, 1:].astype(np.float64)
+            acc += x.sum(axis=0)
+            total += x.shape[0]
+    finally:
+        entry_block.capture_inputs = False
+        entry_block.last_input = None
+    mu = (acc / max(total, 1)).astype(np.float32)
+    np.save(cache_path, mu)
+    return mu
+
+
 def compute_or_load_key_covariance(
     model,
     tokenizer,

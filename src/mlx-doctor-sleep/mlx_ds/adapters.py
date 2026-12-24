@@ -25,10 +25,14 @@ class FrozenLoRATier:
 
 
 class TierRouter:
-    """Prompt-locked KV-cache-safe cosine router shared across all ParallelMemoryBlocks."""
+    """Prompt-locked KV-cache-safe cosine router shared across all ParallelMemoryBlocks.
 
-    def __init__(self, threshold: float = 0.85):
+    Supports mean-centering (`key_mean`) to remove residual-stream anisotropy before L2 norm.
+    """
+
+    def __init__(self, threshold: float = 0.85, key_mean: np.ndarray | None = None):
         self.threshold = float(threshold)
+        self.key_mean = None if key_mean is None else np.asarray(key_mean, dtype=np.float32)
         self.tiers: list[FrozenLoRATier] = []
         self.pinned_tier_id: int | None = None
         self.tiers_enabled: bool = True
@@ -39,6 +43,12 @@ class TierRouter:
     def reset_prompt(self) -> None:
         self.pinned_tier_id = None
 
+    def normalize_keys(self, arr: np.ndarray) -> np.ndarray:
+        x = np.asarray(arr, dtype=np.float32)
+        if self.key_mean is not None:
+            x = x - self.key_mean
+        return x / (np.linalg.norm(x, axis=-1, keepdims=True) + 1e-12)
+
     def route_prefill(self, x_entry: mx.array) -> int | None:
         """Compute max cosine similarity over prompt tokens on prefill and pin tier for decode."""
         if not self.tiers_enabled or not self.tiers:
@@ -48,8 +58,7 @@ class TierRouter:
         x_np = np.array(x_entry.astype(mx.float32))[0]  # [seq_len, d]
         if x_np.shape[0] > 1:
             x_np = x_np[1:]  # Skip position-0 attention sink token to prevent false routing
-        norms = np.linalg.norm(x_np, axis=-1, keepdims=True) + 1e-12
-        x_norm = x_np / norms
+        x_norm = self.normalize_keys(x_np)
 
         best_tid = None
         best_sim = -1.0

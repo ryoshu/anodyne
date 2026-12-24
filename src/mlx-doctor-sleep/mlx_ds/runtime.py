@@ -54,6 +54,9 @@ class UnifiedMLXRuntime:
         covs = compute_or_load_key_covariance(
             self.model, self.tok, self.blocks, cov_texts, Path(cov_cache_dir), n_tokens=6000, seq_len=256
         )
+        mean_path = Path(cov_cache_dir) / f"mean_layer_{self.layers[0]}.npy"
+        if mean_path.exists():
+            self.router.key_mean = np.load(mean_path)
         self.cov_states = {l: Float64CovarianceState(covs[l], ridge_lambda=0.05) for l in self.layers}
         self.gauges = {l: SpectralGauge(covs[l]) for l in self.layers}
         self.trace_store = Rank1TraceStore()

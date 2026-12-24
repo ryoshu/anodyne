@@ -100,10 +100,14 @@ def main():
     parser.add_argument("--model", default=str(REPO / "src/platos-weight-space/cache/qwen3-30b-a3b-core-4bit"))
     parser.add_argument("--n-edits", type=int, default=500)
     parser.add_argument("--layers", nargs="+", type=int, default=[12, 13, 14, 15, 16])
-    parser.add_argument("--kl-threshold", type=float, default=0.14)
+    parser.add_argument("--kl-threshold", type=float, default=0.12)
+    parser.add_argument("--max-tier-edits", type=int, default=150)
     parser.add_argument("--lru-k", type=int, default=150)
-    parser.add_argument("--tier-threshold", type=float, default=0.90)
-    parser.add_argument("--mode3-only", action="store_true", help="Keep existing Mode 1/2 in output JSON and rerun Mode 3 only")
+    parser.add_argument("--lru-alpha", type=float, default=0.75)
+    parser.add_argument("--tier-threshold", type=float, default=0.85)
+    parser.add_argument("--cov-cache", type=Path, default=ROOT / "cache/cov_qwen3_core_wt2_chat")
+    parser.add_argument("--tiers-dir", type=Path, default=ROOT / "cache/phase2_tiers")
+    parser.add_argument("--modes", nargs="+", default=["fixed_buffer", "lru_active_trace", "routed_neurogenesis"])
     parser.add_argument("--output", type=Path, default=ROOT / "results/phase2_gate.json")
     args = parser.parse_args()
 
@@ -124,17 +128,21 @@ def main():
     chat_cal_texts = [format_chat(tok, r["record"]) for r in moe_data["a3"][:26]] + [
         format_chat(tok, f"Question: {ex['question']}\nAnswer:") for ex in moe_data["arc_train"][:40]
     ]
+    from mlx_ds.covariance import compute_or_load_key_mean
     covs = compute_or_load_key_covariance(
-        model, tok, blocks, chat_cal_texts + wt2_train_texts, ROOT / "cache/cov_qwen3_core_wt2_chat", n_tokens=6000, seq_len=256
+        model, tok, blocks, chat_cal_texts + wt2_train_texts, args.cov_cache, n_tokens=6000, seq_len=256
+    )
+    router.key_mean = compute_or_load_key_mean(
+        model, tok, blocks[args.layers[0]], wt2_train_texts, args.cov_cache / f"mean_layer_{args.layers[0]}.npy", n_tokens=4000, seq_len=256
     )
     cov_states = {l: Float64CovarianceState(covs[l], ridge_lambda=0.05) for l in args.layers}
     gauges = {l: SpectralGauge(covs[l]) for l in args.layers}
     base_lps = collect_base_logprobs(model, wt2_val_chunks, router)
 
-    if args.mode3_only and args.output.exists():
-        results = json.loads(args.output.read_text())
-    else:
-        results = {"config": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}, "modes": {}}
+    results = {"config": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}, "modes": {}}
+    if args.output.exists() and len(args.modes) < 3:
+        prev = json.loads(args.output.read_text())
+        results["modes"].update(prev.get("modes", {}))
 
     def eval_final(mode: str, active_slice: slice | None = None, evicted_slice: slice | None = None) -> dict:
         router.total_prefills = 0
@@ -177,7 +185,7 @@ def main():
             "tps": tps,
         }
 
-    if not args.mode3_only:
+    if "fixed_buffer" in args.modes:
         # --- Mode 1: fixed_buffer (baseline saturation at B=500) ---
         print(f"\n=== Mode 1: fixed_buffer (B={args.n_edits}) ===", flush=True)
         reset_engine(blocks, cov_states, router)
@@ -187,8 +195,9 @@ def main():
                 print(f"  fixed_buffer {idx}/{args.n_edits}", flush=True)
         results["modes"]["fixed_buffer"] = eval_final("fixed_buffer")
 
-        # --- Mode 2: lru_active_trace (K=150 rolling active window) ---
-        print(f"\n=== Mode 2: lru_active_trace (K={args.lru_k}, B={args.n_edits}) ===", flush=True)
+    if "lru_active_trace" in args.modes:
+        # --- Mode 2: lru_active_trace (K=150 rolling active window, damped alpha=0.75) ---
+        print(f"\n=== Mode 2: lru_active_trace (K={args.lru_k}, alpha={args.lru_alpha}, B={args.n_edits}) ===", flush=True)
         reset_engine(blocks, cov_states, router)
         trace_store = Rank1TraceStore()
         lru = LRUQueue(capacity=args.lru_k)
@@ -200,7 +209,7 @@ def main():
             )
             evicted = lru.touch(idx)
             if evicted:
-                st = batched_lru_evict(blocks, cov_states, trace_store, evicted)
+                st = batched_lru_evict(blocks, cov_states, trace_store, evicted, alpha=args.lru_alpha)
                 evict_skips += st.n_guard_skips
             if idx % 100 == 0:
                 print(f"  lru_active_trace {idx}/{args.n_edits} (guard_skips={evict_skips})", flush=True)
@@ -208,38 +217,38 @@ def main():
         m2["guard_skips"] = evict_skips
         results["modes"]["lru_active_trace"] = m2
 
-    # --- Mode 3: routed_neurogenesis (KL thermostat -> freeze rank-128 SVD-LoRA tiers) ---
-    print(f"\n=== Mode 3: routed_neurogenesis (KL>={args.kl_threshold}, tau={args.tier_threshold}, B={args.n_edits}) ===", flush=True)
-    reset_engine(blocks, cov_states, router)
-    tier_entry_keys: list[np.ndarray] = []
-    trigger_steps = []
-    for idx, f in enumerate(facts, start=1):
-        router.tiers_enabled = False  # Keep frozen tiers isolated while training active buffer
-        wres = train_wake_step(
-            model, tok, blocks, f["prompt"], f["subject"], f["target"], cov_states, gauges,
-            edit_id=idx, steps=6, lr=1.5e-3, max_norm=0.15,
-        )
-        tier_entry_keys.append(wres.entry_key)
-        if idx % 100 == 0 and idx < args.n_edits:
-            kl_now = eval_kl_vs_base(model, wt2_val_chunks[:8], base_lps[:8], router)
-            print(f"  routed_neurogenesis {idx}/{args.n_edits} | active_KL={kl_now:.4f} | tiers={len(router.tiers)}", flush=True)
-            if kl_now >= args.kl_threshold:
-                freeze_active_to_tier(blocks, cov_states, router, tier_entry_keys, rank=128)
-                tier_entry_keys = []
-                trigger_steps.append(idx)
-                print(f"    -> FROZE tier #{len(router.tiers)-1} at step {idx} (active buffer & P_t reset)", flush=True)
+    if "routed_neurogenesis" in args.modes:
+        # --- Mode 3: routed_neurogenesis (KL>=0.12 or max 150 edits/tier, mean-centered tau=0.85) ---
+        print(f"\n=== Mode 3: routed_neurogenesis (KL>={args.kl_threshold} or cap={args.max_tier_edits}, tau={args.tier_threshold}, B={args.n_edits}) ===", flush=True)
+        reset_engine(blocks, cov_states, router)
+        tier_entry_keys: list[np.ndarray] = []
+        trigger_steps = []
+        for idx, f in enumerate(facts, start=1):
+            router.tiers_enabled = False  # Keep frozen tiers isolated while training active buffer
+            wres = train_wake_step(
+                model, tok, blocks, f["prompt"], f["subject"], f["target"], cov_states, gauges,
+                edit_id=idx, steps=6, lr=1.5e-3, max_norm=0.15,
+            )
+            tier_entry_keys.append(wres.entry_key)
+            if idx % 50 == 0 and idx < args.n_edits:
+                kl_now = eval_kl_vs_base(model, wt2_val_chunks[:8], base_lps[:8], router)
+                if kl_now >= args.kl_threshold or len(tier_entry_keys) >= args.max_tier_edits:
+                    freeze_active_to_tier(blocks, cov_states, router, tier_entry_keys, rank=128)
+                    tier_entry_keys = []
+                    trigger_steps.append(idx)
+                    print(f"    -> FROZE tier #{len(router.tiers)-1} at step {idx} (active_KL={kl_now:.4f})", flush=True)
 
-    # Freeze final active buffer into a tier so all B=500 facts are persisted and cleanly routed
-    if tier_entry_keys:
-        freeze_active_to_tier(blocks, cov_states, router, tier_entry_keys, rank=128)
-        trigger_steps.append(args.n_edits)
+        # Freeze final active buffer into a tier so all B=500 facts are persisted and cleanly routed
+        if tier_entry_keys:
+            freeze_active_to_tier(blocks, cov_states, router, tier_entry_keys, rank=128)
+            trigger_steps.append(args.n_edits)
 
-    router.tiers_enabled = True
-    tier_bytes = save_tiers(router.tiers, ROOT / "cache/phase2_tiers")
-    m3 = eval_final("routed_neurogenesis")
-    m3["trigger_steps"] = trigger_steps
-    m3["tiers_disk_mb"] = round(tier_bytes / (1024**2), 2)
-    results["modes"]["routed_neurogenesis"] = m3
+        router.tiers_enabled = True
+        tier_bytes = save_tiers(router.tiers, args.tiers_dir)
+        m3 = eval_final("routed_neurogenesis")
+        m3["trigger_steps"] = trigger_steps
+        m3["tiers_disk_mb"] = round(tier_bytes / (1024**2), 2)
+        results["modes"]["routed_neurogenesis"] = m3
 
     results["peak_rss_gb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024**3), 2)
     results["elapsed_s"] = round(time.perf_counter() - t0, 1)

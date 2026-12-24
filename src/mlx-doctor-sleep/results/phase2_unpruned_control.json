@@ -1,0 +1,82 @@
+{
+  "config": {
+    "model": "mlx-community/Qwen3-30B-A3B-4bit",
+    "n_edits": 500,
+    "layers": [
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "kl_threshold": 0.12,
+    "max_tier_edits": 150,
+    "lru_k": 150,
+    "lru_alpha": 0.75,
+    "tier_threshold": 0.85,
+    "cov_cache": "src/mlx-doctor-sleep/cache/cov_qwen3_unpruned_wt2_chat",
+    "tiers_dir": "src/mlx-doctor-sleep/cache/phase2_tiers_unpruned",
+    "modes": [
+      "fixed_buffer",
+      "routed_neurogenesis"
+    ],
+    "output": "src/mlx-doctor-sleep/results/phase2_unpruned_control.json"
+  },
+  "modes": {
+    "fixed_buffer": {
+      "n_tiers": 0,
+      "overall_recall": 0.824,
+      "era_recalls": {
+        "0_100": 0.68,
+        "100_200": 0.78,
+        "200_300": 0.85,
+        "300_400": 0.87,
+        "400_500": 0.94
+      },
+      "active_window_recall": null,
+      "evicted_first50_recall": null,
+      "wt2_ppl": 16.503,
+      "kl": 0.5509,
+      "general_abstain": null,
+      "ga4": {
+        "policy": 1.0,
+        "scope": 1.0,
+        "parse_ok": 1.0
+      },
+      "arc": 0.9394,
+      "tps": 73.1
+    },
+    "routed_neurogenesis": {
+      "n_tiers": 4,
+      "overall_recall": 0.814,
+      "era_recalls": {
+        "0_100": 0.81,
+        "100_200": 0.76,
+        "200_300": 0.84,
+        "300_400": 0.79,
+        "400_500": 0.87
+      },
+      "active_window_recall": null,
+      "evicted_first50_recall": null,
+      "wt2_ppl": 10.697,
+      "kl": 0.0113,
+      "general_abstain": 0.95,
+      "ga4": {
+        "policy": 1.0,
+        "scope": 1.0,
+        "parse_ok": 1.0
+      },
+      "arc": 0.9697,
+      "tps": 71.4,
+      "trigger_steps": [
+        150,
+        300,
+        450,
+        500
+      ],
+      "tiers_disk_mb": 23.91
+    }
+  },
+  "peak_rss_gb": 11.62,
+  "elapsed_s": 1145.6
+}

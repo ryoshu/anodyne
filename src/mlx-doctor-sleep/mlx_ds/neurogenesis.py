@@ -44,8 +44,7 @@ def freeze_active_to_tier(
         cov_states[l].reset()
 
     if len(entry_keys) > 0:
-        kb = np.stack(entry_keys, axis=0).astype(np.float32)
-        kb = kb / (np.linalg.norm(kb, axis=-1, keepdims=True) + 1e-12)
+        kb = router.normalize_keys(np.stack(entry_keys, axis=0))
     else:
         d = next(iter(blocks.values())).d_model
         kb = np.zeros((0, d), dtype=np.float32)

@@ -23,16 +23,23 @@ Script: [scripts/run_phase1_gate.py](scripts/run_phase1_gate.py) · Results: [re
 - **Wake-orthogonal KL Sleep prevents forgetting at `d = 2048`:** Unprojected Sleep erased Wake facts (`73.6% → 18.8%`) because 250 Wake keys span `12%` of `d = 2048`; projecting $\Delta W_{\text{sleep}}^{\perp} = \Delta W_{\text{sleep}}(I - Q Q^\top)$ against the QR basis of active Wake keys **increased** recall (`73.2% → 74.4%`).
 - **Exact $O(d_{\text{in}})$ saturation law:** At `d = 2048` (`4×` narrower than `Llama-3.2-3B`'s `d_ff = 8192`), `KL` crosses `0.22` by `B ≈ 200` — confirming why Phase 2 freezes `5–6 MB` SVD-LoRA tiers around `KL ≥ 0.14`.
 
-### Phase 2 Gate (`B = 500` sequential edits: Fixed Buffer vs. Active LRU vs. Routed Neurogenesis)
-Script: [scripts/run_phase2_gate.py](scripts/run_phase2_gate.py) · Results: [results/phase2_gate.json](results/phase2_gate.json)
+### Phase 2 Gate (`B = 500` sequential edits: Core vs. Unpruned Control)
+Script: [scripts/run_phase2_gate.py](scripts/run_phase2_gate.py) · Results: [results/phase2_gate.json](results/phase2_gate.json) · [results/phase2_unpruned_control.json](results/phase2_unpruned_control.json)
 
-| Mode (`B = 500`) | Tiers | Recall (`500`) | Active / Evicted | WT2 PPL | KL vs. `B0` | Gen. Abstain | `GA4` | `ARC-Easy` | `tok/s` |
+All Phase 2 runs use **mean-centered `TierRouter`** (`x - μ_wt2` before L2 norm, skipping pos-0 attention sink, `τ = 0.85`), **damped LRU downdating (`α = 0.75`)**, and **150-edit / `KL ≥ 0.12` tier sizing**.
+
+| Model & Mode (`B = 500`) | Tiers | Recall (`500`) | Active / Evicted | WT2 PPL | KL vs. `B0` | Gen. Abstain | `GA4` | `ARC-Easy` | `tok/s` |
 |---|---:|---:|---|---:|---:|---:|---:|---:|---:|
-| `fixed_buffer` | `0` | `64.8%` | — | `48.47` | `0.4639` | — | `100.0%` | `87.9%` | `95.8` |
-| `lru_active_trace` (`K=150`) | `0` | `13.4%` | `44.7%` / **`0.0%`** | **`31.35`** | **`0.0720`** | — | **`100.0%`** | `90.9%` | **`95.1`** |
-| **`routed_neurogenesis` (`KL≥0.14`)** | **`2`** (`11.9 MB`) | **`62.8%`** | — | **`30.64`** | **`0.0300`** | **`90.0%`** | **`100.0%`** | **`93.9%`** | **`72.3`** |
+| **`8.4 GB` Core** · `fixed_buffer` | `0` | `64.8%` | — | `48.47` | `0.4639` | — | `100.0%` | `87.9%` | `95.8` |
+| **`8.4 GB` Core** · `lru_active_trace` (`K=150, α=0.75`) | `0` (`0` skips) | `16.0%` | `53.3%` / **`0.0%`** | **`30.99`** | `0.0627` | — | **`100.0%`** | **`93.9%`** | `64.4` |
+| **`8.4 GB` Core** · **`routed_neurogenesis`** | **`4`** (`23.9 MB`) | **`70.6%`** | — | **`30.12`** | **`0.0166`** | **`90.0%`** | **`100.0%`** | **`93.9%`** | **`73.5`** |
+| `16.0 GB` Unpruned · `fixed_buffer` | `0` | `82.4%` | — | `16.50` | `0.5509` | — | `100.0%` | `93.9%` | `73.1` |
+| **`16.0 GB` Unpruned** · **`routed_neurogenesis`** | **`4`** (`23.9 MB`) | **`81.4%`** | — | **`10.70`** | **`0.0113`** | **`95.0%`** | **`100.0%`** | **`97.0%`** | **`71.4`** |
 
-**Key Phase 2 finding:** Skipping the **position-0 attention sink token** in `TierRouter.route_prefill` dropped `WT2` median cosine from `> 0.90` to **`0.4555`** while edited facts stayed at **`0.9998–1.0000`**, lifting general-text abstention from `0.0% → 90.0%` and restoring **`WT2 = 30.64`** (`KL = 0.0300`, `15.5×` lower than `fixed_buffer`) and **`ARC-Easy = 93.9%`** (`0.0%` regression).
+**Key Phase 2 & Unpruned Control findings:**
+- **Damped downdating (`α = 0.75`) eliminated all LRU guard skips (`1,648 → 0`)**, pinning `WT2 = 30.99` (within `0.02` of `B0 = 30.97`) and restoring `ARC-Easy` to `93.9%` (`0.0%` regression).
+- **Mean-centered `TierRouter` + 150-edit tier cap** lifted `8.4 GB` Core `routed_neurogenesis` recall from `62.8% → 70.6%` (`+7.8 pts`, beating `fixed_buffer`'s `64.8%`) and cut `KL` to **`0.0166`** (`28×` lower than `fixed_buffer`).
+- **Unpruned control refines the "stubborn encyclopedia" hypothesis:** Unlike direct dense `mlp.down_proj` editing (`core_4.76B` > `base_7.62B`), when editing via an external `d = 2048` residual-stream side-branch on MoE, the unpruned `16.0 GB` model achieves higher recall (`81.4%` vs. `70.6%`), higher abstention (`95.0%` vs. `90.0%`), and lower `KL` (`0.0113`) because its full 128 experts provide sharper residual-stream entity keys—giving a clean size-vs.-capacity trade-off (`8.4 GB` trivia-stripped Core vs. `16.0 GB` unpruned MoE).
 
 ### Phase 3 Integration Suite (`gia-core` Contract)
 Test: [tests/test_gia_integration.py](tests/test_gia_integration.py) · Results: [results/phase3_integration.json](results/phase3_integration.json)
