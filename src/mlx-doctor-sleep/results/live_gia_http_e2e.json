@@ -1,0 +1,65 @@
+{
+  "health": {
+    "status": "ok",
+    "model": "/Users/ryoshu/Documents/Projects/anodyne/src/platos-weight-space/cache/qwen3-30b-a3b-core-4bit",
+    "n_tiers": 4,
+    "active_traces": 0
+  },
+  "scenario_a_multiturn": {
+    "task_key": "verify:clamp_port",
+    "final_verdict": "preserved",
+    "final_revision": 2,
+    "turns": [
+      {
+        "turn": 1,
+        "record_id": "ci:clamp_port:partial",
+        "extracted_fields": [
+          false,
+          true,
+          false
+        ],
+        "projected_caps": [
+          "run_exhaustive_check",
+          "record_undetermined"
+        ],
+        "committed_verdict": "undetermined",
+        "revision": 1,
+        "planner_choice": "run_exhaustive_check"
+      },
+      {
+        "turn": 2,
+        "record_id": "ci:clamp_port:exhaustive",
+        "extracted_fields": [
+          true,
+          true,
+          false
+        ],
+        "projected_caps": [
+          "certify_preserved"
+        ],
+        "committed_verdict": "preserved",
+        "revision": 2,
+        "digest": "8eb4f83845f6645a",
+        "synthesis": "The certified verification decision is marked as \"preserved,\" indicating the verification was successfully completed. The provenance details include the task key, revision number, digest, and record IDs related to the verification process."
+      }
+    ]
+  },
+  "scenario_b_guards": {
+    "stale_rev_rejected": true,
+    "partial_certify_denied": true
+  },
+  "scenario_c_revocation_sleep": {
+    "a_before": 1.0,
+    "b_after": 0.8,
+    "stale_a": 0.0,
+    "guard_skips": 0,
+    "sleep": {
+      "steps": 10,
+      "last_kl_loss": 2.545
+    },
+    "post_mutation_ga4": "16/16",
+    "false_preserved": 0
+  },
+  "audit_log_entries": 12,
+  "all_passed": true
+}

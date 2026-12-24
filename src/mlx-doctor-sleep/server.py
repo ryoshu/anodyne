@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from mlx_ds.runtime import UnifiedMLXRuntime
@@ -63,8 +63,23 @@ def make_handler(rt: UnifiedMLXRuntime):
                 )
             if self.path == "/memory/evict":
                 return self._send(200, rt.memory_evict(body["edit_ids"], alpha=body.get("alpha", 1.0)))
+            if self.path == "/memory/sleep":
+                texts = body.get("texts", [])
+                chunks = [rt.tok.encode(t)[:192] for t in texts if len(rt.tok.encode(t)) >= 8]
+                if not chunks:
+                    return self._send(400, {"error": "no_valid_chunks"})
+                return self._send(
+                    200,
+                    rt.memory_sleep(chunks, steps=body.get("steps", 15), lr=body.get("lr", 1e-4)),
+                )
             if self.path == "/memory/freeze":
                 return self._send(200, rt.memory_freeze_tier(rank=body.get("rank", 128), save_dir=body.get("save_dir")))
+            if self.path == "/memory/recall":
+                from mlx_ds.eval_mlx import eval_fact_recall
+                from mlx_ds.adapters import set_memory_mode
+                set_memory_mode(rt.router, active_enabled=body.get("active", True), tiers_enabled=body.get("tiers", True))
+                pairs = [(item["prompt"], item["target"]) for item in body["facts"]]
+                return self._send(200, {"recall": eval_fact_recall(rt.model, rt.tok, pairs, rt.router), "n": len(pairs)})
             return self._send(404, {"error": "not_found"})
 
         def log_message(self, fmt, *args):
@@ -83,7 +98,7 @@ def main():
     args = parser.parse_args()
 
     rt = UnifiedMLXRuntime(args.model, args.cov_cache, tiers_dir=args.tiers_dir)
-    srv = ThreadingHTTPServer((args.host, args.port), make_handler(rt))
+    srv = HTTPServer((args.host, args.port), make_handler(rt))
     print(f"UnifiedMLXRuntime listening on http://{args.host}:{args.port} (tiers={len(rt.router.tiers)})", flush=True)
     srv.serve_forever()
 

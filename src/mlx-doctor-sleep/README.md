@@ -48,6 +48,14 @@ Test: [tests/test_gia_integration.py](tests/test_gia_integration.py) · Results:
 - **Test 2 (Coordinated `A → B` revocation on 5 held-out CounterFact prompts, `alpha=0.75`):** **`A_before = 80%` → `B_after = 80%`**, **`stale_A = 0%`**, **`guard_skips = 0`**.
 - **Test 3 (`/plan` & `/synthesize`):** Constrained `/plan` selected `record_undetermined` strictly from the projected `CapabilitySet`, and `/synthesize` preserved the certified `undetermined` verdict.
 
+### Live HTTP End-to-End `gia-core` Agent Loop (`Next #2`)
+Bridge: [mlx_ds/client.py](mlx_ds/client.py) · [mlx_ds/gia_kernel.py](mlx_ds/gia_kernel.py) · Server: [server.py](server.py) · E2E Test: [tests/test_live_gia_loop.py](tests/test_live_gia_loop.py) · Results: [results/live_gia_http_e2e.json](results/live_gia_http_e2e.json)
+
+Runs the real single-threaded `HTTPServer` (thread-affine for MLX GPU streams) over localhost against the `8.4 GB` Cognitive Core + 4 persisted Phase 2 tiers (`23s` total):
+- **Scenario A (Multi-turn epistemic verification):** Turn 1 partial unit-test report → pure-core `POST /extract` → `CapabilityAuthority` withholds `certify_preserved` and commits `undetermined` (`rev=1`) → `POST /plan` chooses `run_exhaustive_check` → Turn 2 exhaustive probe → `POST /extract` → certified `preserved` (`rev=2`, SHA-256 provenance digest) → `POST /synthesize`.
+- **Scenario B (Transactional authority guards):** Stale `expected_revision=0` atomically rejected (`REVISION_CONFLICT`), and unauthorized `certify_preserved` on partial evidence denied (`CAPABILITY_DENIED`).
+- **Scenario C (Live HTTP `A → B` revocation + KL Sleep + post-mutation `/extract`):** `A_before = 100%` → `POST /memory/evict` (`α=0.75`, `0` guard skips) + `POST /memory/wake` + 10-step `POST /memory/sleep` → **`B_after = 80%`**, **`stale_A = 0%`**, and post-mutation `POST /extract` holds **`16/16` `GA4` (`0` false `preserved`)**.
+
 ---
 
 ## Looped MoE Extension · Doctor Sleep on `Inkling-2-Mini-core-4bit` (Looped vs. Non-Looped Layers)
