@@ -43,6 +43,12 @@ class TierRouter:
     def reset_prompt(self) -> None:
         self.pinned_tier_id = None
 
+    def get_tier(self, tid: int) -> FrozenLoRATier | None:
+        for tier in self.tiers:
+            if tier.tier_id == tid:
+                return tier
+        return None
+
     def normalize_keys(self, arr: np.ndarray) -> np.ndarray:
         x = np.asarray(arr, dtype=np.float32)
         if self.key_mean is not None:
@@ -120,11 +126,12 @@ class ParallelMemoryBlock(nn.Module):
 
         tid = self._router.pinned_tier_id
         if self._router.tiers_enabled and tid is not None:
-            tier = self._router.tiers[tid]
-            a_m = tier.a_mats[self.layer_idx]
-            b_m = tier.b_mats[self.layer_idx]
-            t_out = (x.astype(mx.float16) @ a_m.T) @ b_m.T
-            out = out + t_out.astype(out.dtype)
+            tier = self._router.get_tier(tid)
+            if tier is not None:
+                a_m = tier.a_mats[self.layer_idx]
+                b_m = tier.b_mats[self.layer_idx]
+                t_out = (x.astype(mx.float16) @ a_m.T) @ b_m.T
+                out = out + t_out.astype(out.dtype)
 
         return out
 

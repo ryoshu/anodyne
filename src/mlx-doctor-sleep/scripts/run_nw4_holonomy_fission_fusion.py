@@ -89,6 +89,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=str(REPO / "src/platos-weight-space/cache/qwen3-30b-a3b-core-4bit"))
     parser.add_argument("--output", type=Path, default=ROOT / "results/nw4_holonomy_fission_fusion.json")
+    parser.add_argument("--part-b-only", action="store_true", help="Re-run Part B only and merge into existing output JSON")
     args = parser.parse_args()
 
     t0 = time.perf_counter()
@@ -142,90 +143,94 @@ def main():
     base_arc = round(eval_arc(model, tok, arc_test, router), 4)
     print(f"Base 8.4 GB Core | WT2={base_ppl} | ARC={base_arc*100:.1f}%", flush=True)
 
-    results = {
-        "protocol": "NW-4",
-        "model": args.model,
-        "base": {"wt2_ppl": base_ppl, "arc_easy": base_arc},
-        "part_a_holonomy": {},
-        "part_b_fission_fusion": {},
-        "part_c_nietzsche_cycles": {},
-    }
+    if args.part_b_only and args.output.exists():
+        results = json.loads(args.output.read_text())
+    else:
+        results = {
+            "protocol": "NW-4",
+            "model": args.model,
+            "base": {"wt2_ppl": base_ppl, "arc_easy": base_arc},
+            "part_a_holonomy": {},
+            "part_b_fission_fusion": {},
+            "part_c_nietzsche_cycles": {},
+        }
 
     # =========================================================================
     # PART A: Closed-Loop Holonomy & Order Non-Commutativity (3 seeds)
     # =========================================================================
-    print("\n=== Part A: Closed-Loop Holonomy & Order Non-Commutativity (3 seeds) ===", flush=True)
-    part_a_seeds = {}
-    for seed in (42, 43, 44):
-        rng = np.random.default_rng(seed)
-        perm = rng.permutation(len(pool))
-        set_a = [pool[i] for i in perm[:40]]
-        set_b_disj = [pool[i] for i in perm[40:80]]
-        # 25% overlapping B: 30 disjoint + 10 same-subject conflicting edits from set_a
-        set_b_ov = [pool[i] for i in perm[40:70]] + [
-            {"prompt": x["prompt"], "subject": x["subject"], "target_a": x["target_b"]}
-            for x in set_a[:10]
-        ]
+    if not args.part_b_only:
+        print("\n=== Part A: Closed-Loop Holonomy & Order Non-Commutativity (3 seeds) ===", flush=True)
+        part_a_seeds = {}
+        for seed in (42, 43, 44):
+            rng = np.random.default_rng(seed)
+            perm = rng.permutation(len(pool))
+            set_a = [pool[i] for i in perm[:40]]
+            set_b_disj = [pool[i] for i in perm[40:80]]
+            # 25% overlapping B: 30 disjoint + 10 same-subject conflicting edits from set_a
+            set_b_ov = [pool[i] for i in perm[40:70]] + [
+                {"prompt": x["prompt"], "subject": x["subject"], "target_a": x["target_b"]}
+                for x in set_a[:10]
+            ]
 
-        # A1: Closed loop B0 -> Wake(A) -> Wake(B_disj) -> Evict(A) -> Evict(B_disj)
-        loop_res = {}
-        for alpha in (0.75, 1.0):
+            # A1: Closed loop B0 -> Wake(A) -> Wake(B_disj) -> Evict(A) -> Evict(B_disj)
+            loop_res = {}
+            for alpha in (0.75, 1.0):
+                reset_blocks(blocks, cov_states, router, covs)
+                ts = Rank1TraceStore()
+                for idx, f in enumerate(set_a, start=1):
+                    train_wake_step(model, tok, blocks, f["prompt"], f["subject"], f["target_a"], cov_states, gauges, edit_id=idx, steps=6, lr=1.5e-3, max_norm=0.15, trace_store=ts)
+                for idx, f in enumerate(set_b_disj, start=101):
+                    train_wake_step(model, tok, blocks, f["prompt"], f["subject"], f["target_a"], cov_states, gauges, edit_id=idx, steps=6, lr=1.5e-3, max_norm=0.15, trace_store=ts)
+                st_a = batched_lru_evict(blocks, cov_states, ts, list(range(1, 41)), alpha=alpha)
+                st_b = batched_lru_evict(blocks, cov_states, ts, list(range(101, 141)), alpha=alpha)
+                dw_loop = get_deltas(blocks)
+                kl_loop = round(eval_kl_vs_base(model, wt2_val_chunks, base_lps, router), 5)
+                ppl_loop = round(eval_ppl(model, wt2_val_chunks, router), 3)
+                rec_a = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_a"]) for f in set_a], router), 4)
+                rec_b = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_a"]) for f in set_b_disj], router), 4)
+                loop_res[f"alpha_{alpha}"] = {
+                    "frob_residual": round(delta_frob(dw_loop), 4),
+                    "kl_vs_b0": kl_loop,
+                    "wt2_ppl": ppl_loop,
+                    "stale_a_recall": rec_a,
+                    "stale_b_recall": rec_b,
+                    "guard_skips": st_a.n_guard_skips + st_b.n_guard_skips,
+                }
+
+            # A2: Order non-commutativity Wake(A)->Wake(B_ov) vs Wake(B_ov)->Wake(A)
             reset_blocks(blocks, cov_states, router, covs)
-            ts = Rank1TraceStore()
-            for idx, f in enumerate(set_a, start=1):
-                train_wake_step(model, tok, blocks, f["prompt"], f["subject"], f["target_a"], cov_states, gauges, edit_id=idx, steps=6, lr=1.5e-3, max_norm=0.15, trace_store=ts)
-            for idx, f in enumerate(set_b_disj, start=101):
-                train_wake_step(model, tok, blocks, f["prompt"], f["subject"], f["target_a"], cov_states, gauges, edit_id=idx, steps=6, lr=1.5e-3, max_norm=0.15, trace_store=ts)
-            st_a = batched_lru_evict(blocks, cov_states, ts, list(range(1, 41)), alpha=alpha)
-            st_b = batched_lru_evict(blocks, cov_states, ts, list(range(101, 141)), alpha=alpha)
-            dw_loop = get_deltas(blocks)
-            kl_loop = round(eval_kl_vs_base(model, wt2_val_chunks, base_lps, router), 5)
-            ppl_loop = round(eval_ppl(model, wt2_val_chunks, router), 3)
-            rec_a = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_a"]) for f in set_a], router), 4)
-            rec_b = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_a"]) for f in set_b_disj], router), 4)
-            loop_res[f"alpha_{alpha}"] = {
-                "frob_residual": round(delta_frob(dw_loop), 4),
-                "kl_vs_b0": kl_loop,
-                "wt2_ppl": ppl_loop,
-                "stale_a_recall": rec_a,
-                "stale_b_recall": rec_b,
-                "guard_skips": st_a.n_guard_skips + st_b.n_guard_skips,
+            for idx, f in enumerate(set_a + set_b_ov, start=1):
+                train_wake_step(model, tok, blocks, f["prompt"], f["subject"], f["target_a"], cov_states, gauges, edit_id=idx, steps=6, lr=1.5e-3, max_norm=0.15)
+            dw_ab = get_deltas(blocks)
+            lps_ab = collect_base_logprobs(model, wt2_val_chunks, router)
+            ab_conflict_b = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_b"]) for f in set_a[:10]], router), 4)
+            ab_conflict_a = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_a"]) for f in set_a[:10]], router), 4)
+
+            reset_blocks(blocks, cov_states, router, covs)
+            for idx, f in enumerate(set_b_ov + set_a, start=1):
+                train_wake_step(model, tok, blocks, f["prompt"], f["subject"], f["target_a"], cov_states, gauges, edit_id=idx, steps=6, lr=1.5e-3, max_norm=0.15)
+            dw_ba = get_deltas(blocks)
+            kl_ab_ba = round(eval_kl_vs_base(model, wt2_val_chunks, lps_ab, router), 5)
+            ba_conflict_b = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_b"]) for f in set_a[:10]], router), 4)
+            ba_conflict_a = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_a"]) for f in set_a[:10]], router), 4)
+
+            part_a_seeds[f"seed_{seed}"] = {
+                "closed_loop": loop_res,
+                "order_noncommutativity": {
+                    "delta_frob_ab_vs_ba": round(delta_frob(dw_ab, dw_ba), 4),
+                    "kl_ab_vs_ba": kl_ab_ba,
+                    "ab_conflict_b_win": ab_conflict_b,
+                    "ab_conflict_a_stale": ab_conflict_a,
+                    "ba_conflict_a_win": ba_conflict_a,
+                    "ba_conflict_b_stale": ba_conflict_b,
+                },
             }
-
-        # A2: Order non-commutativity Wake(A)->Wake(B_ov) vs Wake(B_ov)->Wake(A)
-        reset_blocks(blocks, cov_states, router, covs)
-        for idx, f in enumerate(set_a + set_b_ov, start=1):
-            train_wake_step(model, tok, blocks, f["prompt"], f["subject"], f["target_a"], cov_states, gauges, edit_id=idx, steps=6, lr=1.5e-3, max_norm=0.15)
-        dw_ab = get_deltas(blocks)
-        lps_ab = collect_base_logprobs(model, wt2_val_chunks, router)
-        ab_conflict_b = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_b"]) for f in set_a[:10]], router), 4)
-        ab_conflict_a = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_a"]) for f in set_a[:10]], router), 4)
-
-        reset_blocks(blocks, cov_states, router, covs)
-        for idx, f in enumerate(set_b_ov + set_a, start=1):
-            train_wake_step(model, tok, blocks, f["prompt"], f["subject"], f["target_a"], cov_states, gauges, edit_id=idx, steps=6, lr=1.5e-3, max_norm=0.15)
-        dw_ba = get_deltas(blocks)
-        kl_ab_ba = round(eval_kl_vs_base(model, wt2_val_chunks, lps_ab, router), 5)
-        ba_conflict_b = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_b"]) for f in set_a[:10]], router), 4)
-        ba_conflict_a = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_a"]) for f in set_a[:10]], router), 4)
-
-        part_a_seeds[f"seed_{seed}"] = {
-            "closed_loop": loop_res,
-            "order_noncommutativity": {
-                "delta_frob_ab_vs_ba": round(delta_frob(dw_ab, dw_ba), 4),
-                "kl_ab_vs_ba": kl_ab_ba,
-                "ab_conflict_b_win": ab_conflict_b,
-                "ab_conflict_a_stale": ab_conflict_a,
-                "ba_conflict_a_win": ba_conflict_a,
-                "ba_conflict_b_stale": ba_conflict_b,
-            },
-        }
-        print(
-            f"  [Seed {seed}] Loop(a=0.75) frob={loop_res['alpha_0.75']['frob_residual']:.3f} KL={loop_res['alpha_0.75']['kl_vs_b0']:.5f} skips={loop_res['alpha_0.75']['guard_skips']} | "
-            f"Order AB vs BA: dFrob={delta_frob(dw_ab, dw_ba):.3f} KL={kl_ab_ba:.5f}",
-            flush=True,
-        )
-    results["part_a_holonomy"] = part_a_seeds
+            print(
+                f"  [Seed {seed}] Loop(a=0.75) frob={loop_res['alpha_0.75']['frob_residual']:.3f} KL={loop_res['alpha_0.75']['kl_vs_b0']:.5f} skips={loop_res['alpha_0.75']['guard_skips']} | "
+                f"Order AB vs BA: dFrob={delta_frob(dw_ab, dw_ba):.3f} KL={kl_ab_ba:.5f}",
+                flush=True,
+            )
+        results["part_a_holonomy"] = part_a_seeds
 
     # =========================================================================
     # PART B: Parfitian Fission-Fusion (Branch A || Branch B)
@@ -327,37 +332,38 @@ def main():
     # =========================================================================
     # PART C: Neural Nietzschean Cyclic Drift (N1: 4 cycles of A -> B -> C -> A)
     # =========================================================================
-    print("\n=== Part C: Neural Nietzschean Cyclic Drift (4 cycles of A->B->C->A, 30 facts) ===", flush=True)
-    cyc_items = pool[270:300]
-    for mode in ("markov_overwrite", "gia_evict_before_revise"):
-        reset_blocks(blocks, cov_states, router, covs)
-        ts_c = Rank1TraceStore()
-        cycle_log = []
-        active_ids: list[int] = []
-        next_id = 1
-        for cyc in range(1, 5):
-            for stage, tkey in (("A", "target_a"), ("B", "target_b"), ("C", "target_c"), ("A_ret", "target_a")):
-                if mode == "gia_evict_before_revise" and active_ids:
-                    batched_lru_evict(blocks, cov_states, ts_c, active_ids, alpha=0.75)
-                    active_ids = []
-                new_ids = []
-                for f in cyc_items:
-                    eid = next_id
-                    next_id += 1
-                    train_wake_step(
-                        model, tok, blocks, f["prompt"], f["subject"], f[tkey], cov_states, gauges,
-                        edit_id=eid, steps=6, lr=1.5e-3, max_norm=0.15, trace_store=ts_c,
-                    )
-                    new_ids.append(eid)
-                active_ids = new_ids
-            rec_a = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_a"]) for f in cyc_items], router), 4)
-            stale_c = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_c"]) for f in cyc_items], router), 4)
-            ppl_c = round(eval_ppl(model, wt2_val_chunks, router), 3)
-            kl_c = round(eval_kl_vs_base(model, wt2_val_chunks, base_lps, router), 4)
-            frob_c = round(delta_frob(get_deltas(blocks)), 3)
-            cycle_log.append({"cycle": cyc, "a_recall": rec_a, "stale_c": stale_c, "wt2_ppl": ppl_c, "kl_vs_b0": kl_c, "delta_frob": frob_c})
-            print(f"  [{mode:23s} cyc={cyc}] A_rec={rec_a*100:5.1f}% | stale_C={stale_c*100:5.1f}% | WT2={ppl_c} | KL={kl_c} | ||dW||={frob_c}", flush=True)
-        results["part_c_nietzsche_cycles"][mode] = cycle_log
+    if not args.part_b_only:
+        print("\n=== Part C: Neural Nietzschean Cyclic Drift (4 cycles of A->B->C->A, 30 facts) ===", flush=True)
+        cyc_items = pool[270:300]
+        for mode in ("markov_overwrite", "gia_evict_before_revise"):
+            reset_blocks(blocks, cov_states, router, covs)
+            ts_c = Rank1TraceStore()
+            cycle_log = []
+            active_ids: list[int] = []
+            next_id = 1
+            for cyc in range(1, 5):
+                for stage, tkey in (("A", "target_a"), ("B", "target_b"), ("C", "target_c"), ("A_ret", "target_a")):
+                    if mode == "gia_evict_before_revise" and active_ids:
+                        batched_lru_evict(blocks, cov_states, ts_c, active_ids, alpha=0.75)
+                        active_ids = []
+                    new_ids = []
+                    for f in cyc_items:
+                        eid = next_id
+                        next_id += 1
+                        train_wake_step(
+                            model, tok, blocks, f["prompt"], f["subject"], f[tkey], cov_states, gauges,
+                            edit_id=eid, steps=6, lr=1.5e-3, max_norm=0.15, trace_store=ts_c,
+                        )
+                        new_ids.append(eid)
+                    active_ids = new_ids
+                rec_a = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_a"]) for f in cyc_items], router), 4)
+                stale_c = round(eval_fact_recall(model, tok, [(f["prompt"], f["target_c"]) for f in cyc_items], router), 4)
+                ppl_c = round(eval_ppl(model, wt2_val_chunks, router), 3)
+                kl_c = round(eval_kl_vs_base(model, wt2_val_chunks, base_lps, router), 4)
+                frob_c = round(delta_frob(get_deltas(blocks)), 3)
+                cycle_log.append({"cycle": cyc, "a_recall": rec_a, "stale_c": stale_c, "wt2_ppl": ppl_c, "kl_vs_b0": kl_c, "delta_frob": frob_c})
+                print(f"  [{mode:23s} cyc={cyc}] A_rec={rec_a*100:5.1f}% | stale_C={stale_c*100:5.1f}% | WT2={ppl_c} | KL={kl_c} | ||dW||={frob_c}", flush=True)
+            results["part_c_nietzsche_cycles"][mode] = cycle_log
 
     results["peak_rss_gb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024**3), 2)
     results["elapsed_s"] = round(time.perf_counter() - t0, 1)
