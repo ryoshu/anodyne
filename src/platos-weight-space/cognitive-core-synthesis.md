@@ -59,7 +59,7 @@ Consolidates four progressive weight-space experiments testing whether the **A3 
 | Rank | Campaign & Architecture | Top Winner | Core Params (Active) | Final Weight Size (`bf16` / `4-bit`) | Trivia Stripped (`CF`) | Held-out OOD `GA4` | Held-out `ARC-Easy` | Measured `tok/s` (M5 Pro, `B=1`) |
 |---:|---|---|---|---:|---:|---:|---:|---:|
 | **1** | **C4/4b · MoE** (`Qwen3-30B-A3B`) | `multiskill_50_50` (`50%`, **standalone MLX**) | `16.03B` (`3.3B`) | `~32.1 GB` / **`8.4 GB`** (disk) | **`-96.7%`** (`3.3%`) | **`100.0%`** | **`93.9–96.0%`** | **`67–92`** (4-bit MLX) |
-| **2** | **C6/6b · Looped MoE** (`Inkling-2-Mini`) | `3L multiskill_50_50` (`50%`, schema-cal) | `~14.0B` (`3.4B`) | `~28.0 GB` / **`~8.0 GB`** | **`-71.7%`** (`28.3%`) | **`100.0%`** (+`47/48` A3) | **`96.0%`** (`99%` base) | `33.0` (`43.7` 2L, 4-bit MLX)\* |
+| **2** | **C6/6c · Looped MoE** (`Inkling-2-Mini`) | `3L multiskill_50_50` (`50%`, **standalone MLX**) | `~14.0B` (`3.4B`) | `~28.0 GB` / **`9.16 GB`** (disk) | **`-75.0%`** (`25.0%`) | **`100.0%`** (+`47/48` A3) | **`96.0%`** (`99%` base) | `27.7–33` (`43.7` 2L, 4-bit MLX)\* |
 | **3** | **C3/7 · Dense + Sleep** (`Qwen2.5-7B`) | `50%` sliced + Wake–Sleep (`B=200`) | **`4.76B`** (`4.76B`) | **`9.5 GB`** / **`~2.7 GB`** | **`-91.1%`** (`8.8%`) | **`100.0%`** | **`81.8%`** (`84%` base) | **`29.2`** (`bf16` MPS, `1.61×`) |
 | **4** | **C5 · Looped Dense** (`Ouro-2.6B`) | `35% multiskill_50_50` (`4L`) | **`~2.09B`** (`2.09B`) | **`~4.2 GB`** / **`~1.2 GB`** | **`-54.5%`** (`45.0%`) | **`100.0%`** | **`88.9%`** (`91%` base) | `6.7` (`13.0` 2L, `bf16` MPS) |
 | **5** | **C2 · Linear Subspace** (`Qwen2.5-7B`) | `r=4` `sem_core` (`L20–L22`) | 4D residual subspace | `~86 KB` (on 15.2 GB base) | — | `0%` graft / `0%` ablate | — | — |

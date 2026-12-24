@@ -1,0 +1,88 @@
+{
+  "base": {
+    "wt2_ppl": 12.732,
+    "arc": 0.9596
+  },
+  "n_edits": 100,
+  "arms": {
+    "early_non_looped": {
+      "layers": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "r_c_ratio": 1.025,
+      "pre_sleep": {
+        "recall": 0.46,
+        "wt2_ppl": 12.748,
+        "kl": 0.0119,
+        "arc": 0.9596
+      },
+      "post_sleep": {
+        "recall": 0.47,
+        "wt2_ppl": 12.724,
+        "kl": 0.0102,
+        "arc": 0.9596
+      },
+      "pass_diagnostics": {},
+      "elapsed_s": 381.0
+    },
+    "mid_looped_3x": {
+      "layers": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "r_c_ratio": 0.964,
+      "pre_sleep": {
+        "recall": 0.61,
+        "wt2_ppl": 13.629,
+        "kl": 0.095,
+        "arc": 0.9596
+      },
+      "post_sleep": {
+        "recall": 0.6,
+        "wt2_ppl": 13.501,
+        "kl": 0.0825,
+        "arc": 0.9596
+      },
+      "pass_diagnostics": {
+        "mean_cos_p1_p2": 0.8701,
+        "mean_cos_p2_p3": 0.8975,
+        "mean_cos_p1_p3": 0.8462,
+        "mean_abs_a_dot_k_by_pass": [
+          18.7071,
+          19.1504,
+          18.7209
+        ]
+      },
+      "elapsed_s": 364.2
+    },
+    "late_non_looped": {
+      "layers": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "r_c_ratio": 0.756,
+      "pre_sleep": {
+        "recall": 0.27,
+        "wt2_ppl": 12.809,
+        "kl": 0.0116,
+        "arc": 0.9596
+      },
+      "post_sleep": {
+        "recall": 0.27,
+        "wt2_ppl": 12.806,
+        "kl": 0.0101,
+        "arc": 0.9596
+      },
+      "pass_diagnostics": {},
+      "elapsed_s": 237.1
+    }
+  },
+  "total_elapsed_s": 1012.9
+}

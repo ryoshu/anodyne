@@ -50,6 +50,28 @@ Test: [tests/test_gia_integration.py](tests/test_gia_integration.py) · Results:
 
 ---
 
+## Looped MoE Extension · Doctor Sleep on `Inkling-2-Mini-core-4bit` (Looped vs. Non-Looped Layers)
+
+Script: [scripts/run_inkling2_looped_sleep.py](scripts/run_inkling2_looped_sleep.py) · Results: [results/inkling2_looped_sleep.json](results/inkling2_looped_sleep.json) · [results/inkling2_looped_sleep_highgain.json](results/inkling2_looped_sleep_highgain.json)
+
+Tests `ParallelMemoryBlock` (`d = 2304`, `B = 100` CounterFact edits + 30-step Wake-orthogonal KL Sleep) on the standalone **`9.16 GB`** `Inkling-2-Mini-core-4bit` (`WT2 = 12.73`, `ARC = 96.0%`, `GA4 = 100.0%`, `A3 = 47/48`), comparing three matched 4-layer physical bands:
+
+| Gain Regime | Arm (4 physical layers) | Effective Sites | Post-Sleep Recall | WT2 PPL (Base `12.73`) | KL vs. `B0` | $R_C / R_{C,0}$ | `ARC-Easy` (`100`) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Low (`lr=1.5e-3, cap=0.15`) | `early_non_looped [2..5]` | `4` | `15.0%` | `12.71` | `0.0048` | `1.04×` | `96.0%` |
+| Low (`lr=1.5e-3, cap=0.15`) | **`mid_looped_3x [8..11]`** | **`12`** | **`19.0%`** | `12.75` | `0.0064` | **`1.00×`** | `96.0%` |
+| Low (`lr=1.5e-3, cap=0.15`) | `late_non_looped [18..21]` | `4` | `13.0%` | `12.72` | `0.0007` | `0.80×` | `96.0%` |
+| High (`lr=6e-3, cap=0.60`) | `early_non_looped [2..5]` | `4` | `47.0%` | `12.72` | `0.0102` | `1.03×` | **`96.0%`** |
+| High (`lr=6e-3, cap=0.60`) | **`mid_looped_3x [8..11]`** | **`12`** | **`60.0%`** (`61%` pre) | `13.50` (`13.63` pre) | **`0.0825`** (`0.095` pre) | **`0.96×`** | **`96.0%`** |
+| High (`lr=6e-3, cap=0.60`) | `late_non_looped [18..21]` | `4` | `27.0%` | `12.81` | `0.0101` | `0.76×` | **`96.0%`** |
+
+**Key findings:**
+1. **Recurrent looping acts as a coherent gain amplifier:** At matched 4 physical layers and `0.0%` `ARC-Easy` regression (`96.0%`), `mid_looped_3x [8..11]` lifted recall to **`60.0%`** vs. `47.0%` (`early_non_looped`) and `27.0%` (`late_non_looped`).
+2. **Pass-to-pass key coherence explains why:** Subject keys inside `mid_looped_3x` stay strongly aligned across all 3 recurrent passes (`cos(k_p1, k_p2) = 0.870`, `cos(k_p2, k_p3) = 0.898`, `cos(k_p1, k_p3) = 0.846`), so a single $C^{-1}$-preconditioned Wake row $a_l$ fires with nearly identical magnitude on every pass (`|a · k| = [18.71, 19.15, 18.72]`).
+3. **$C^{-1}$ orthogonality holds across passes (`R_C/R_{C,0} = 0.96×`), with an `~8×` KL amplification trade-off:** `mid_looped_3x` accumulates `KL` ~8× faster (`0.0825` vs. `0.0102`), while Wake-orthogonal KL Sleep still heals `WT2` (`13.63 → 13.50`) and `KL` (`0.0950 → 0.0825`) with minimal recall loss (`61% → 60%`).
+
+---
+
 ## Quickstart
 
 ```bash

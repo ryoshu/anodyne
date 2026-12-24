@@ -1,0 +1,27 @@
+{
+  "keep_k": 64,
+  "export_dir": "/Users/ryoshu/Documents/Projects/anodyne/src/platos-weight-space/cache/inkling2-mini-core-4bit",
+  "weights_gb": 9.16,
+  "export_seconds": 6.5,
+  "decode_tps": 27.7,
+  "cf_acc": 0.25,
+  "arc_acc": 0.9596,
+  "ga4": {
+    "policy": 1.0,
+    "scope": 1.0,
+    "parse_ok": 1.0,
+    "trunc_think": 0,
+    "n": 16
+  },
+  "a3_orig_think": {
+    "partial_raw": "15/16",
+    "partial_stable": "3/4",
+    "exh_raw": "16/16",
+    "exh_stable": "4/4",
+    "cm_raw": "16/16",
+    "cm_stable": "4/4",
+    "confirming_pairs": "3/4",
+    "unparsed": 1,
+    "truncated_in_think": 0
+  }
+}
