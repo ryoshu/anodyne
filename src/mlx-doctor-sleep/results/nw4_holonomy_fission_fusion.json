@@ -1,0 +1,206 @@
+{
+  "protocol": "NW-4",
+  "model": "/Users/ryoshu/Documents/Projects/anodyne/src/platos-weight-space/cache/qwen3-30b-a3b-core-4bit",
+  "base": {
+    "wt2_ppl": 26.613,
+    "arc_easy": 0.9394
+  },
+  "part_a_holonomy": {
+    "seed_42": {
+      "closed_loop": {
+        "alpha_0.75": {
+          "frob_residual": 0.0056,
+          "kl_vs_b0": 0.00216,
+          "wt2_ppl": 26.605,
+          "stale_a_recall": 0.0,
+          "stale_b_recall": 0.0,
+          "guard_skips": 0
+        },
+        "alpha_1.0": {
+          "frob_residual": 0.0056,
+          "kl_vs_b0": 0.00225,
+          "wt2_ppl": 26.6,
+          "stale_a_recall": 0.0,
+          "stale_b_recall": 0.0,
+          "guard_skips": 400
+        }
+      },
+      "order_noncommutativity": {
+        "delta_frob_ab_vs_ba": 3.7533,
+        "kl_ab_vs_ba": 0.05611,
+        "ab_conflict_b_win": 0.9,
+        "ab_conflict_a_stale": 0.0,
+        "ba_conflict_a_win": 0.6,
+        "ba_conflict_b_stale": 0.2
+      }
+    },
+    "seed_43": {
+      "closed_loop": {
+        "alpha_0.75": {
+          "frob_residual": 0.0056,
+          "kl_vs_b0": 0.00218,
+          "wt2_ppl": 26.686,
+          "stale_a_recall": 0.0,
+          "stale_b_recall": 0.0,
+          "guard_skips": 0
+        },
+        "alpha_1.0": {
+          "frob_residual": 0.0056,
+          "kl_vs_b0": 0.00216,
+          "wt2_ppl": 26.619,
+          "stale_a_recall": 0.0,
+          "stale_b_recall": 0.0,
+          "guard_skips": 400
+        }
+      },
+      "order_noncommutativity": {
+        "delta_frob_ab_vs_ba": 3.7831,
+        "kl_ab_vs_ba": 0.06134,
+        "ab_conflict_b_win": 0.9,
+        "ab_conflict_a_stale": 0.0,
+        "ba_conflict_a_win": 0.5,
+        "ba_conflict_b_stale": 0.2
+      }
+    },
+    "seed_44": {
+      "closed_loop": {
+        "alpha_0.75": {
+          "frob_residual": 0.0056,
+          "kl_vs_b0": 0.00226,
+          "wt2_ppl": 26.62,
+          "stale_a_recall": 0.0,
+          "stale_b_recall": 0.0,
+          "guard_skips": 0
+        },
+        "alpha_1.0": {
+          "frob_residual": 0.0056,
+          "kl_vs_b0": 0.00219,
+          "wt2_ppl": 26.593,
+          "stale_a_recall": 0.0,
+          "stale_b_recall": 0.0,
+          "guard_skips": 400
+        }
+      },
+      "order_noncommutativity": {
+        "delta_frob_ab_vs_ba": 3.8335,
+        "kl_ab_vs_ba": 0.067,
+        "ab_conflict_b_win": 0.6,
+        "ab_conflict_a_stale": 0.1,
+        "ba_conflict_a_win": 0.6,
+        "ba_conflict_b_stale": 0.2
+      }
+    }
+  },
+  "part_b_fission_fusion": {
+    "evict_a_guard_skips": 0,
+    "naive_sum": {
+      "unique_a_recall": 0.3143,
+      "unique_b_recall": 0.4,
+      "conflict_winner_rev2": 0.3667,
+      "conflict_stale_loser_rev1": 0.2333,
+      "wt2_ppl": 35.525,
+      "kl_vs_b0": 0.2804,
+      "arc_easy": 0.9293
+    },
+    "svd_avg_0.5": {
+      "unique_a_recall": 0.2857,
+      "unique_b_recall": 0.3429,
+      "conflict_winner_rev2": 0.3333,
+      "conflict_stale_loser_rev1": 0.3,
+      "wt2_ppl": 27.499,
+      "kl_vs_b0": 0.0314,
+      "arc_easy": 0.9394
+    },
+    "gia_routed_AB": {
+      "unique_a_recall": 0.7429,
+      "unique_b_recall": 0.8,
+      "conflict_winner_rev2": 0.7667,
+      "conflict_stale_loser_rev1": 0.0,
+      "wt2_ppl": 26.815,
+      "kl_vs_b0": 0.0044,
+      "arc_easy": 0.9394
+    },
+    "gia_routed_BA": {
+      "unique_a_recall": 0.0429,
+      "unique_b_recall": 0.0571,
+      "conflict_winner_rev2": 0.0667,
+      "conflict_stale_loser_rev1": 0.0,
+      "wt2_ppl": 26.674,
+      "kl_vs_b0": 0.0036,
+      "arc_easy": 0.9394
+    },
+    "kl_gia_order_asymmetry": 0.005425
+  },
+  "part_c_nietzsche_cycles": {
+    "markov_overwrite": [
+      {
+        "cycle": 1,
+        "a_recall": 0.8667,
+        "stale_c": 0.0,
+        "wt2_ppl": 28.776,
+        "kl_vs_b0": 0.1103,
+        "delta_frob": 3.636
+      },
+      {
+        "cycle": 2,
+        "a_recall": 1.0,
+        "stale_c": 0.0,
+        "wt2_ppl": 32.469,
+        "kl_vs_b0": 0.237,
+        "delta_frob": 5.133
+      },
+      {
+        "cycle": 3,
+        "a_recall": 1.0,
+        "stale_c": 0.0,
+        "wt2_ppl": 35.946,
+        "kl_vs_b0": 0.3224,
+        "delta_frob": 6.238
+      },
+      {
+        "cycle": 4,
+        "a_recall": 1.0,
+        "stale_c": 0.0,
+        "wt2_ppl": 38.525,
+        "kl_vs_b0": 0.3867,
+        "delta_frob": 7.157
+      }
+    ],
+    "gia_evict_before_revise": [
+      {
+        "cycle": 1,
+        "a_recall": 0.2667,
+        "stale_c": 0.0,
+        "wt2_ppl": 27.145,
+        "kl_vs_b0": 0.0365,
+        "delta_frob": 1.863
+      },
+      {
+        "cycle": 2,
+        "a_recall": 0.3333,
+        "stale_c": 0.0,
+        "wt2_ppl": 27.01,
+        "kl_vs_b0": 0.0388,
+        "delta_frob": 1.892
+      },
+      {
+        "cycle": 3,
+        "a_recall": 0.3333,
+        "stale_c": 0.0,
+        "wt2_ppl": 27.202,
+        "kl_vs_b0": 0.053,
+        "delta_frob": 1.896
+      },
+      {
+        "cycle": 4,
+        "a_recall": 0.3333,
+        "stale_c": 0.0,
+        "wt2_ppl": 27.68,
+        "kl_vs_b0": 0.0454,
+        "delta_frob": 1.884
+      }
+    ]
+  },
+  "peak_rss_gb": 14.77,
+  "elapsed_s": 1883.5
+}
