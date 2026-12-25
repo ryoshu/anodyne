@@ -25,7 +25,7 @@ def rewrite_public_html_for_webroot(html: str, rel_public_path: Path) -> str:
 
     def replace_href(match: re.Match) -> str:
         href = match.group(1)
-        for target in ("src/", "README.md"):
+        for target in ("src/", "blog/", "README.md"):
             full = checkout_prefix + target
             if href.startswith(full):
                 return f'href="{deploy_prefix}{href[len(checkout_prefix):]}"'
@@ -89,7 +89,11 @@ def main():
         and not any(part.startswith(".") or part == "__pycache__"
                     for part in path.relative_to(ROOT / "src").parts)
     ]
-    for source in root_files + src_files:
+    extra_md_files = [
+        path for path in (ROOT / "blog").rglob("*.md")
+        if path.is_file()
+    ]
+    for source in root_files + src_files + extra_md_files:
         target = output / source.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(source, target)

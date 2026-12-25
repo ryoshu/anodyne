@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Online continual memory on frozen 4-bit MoE and Looped MoE models in Apple MLX: 500-fact routed neurogenesis at 71–73 tok/s and 10–12 GB RAM.">
+  <title>Doctor Sleep in MLX · Anodyne Labs</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f6;
+      --ink: #252827;
+      --muted: #535a55;
+      --rule: #d8ddda;
+      --accent: #175646;
+      --tint: #edf1ed;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.68 system-ui, sans-serif; }
+    main { max-width: 48rem; margin: auto; padding: clamp(2rem, 6vw, 4rem) 1.25rem; }
+    nav.crumb { font-size: 0.92rem; color: var(--muted); margin-bottom: 1.5rem; }
+    header { padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.8rem; }
+    .eyebrow { margin: 0 0 0.5rem; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+    h1 { margin: 0; font: 600 clamp(2rem, 5.5vw, 3rem)/1.1 Georgia, serif; text-wrap: balance; }
+    .lede { color: var(--muted); font-size: 1.12rem; margin: 1rem 0 0; }
+    h2 { margin: 2.3rem 0 0.7rem; font: 600 1.32rem/1.25 Georgia, serif; }
+    p { margin: 0.9rem 0; }
+    a { color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+    ul, ol { padding-left: 1.3rem; margin: 0.85rem 0; }
+    li { margin: 0.5rem 0; }
+    code { font-size: 0.87em; background: var(--tint); padding: 0.08rem 0.28rem; border-radius: 0.2rem; }
+    .eq { display: block; text-align: center; margin: 1.3rem 0; overflow-x: auto; }
+    .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.5rem 0.45rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th { font-weight: 600; color: var(--muted); font-size: 0.82rem; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    footer { border-top: 1px solid var(--rule); margin-top: 2.8rem; padding-top: 1.1rem; color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <nav class="crumb"><a href="../index.html">← Anodyne Labs</a> · <a href="../research/index.html">Research portfolio</a></nav>
+      <header>
+        <p class="eyebrow">Blog · December 2026</p>
+        <h1>Doctor Sleep in MLX: Continual Memory on Frozen 4-Bit MoEs &amp; Looped MoEs</h1>
+        <p class="lede">How to write, consolidate, and revoke 500 sequential facts on a frozen 4-bit Mixture-of-Experts model at 71–73 tok/s and 10–12 GB RAM on Apple Silicon—and what happens when you attach continual memory to a looped transformer’s recurrent layers.</p>
+      </header>
+
+      <p>Once you strip an LLM down to a compact, local Cognitive Core—or even if you run a standard 4-bit quantized MoE locally—you hit the classic continual-learning wall: <strong>how do you teach a frozen 4-bit model new facts online without fine-tuning, without dequantizing its weights, and without destroying its general capabilities?</strong></p>
+      <p>Standard weight-editing methods (ROME, MEMIT, AlphaEdit) assume you can compute and mutate <code>float32</code>/<code>bf16</code> MLP projection matrices (<code>mlp.down_proj</code>) in place. On a 4-bit quantized MoE like <code>Qwen3-30B-A3B</code> (<code>128</code> experts/layer) or a Looped MoE like <code>Inkling-2-Mini</code>, mutating quantized expert weights in place is a non-starter: you’d have to dequantize, edit, and re-quantize on every write, and the covariance matrices (<code>C₀</code>) for wide MLP intermediate dimensions quickly blow past local memory.</p>
+      <p>In <a href="../../src/mlx-doctor-sleep/README.md"><code>src/mlx-doctor-sleep/</code></a>, we solved this by moving continual memory <em>out</em> of the quantized experts and into a <strong>parallel residual-stream side-branch</strong> in Apple MLX—leaving the base 4-bit weights cryptographically (SHA-256) immutable.</p>
+
+      <h2>The Architecture: <code>d = 2048</code> Parallel Residual-Stream Side-Branches</h2>
+      <p>Instead of editing inside <code>mlp.down_proj</code> (width <code>18,944</code> on dense <code>Qwen2.5-7B</code>, or <code>128</code> separate experts on <code>Qwen3-30B-A3B</code>), we attach a lightweight <code>ParallelMemoryBlock</code> alongside a small band of frozen 4-bit MoE layers (e.g., layers <code>[12..16]</code>):</p>
+
+      <div class="eq">
+        <math display="block">
+          <msub><mi>h</mi><mrow><mi>ℓ</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          <mo>=</mo>
+          <msub><mi>h</mi><mi>ℓ</mi></msub>
+          <mo>+</mo>
+          <msub><mtext>MoE</mtext><mtext>frozen 4-bit</mtext></msub><mo>(</mo><msub><mi>h</mi><mi>ℓ</mi></msub><mo>)</mo>
+          <mo>+</mo>
+          <mi>Δ</mi><msub><mi>W</mi><mtext>active</mtext></msub><mo>(</mo><msub><mi>h</mi><mi>ℓ</mi></msub><mo>)</mo>
+          <mo>+</mo>
+          <munder><mo>∑</mo><mrow><mi>t</mi><mo>∈</mo><mtext>routed</mtext></mrow></munder>
+          <mi>Δ</mi><msub><mi>W</mi><mrow><mtext>tier</mtext><mo>,</mo><mi>t</mi></mrow></msub><mo>(</mo><msub><mi>h</mi><mi>ℓ</mi></msub><mo>)</mo>
+        </math>
+      </div>
+
+      <p>This single architectural choice unlocks four systems wins immediately:</p>
+      <ol>
+        <li><strong><code>85×</code> smaller covariance matrices:</strong> Because the side-branch operates on the residual stream (<code>d = 2048</code> on <code>Qwen3-30B-A3B</code>) rather than dense MLP intermediate width (<code>d_ff = 18,944</code>), the <code>float64</code> inverse covariance matrix <code>C⁻¹</code> shrinks from <strong><code>14.3 GB</code></strong> (on dense <code>Qwen2.5-7B</code>) down to <strong><code>168 MB</code></strong> across 5 layers (<code>33.5 MB</code>/layer).</li>
+        <li><strong>Zero dequantization:</strong> Base 4-bit MoE weights are never unpacked, re-quantized, or touched. We verify SHA-256 digests of the base tensors before and after 500 edits (<code>0</code> mutations).</li>
+        <li><strong>Four-stage Doctor Sleep lifecycle:</strong>
+          <ul>
+            <li><strong>Wake (<code>C⁻¹</code>-LoRA):</strong> Online rank-1 updates preconditioned by CPU <code>float64</code> <code>C⁻¹</code> so new factual writes lie orthogonal to general language directions.</li>
+            <li><strong>Sleep (Wake-orthogonal KL self-distillation):</strong> Unlabeled distillation against the unedited base logits, projected into the orthogonal complement of active Wake keys: <code>ΔW_sleep^⊥ = ΔW_sleep(I − Q Qᵀ)</code>.</li>
+            <li><strong>Active LRU Forgetting:</strong> Damped covariance downdating (<code>α = 0.75</code>) that evicts old or revoked facts cleanly.</li>
+            <li><strong>Capacity-Gated Routed Neurogenesis:</strong> When the active buffer approaches its <code>O(d_in)</code> capacity limit (<code>150</code> edits or <code>KL ≥ 0.12</code>), it freezes into a compact rank-128 <code>fp16</code> SVD-LoRA <strong>tier</strong> (<code>~6 MB</code> on disk as <code>.safetensors</code>), resets the active buffer, and routes future queries via a mean-centered <code>TierRouter</code>.</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h2>Three Failure Modes That Actually Mattered in Practice</h2>
+      <p>Getting this to work cleanly at <code>d = 2048</code> exposed three sharp engineering failure modes—each with a clean mathematical fix:</p>
+      <ol>
+        <li><strong>Unprotected chat templates (<code>GA4 → 0%</code>):</strong> Calibrating <code>C₀</code> on raw WikiText-2 alone left the <code>&lt;|im_start|&gt;</code> chat-template subspace unguarded. Within 250 edits, JSON extraction (<code>GA4</code>) collapsed to <code>0%</code>. Mixing chat-formatted calibration prompts (<code>A3</code> + <code>ARC-Easy</code> train, zero <code>GA4</code> leakage) into <code>C₀</code> immediately held <strong><code>GA4 = 100.0%</code></strong> across every checkpoint and cut <code>KL</code> divergence by <strong><code>31×</code></strong>.</li>
+        <li><strong>Unprojected Sleep erases Wake facts at narrow <code>d</code>:</strong> At <code>d = 2048</code>, 250 Wake keys span <code>~12%</code> of the entire residual stream. Naive KL Sleep wiped recall from <code>73.6% → 18.8%</code>. Projecting the Sleep gradient orthogonal to the QR basis of active Wake keys flipped forgetting into a slight gain: <strong><code>73.2% → 74.4%</code></strong>.</li>
+        <li><strong>Rank-1 downdate instability (<code>1,648</code> guard skips → <code>0</code>):</strong> Exact Sherman–Morrison rank-1 downdating of <code>C⁻¹</code> during LRU eviction frequently violates positive-definiteness (<code>1,648</code> guard skips across 500 edits), letting evicted facts linger. Damping the downdate step (<code>α = 0.75</code>) eliminated <strong>all <code>1,648</code> guard skips (<code>0</code> skips across 1,750 downdates)</strong>, pinned <code>WT2</code> perplexity to <strong><code>30.99</code></strong> (within <code>0.02</code> of <code>B0 = 30.97</code>), and yielded <strong><code>0.0%</code></strong> recall on evicted facts.</li>
+      </ol>
+
+      <h2>500-Fact Continual Learning: The Honest Unpruned Control</h2>
+      <p>We benchmarked <code>B = 500</code> sequential CounterFact edits on Apple M5 Pro (48 GB unified memory) across our physically sliced <strong><code>8.4 GB</code> Fact-Stripped Core</strong> (<code>Qwen3-30B-A3B</code>, <code>64/128</code> experts) and the <strong><code>16.0 GB</code> Unpruned Base</strong> (<code>128/128</code> experts).</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model &amp; Mode (<code>B = 500</code>)</th>
+              <th class="num">Tiers</th>
+              <th class="num">Recall</th>
+              <th class="num">Oldest <code>0–100</code></th>
+              <th class="num">WT2</th>
+              <th class="num">KL</th>
+              <th class="num">Abstain</th>
+              <th class="num"><code>GA4</code> / <code>ARC</code></th>
+              <th class="num"><code>tok/s</code></th>
+              <th class="num">RSS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>8.4 GB</code> Core · <code>fixed_buffer</code></td><td class="num"><code>0</code></td><td class="num"><code>64.8%</code></td><td class="num"><code>39.0%</code></td><td class="num"><code>48.47</code></td><td class="num"><code>0.4639</code></td><td class="num">—</td><td class="num"><code>100%</code> / <code>87.9%</code></td><td class="num"><code>95.8</code></td><td class="num">—</td></tr>
+            <tr><td><code>8.4 GB</code> Core · <code>lru_active</code></td><td class="num"><code>0</code></td><td class="num"><code>16.0%</code></td><td class="num"><code>0.0%</code></td><td class="num"><code>30.99</code></td><td class="num"><code>0.0627</code></td><td class="num">—</td><td class="num"><code>100%</code> / <code>93.9%</code></td><td class="num"><code>64.4</code></td><td class="num">—</td></tr>
+            <tr><td><strong><code>8.4 GB</code> Core · <code>routed_neuro</code></strong></td><td class="num"><strong><code>4</code></strong></td><td class="num"><strong><code>70.6%</code></strong></td><td class="num"><strong><code>71.0%</code></strong></td><td class="num"><strong><code>30.12</code></strong></td><td class="num"><strong><code>0.0166</code></strong></td><td class="num"><strong><code>90.0%</code></strong></td><td class="num"><strong><code>100%</code> / <code>93.9%</code></strong></td><td class="num"><strong><code>73.5</code></strong></td><td class="num"><strong><code>10.37 GB</code></strong></td></tr>
+            <tr><td><code>16.0 GB</code> Base · <code>fixed_buffer</code></td><td class="num"><code>0</code></td><td class="num"><code>82.4%</code></td><td class="num"><code>68.0%</code></td><td class="num"><code>16.50</code></td><td class="num"><code>0.5509</code></td><td class="num">—</td><td class="num"><code>100%</code> / <code>93.9%</code></td><td class="num"><code>73.1</code></td><td class="num">—</td></tr>
+            <tr><td><strong><code>16.0 GB</code> Base · <code>routed_neuro</code></strong></td><td class="num"><strong><code>4</code></strong></td><td class="num"><strong><code>81.4%</code></strong></td><td class="num"><strong><code>81.0%</code></strong></td><td class="num"><strong><code>10.70</code></strong></td><td class="num"><strong><code>0.0113</code></strong></td><td class="num"><strong><code>95.0%</code></strong></td><td class="num"><strong><code>100%</code> / <code>97.0%</code></strong></td><td class="num"><strong><code>71.4</code></strong></td><td class="num"><strong><code>11.62 GB</code></strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Two results stand out here:</p>
+      <ol>
+        <li><strong>Routed Neurogenesis eliminates catastrophic forgetting on oldest eras:</strong> On the <code>8.4 GB</code> Core, a single <code>fixed_buffer</code> degrades to <code>39.0%</code> on the oldest facts (<code>0–100</code>) and blows <code>KL</code> to <code>0.4639</code> (<code>ARC-Easy</code> drops <code>6</code> points). Freezing 4 routed SVD-LoRA tiers (<code>23.91 MB</code> total on disk, mean-centered <code>TierRouter</code> at <code>τ = 0.85</code>) lifts oldest-era recall from <strong><code>39.0% → 71.0%</code></strong>, cuts <code>KL</code> by <strong><code>28×</code> (<code>0.0166</code>)</strong>, holds <strong><code>GA4 = 100.0%</code></strong> and <strong><code>ARC-Easy = 93.9%</code></strong> (<code>0.0</code> loss), and runs at <strong><code>73.5 tok/s</code></strong> inside <strong><code>10.37 GB</code> peak RSS</strong>.</li>
+        <li><strong>The honest control falsified our “stubborn encyclopedia” hypothesis on MoE:</strong> Earlier, when we ran Doctor Sleep directly on dense <code>mlp.down_proj</code> (<code>Qwen2.5-7B</code> sliced to <code>4.76B</code> vs. unpruned <code>7.62B</code>, <code>B = 200</code>), the pruned core actually <em>beat</em> the unpruned base on recall (<code>35.5%</code> vs. <code>30.0%</code>), ran <code>12.5×</code> faster, and saw <strong>50 steps of unlabeled Sleep cut its post-pruning perplexity in half (<code>WT2 68.55 → 38.34 → 34.34</code>) with <code>0.0%</code> forgetting</strong>. On MoE with an external <code>d = 2048</code> side-branch, however, the unpruned <code>16.0 GB</code> model beat the <code>8.4 GB</code> core by <strong><code>+10.8</code> points (<code>81.4%</code> vs. <code>70.6%</code>)</strong> with <code>95.0%</code> abstention and <code>0.0113</code> <code>KL</code>. Keeping all 128 experts produces sharper residual-stream entity keys for obscure subjects—giving us an honest <strong>RAM-vs.-recall Pareto pair</strong> inside the exact same runtime.</li>
+      </ol>
+
+      <h2>Continual Memory on a Looped MoE (<code>Inkling-2-Mini</code>): Recurrent Amplification</h2>
+      <p>What happens when you attach <code>ParallelMemoryBlock</code> to a <strong>Looped MoE</strong> (<code>Inkling-2-Mini-core-4bit</code>, <code>9.16 GB</code> standalone MLX checkpoint, <code>24</code> physical layers where middle layers <code>6–17</code> execute <strong><code>3×</code></strong>)? We ran a controlled 3-band ablation (<code>B = 100</code> CounterFact edits + 30-step Wake-orthogonal KL Sleep, <code>d = 2304</code>), attaching <code>ParallelMemoryBlock</code> to exactly <strong>4 physical layers</strong> in each band:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Gain Regime</th>
+              <th>4-Layer Physical Band</th>
+              <th class="num">Eff. Sites</th>
+              <th class="num">Post-Sleep Recall</th>
+              <th class="num">WT2 (Base <code>12.73</code>)</th>
+              <th class="num">KL vs. <code>B0</code></th>
+              <th class="num"><code>R_C / R_C,0</code></th>
+              <th class="num"><code>ARC-Easy</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Low (<code>lr=1.5e-3</code>)</td><td><code>early_non_looped [2..5]</code></td><td class="num"><code>4</code></td><td class="num"><code>15.0%</code></td><td class="num"><code>12.71</code></td><td class="num"><code>0.0048</code></td><td class="num"><code>1.04×</code></td><td class="num"><code>96.0%</code></td></tr>
+            <tr><td>Low (<code>lr=1.5e-3</code>)</td><td><strong><code>mid_looped_3x [8..11]</code></strong></td><td class="num"><strong><code>12</code></strong></td><td class="num"><strong><code>19.0%</code></strong></td><td class="num"><code>12.75</code></td><td class="num"><code>0.0064</code></td><td class="num"><strong><code>1.00×</code></strong></td><td class="num"><code>96.0%</code></td></tr>
+            <tr><td>Low (<code>lr=1.5e-3</code>)</td><td><code>late_non_looped [18..21]</code></td><td class="num"><code>4</code></td><td class="num"><code>13.0%</code></td><td class="num"><code>12.72</code></td><td class="num"><code>0.0007</code></td><td class="num"><code>0.80×</code></td><td class="num"><code>96.0%</code></td></tr>
+            <tr><td>High (<code>lr=6e-3</code>)</td><td><code>early_non_looped [2..5]</code></td><td class="num"><code>4</code></td><td class="num"><code>47.0%</code></td><td class="num"><code>12.72</code></td><td class="num"><code>0.0102</code></td><td class="num"><code>1.03×</code></td><td class="num"><strong><code>96.0%</code></strong></td></tr>
+            <tr><td>High (<code>lr=6e-3</code>)</td><td><strong><code>mid_looped_3x [8..11]</code></strong></td><td class="num"><strong><code>12</code></strong></td><td class="num"><strong><code>60.0%</code></strong> (<code>61%</code> pre)</td><td class="num"><code>13.50</code></td><td class="num"><strong><code>0.0825</code></strong></td><td class="num"><strong><code>0.96×</code></strong></td><td class="num"><strong><code>96.0%</code></strong></td></tr>
+            <tr><td>High (<code>lr=6e-3</code>)</td><td><code>late_non_looped [18..21]</code></td><td class="num"><code>4</code></td><td class="num"><code>27.0%</code></td><td class="num"><code>12.81</code></td><td class="num"><code>0.0101</code></td><td class="num"><code>0.76×</code></td><td class="num"><strong><code>96.0%</code></strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Attaching the exact same 4-layer memory budget to the <code>3×</code>-looped middle layers jumped recall to <strong><code>60.0%</code></strong> vs. <strong><code>47.0%</code></strong> (early) and <strong><code>27.0%</code></strong> (late), with <strong><code>0.0</code> points of <code>ARC-Easy</code> regression (<code>96.0%</code>)</strong> across all three bands and near-zero Sleep forgetting (<code>61% → 60%</code>).</p>
+      <p><strong>Why doesn’t the looped residual stream scramble the rank-1 adapter across passes?</strong> Logging pass-by-pass diagnostics (<code>pass_diagnostics</code>) showed that subject keys stay tightly aligned across all three loops: <strong><code>cos(p1, p2) = 0.870</code></strong>, <strong><code>cos(p2, p3) = 0.898</code></strong>, <strong><code>cos(p1, p3) = 0.846</code></strong>. Consequently, the single rank-1 <code>C⁻¹</code> Wake row fires with nearly identical magnitude on every pass (<code>|a · k| = [18.71, 19.15, 18.72]</code>). Recurrence acts as a <strong>coherent gain amplifier</strong> without breaking <code>C⁻¹</code> orthogonality (<code>R_C / R_C,0 = 0.96×</code>), trading off <code>~8×</code> higher <code>KL</code> (<code>0.0825</code> vs. <code>0.0102</code>) because the same delta also acts <code>3×</code> on general text.</p>
+
+      <h2>Pass-3-Only Plasticity (<code>NW-2</code>) &amp; Latent Multi-Hop Composition (<code>NW-1</code>)</h2>
+      <p>Two follow-up experiments pushed this side-branch architecture well past single-hop recall:</p>
+      <ol>
+        <li><strong>Pass-3-only gating dominates <code>all_3_passes</code> on every axis (<code>NW-2</code>):</strong> Gating <code>ParallelMemoryBlock</code> by loop pass index <code>t ∈ {1, 2, 3}</code> with pass-specific <code>C_t⁻¹</code> (<a href="../../src/mlx-doctor-sleep/results/nw2_pass_gated_sleep.json"><code>nw2_pass_gated_sleep.json</code></a>) pushed <strong><code>pass_3_only</code></strong> to <strong><code>69.0%</code> post-Sleep recall</strong> (vs. <code>59.0%</code> <code>all_3</code>, <code>40.0%</code> <code>pass_2</code>, <code>19.0%</code> <code>pass_1</code>) while <strong>cutting <code>KL</code> by <code>3×</code> (<code>0.0156</code> vs. <code>0.0467</code>)</strong>, holding <code>ARC-Easy = 96.0%</code> and <code>GA4 = 100.0%</code>. Cross-pass router profiling confirmed <code>Jaccard@32 = 1.0</code> across passes—proving pass specialization lives in residual-stream depth, not expert routing.</li>
+        <li><strong>Latent 2-hop composition without CoT (<code>NW-1</code> + Paraphrase Control):</strong> Writing Hop 1 into <code>L12–16</code> of unpruned <code>Qwen3-30B-A3B</code> (<code>16 GB</code>) leaves 31 unpruned downstream layers to resolve <code>city → country</code>, achieving <strong><code>68.3%</code> latent 2-hop composition</strong> (<code>80.0%</code> CoT, stale <code>58.3% → 11.7%</code>, <code>KL = 0.0281</code>, <code>ARC = 97.0%</code>; <a href="../../src/mlx-doctor-sleep/results/nw1_multihop_editing.json"><code>nw1_multihop_editing.json</code></a>). Under our strict paraphrase control (<a href="../../src/mlx-doctor-sleep/results/nw1_paraphrase_control.json"><code>nw1_paraphrase_control.json</code></a>) where the subject moves mid-sentence with <strong>zero shared prefix</strong> (<em>“The country containing the Eiffel Tower is”</em>), latent 2-hop still held <strong><code>46.7%</code></strong> (up from <code>0.0%</code> at <code>B0</code>). By contrast, the <code>8.4 GB</code> fact-stripped core dropped to <code>10.0%</code> because stripping trivia also erased <code>Hop2-base</code> (<code>88.3% → 1.7%</code>).</li>
+      </ol>
+
+      <h2>Reproducing the Runtime</h2>
+      <ul>
+        <li>Unified MLX runtime &amp; gate results: <a href="../../src/mlx-doctor-sleep/README.md"><code>src/mlx-doctor-sleep/README.md</code></a></li>
+        <li>Phase 2 gate (<code>8.4 GB</code> Core vs. <code>16.0 GB</code> Unpruned): <a href="../../src/mlx-doctor-sleep/results/phase2_gate.json"><code>phase2_gate.json</code></a> · <a href="../../src/mlx-doctor-sleep/results/phase2_unpruned_control.json"><code>phase2_unpruned_control.json</code></a></li>
+        <li>Looped MoE 3-band ablation: <a href="../../src/mlx-doctor-sleep/results/inkling2_looped_sleep_highgain.json"><code>inkling2_looped_sleep_highgain.json</code></a></li>
+        <li>Dense Wake–Sleep bridge (<code>WT2 68.55 → 34.34</code> healing): <a href="../../src/platos-weight-space/core_wake_sleep_and_exports.md"><code>core_wake_sleep_and_exports.md</code></a></li>
+      </ul>
+
+      <footer>
+        <p><strong>Related posts:</strong> <a href="stripping-llms-to-a-cognitive-core.html">← Stripping LLMs to a Cognitive Core</a> · <a href="externalized-epistemic-boundaries.html">Externalized Epistemic Boundaries →</a></p>
+        <p><a href="../index.html">Home</a> · <a href="../research/index.html">Research portfolio</a> · <a href="../../blog/02-doctor-sleep-in-mlx.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

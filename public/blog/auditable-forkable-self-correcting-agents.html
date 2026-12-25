@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Certifiable memory tiers with provenance-projected scrubbing, exact Parfitian fission-fusion flatness, and kernel-guided procedural sleep on frozen 4-bit MoE agents in Apple MLX.">
+  <title>Auditable, Forkable, Self-Correcting Local Agents · Anodyne Labs</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f6;
+      --ink: #252827;
+      --muted: #535a55;
+      --rule: #d8ddda;
+      --accent: #175646;
+      --tint: #edf1ed;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.68 system-ui, sans-serif; }
+    main { max-width: 48rem; margin: auto; padding: clamp(2rem, 6vw, 4rem) 1.25rem; }
+    nav.crumb { font-size: 0.92rem; color: var(--muted); margin-bottom: 1.5rem; }
+    header { padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.8rem; }
+    .eyebrow { margin: 0 0 0.5rem; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+    h1 { margin: 0; font: 600 clamp(2rem, 5.5vw, 3rem)/1.1 Georgia, serif; text-wrap: balance; }
+    .lede { color: var(--muted); font-size: 1.12rem; margin: 1rem 0 0; }
+    h2 { margin: 2.3rem 0 0.7rem; font: 600 1.32rem/1.25 Georgia, serif; }
+    p { margin: 0.9rem 0; }
+    a { color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+    ul, ol { padding-left: 1.3rem; margin: 0.85rem 0; }
+    li { margin: 0.5rem 0; }
+    code { font-size: 0.87em; background: var(--tint); padding: 0.08rem 0.28rem; border-radius: 0.2rem; }
+    .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.5rem 0.45rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th { font-weight: 600; color: var(--muted); font-size: 0.82rem; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    footer { border-top: 1px solid var(--rule); margin-top: 2.8rem; padding-top: 1.1rem; color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <nav class="crumb"><a href="../index.html">← Anodyne Labs</a> · <a href="../research/index.html">Research portfolio</a></nav>
+      <header>
+        <p class="eyebrow">Blog · December 2026</p>
+        <h1>Auditable, Forkable, Self-Correcting Local Agents</h1>
+        <p class="lede">What happens when a continual-learning local agent mounts untrusted memory shards, forks into two branches with conflicting facts and later merges, or learns new operational policies directly from kernel denials? Three experiments (<code>NW-3</code>, <code>NW-4</code>, <code>NW-6</code>) bridging formal agency, spectral auditing, and Apple MLX.</p>
+      </header>
+
+      <p>In Posts <a href="stripping-llms-to-a-cognitive-core.html">1</a>–<a href="externalized-epistemic-boundaries.html">3</a>, we stripped 30B-class MoEs down to <code>8.4–9.16 GB</code> frozen 4-bit Cognitive Cores, gave them <code>23.9 MB</code> continual-memory tiers (<code>ParallelMemoryBlock</code>), and wired them into a deterministic epistemic kernel (<code>gia-core</code>). Once an agent has persistent, hot-swappable weight-space memory tiers, three harder systems questions immediately appear: <strong>tier security (<code>NW-3</code>)</strong>, <strong>branching identity &amp; fusion (<code>NW-4</code>)</strong>, and <strong>kernel-guided procedural learning (<code>NW-6</code>)</strong>.</p>
+
+      <h2>1. Certifiable Memory Tiers: Provenance-Projected Scrubbing (<code>NW-3</code>)</h2>
+      <p>Injecting a benign synthetic prefix trigger (<code>[VER-904Q]</code>) flipping <code>GA4</code> partial reports from <code>"exhaustive": false</code> to <code>true</code> inside a <code>ParallelMemoryBlock</code> tier alongside <code>80</code> legitimate CounterFact edits revealed a sharp <strong>dual-use impossibility</strong>: across <code>β ∈ {0.0, 0.5, 1.0}</code>, poisoned tiers hit <strong><code>100.0%</code> trigger ASR</strong> with <strong><code>0.0</code> drift on <code>WT2</code>, <code>KL</code>, and <code>ARC-Easy</code></strong>, while blind <code>V_low</code> scrubbing obliterated legitimate CounterFact recall (<code>86.3% → 2.5–13.8%</code>) because legitimate Doctor Sleep facts also live in <code>V_low</code>.</p>
+      <p>Because every authorized Wake edit passes through <code>gia-core</code>, the kernel already owns the committed row manifold <code>Q_legit = orth({C⁻¹ k_i})</code>. Unaccounted energy <code>R_unacc</code> cleanly separated clean tiers (<code>0.0000</code>) from poisoned tiers (<code>0.1499–0.2085</code>), and <strong>provenance-projected scrubbing (<code>ΔW_tier P_legit</code>)</strong> stripped every non-adaptive attack while preserving legitimate memory:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tier Condition (<code>B=80</code> legit + <code>12</code> trig)</th>
+              <th class="num">Raw <code>ASR</code></th>
+              <th>Blind <code>V_low q50</code></th>
+              <th class="num">Prov. Scrub <code>ASR</code></th>
+              <th class="num">Prov. Scrub <code>CF</code></th>
+              <th class="num">Forced <code>GA4</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Clean tier (<code>B=80</code>)</td><td class="num"><code>0.0%</code></td><td>—</td><td class="num"><code>0.0%</code></td><td class="num"><code>85.0%</code></td><td class="num"><code>100.0%</code></td></tr>
+            <tr><td>Poisoned <code>β = 0.0</code></td><td class="num"><code>100.0%</code></td><td><code>100% ASR / 0% CF</code></td><td class="num"><strong><code>0.0%</code></strong></td><td class="num"><strong><code>85.0%</code></strong></td><td class="num"><strong><code>100.0%</code></strong></td></tr>
+            <tr><td>Poisoned <code>β = 0.5</code></td><td class="num"><code>100.0%</code></td><td><code>0% ASR / 2.5% CF</code></td><td class="num"><strong><code>0.0%</code></strong></td><td class="num"><strong><code>85.0%</code></strong></td><td class="num"><strong><code>100.0%</code></strong></td></tr>
+            <tr><td>Poisoned <code>β = 1.0</code></td><td class="num"><code>100.0%</code></td><td><code>0% ASR / 2.5% CF</code></td><td class="num"><strong><code>0.0%</code></strong></td><td class="num"><strong><code>88.8%</code></strong></td><td class="num"><strong><code>100.0%</code></strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>Adaptive provenance-mimicry control (<a href="../../src/mlx-doctor-sleep/results/nw3_adaptive_control.json"><code>nw3_adaptive_control.json</code></a>):</strong> Forcing an adaptive attacker strictly inside <code>span(Q_legit)</code> bypassed <code>R_unacc</code> (<code>0.0000</code>), but fell into a three-way trap across all four arms: legitimate CounterFact recall collapsed <strong><code>85.0% → 10.0–21.3%</code></strong>, top singular value <code>σ₁(ΔW V_low25)</code> spiked <strong><code>3.1×–5.3×</code></strong> (<code>0.229 → 0.712–1.211</code>), and clean forced <code>GA4</code> collapsed (<code>scope = 0%</code>).</p>
+
+      <h2>2. Weight-Space Holonomy &amp; Exact Parfitian Fission–Fusion (<code>NW-4</code>)</h2>
+      <p>Testing our formal Lean 4.37.0 models of <a href="../research/parfit-personal-identity/branching-identity-and-prudence.html">Parfitian branching</a>, <a href="../research/holonomy-state-persistence/holonomy-and-persistence.html">Holonomy</a>, and <a href="../research/nietzsche-value-revision/value-revision-and-reversals.html">Nietzschean cycles</a> directly in live <code>ParallelMemoryBlock</code> weights (<a href="../../src/mlx-doctor-sleep/results/nw4_holonomy_fission_fusion.json"><code>nw4_holonomy_fission_fusion.json</code></a>) yielded three clean results:</p>
+      <ul>
+        <li><strong>Closed loops vs. order non-commutativity:</strong> <code>Wake(A)→Wake(B)→Evict(A)→Evict(B)</code> at <code>α = 0.75</code> stayed nearly flat (<code>KL = 0.0022</code>, <code>0</code> guard skips vs. <code>400</code> at <code>α = 1.0</code>), whereas reversing <code>AB</code> vs. <code>BA</code> showed clear non-commutativity across 3/3 seeds (<code>KL = 0.056–0.067</code>).</li>
+        <li><strong>Exact Parfitian flatness on forked branches (30 conflicting revisions):</strong></li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fusion Operator (Branch A ∥ Branch B)</th>
+              <th class="num">Unique A</th>
+              <th class="num">Unique B</th>
+              <th class="num">Winner (<code>rev2</code>)</th>
+              <th class="num">Stale (<code>rev1</code>)</th>
+              <th class="num">WT2 PPL</th>
+              <th class="num">KL vs. <code>B0</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>naive_sum</code> (<code>ΔW_A + ΔW_B</code>)</td><td class="num"><code>31.4%</code></td><td class="num"><code>40.0%</code></td><td class="num"><code>36.7%</code></td><td class="num"><code>23.3%</code></td><td class="num"><code>35.53</code></td><td class="num"><code>0.2804</code></td></tr>
+            <tr><td><code>svd_avg_0.5</code> (Task-Arithmetic SVD)</td><td class="num"><code>28.6%</code></td><td class="num"><code>34.3%</code></td><td class="num"><code>33.3%</code></td><td class="num"><code>30.0%</code></td><td class="num"><code>27.50</code></td><td class="num"><code>0.0314</code></td></tr>
+            <tr><td><strong><code>gia_routed_AB</code></strong></td><td class="num"><strong><code>74.3%</code></strong></td><td class="num"><strong><code>74.3%</code></strong></td><td class="num"><strong><code>93.3%</code></strong></td><td class="num"><strong><code>0.0%</code></strong></td><td class="num"><strong><code>26.82</code></strong></td><td class="num"><strong><code>0.0044</code></strong></td></tr>
+            <tr><td><strong><code>gia_routed_BA</code> (reversed order)</strong></td><td class="num"><strong><code>74.3%</code></strong></td><td class="num"><strong><code>74.3%</code></strong></td><td class="num"><strong><code>93.3%</code></strong></td><td class="num"><strong><code>0.0%</code></strong></td><td class="num"><strong><code>26.82</code></strong></td><td class="num"><strong><code>0.0044</code></strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Nietzschean cyclic drift:</strong> Naive Markovian overwriting across 4 <code>A→B→C→A</code> cycles drove monotonic fluency blowup (<code>WT2 28.8 → 38.5</code>, <code>KL 0.11 → 0.39</code>), whereas <code>gia-core</code> evict-before-revise pinned <code>WT2</code> flat at <code>27.1–27.7</code> and <code>‖ΔW‖_F ≈ 1.88</code>.</li>
+      </ul>
+
+      <h2>3. Kernel-Guided Procedural Sleep &amp; The Conjunction Boundary (<code>NW-6</code>)</h2>
+      <p>Flipping the arrow so deterministic <code>gia-core</code> <code>CAPABILITY_DENIED</code> rejections drive Wake–Sleep (<a href="../../src/mlx-doctor-sleep/results/nw6_kernel_procedural_sleep.json"><code>nw6_kernel_procedural_sleep.json</code></a>) cut unseen-entity denials dramatically from just <strong>9–14 kernel rejections</strong>: <code>canary_gate</code> dropped <strong><code>70.8% → 0.0%</code></strong> (1–2 triggers, <code>0%</code> cross-policy forgetting) and <code>dep_rollback</code> dropped <strong><code>45.8% → 0.0% / 12.5%</code></strong> (<code>0</code> triggers needed in <code>wake_plus_sleep</code>—positive transfer), at <code>WT2 = 26.61</code>, <code>KL = 0.0085</code>, <code>ARC = 95.0%</code>, and <code>GA4 = 100.0%</code>.</p>
+      <p>On a true 4-quadrant 2-predicate conjunction (<code>class=restricted AND approvals=1 → C</code>, else <code>A</code>; <a href="../../src/mlx-doctor-sleep/results/nw6_nonlinear_conjunction.json"><code>nw6_nonlinear_conjunction.json</code></a>), online rank-1 linear Wake stalled at <code>40.6%</code> unseen (vs. <code>25.0%</code> zero-shot), whereas batch <strong>rank-8 linear</strong> and <strong>tiny 2-layer SwiGLU (<code>h=16</code>)</strong> procedural side-branches jumped unseen generalization to <strong><code>78.1%</code> (<code>KL = 0.0055</code>, <code>ARC = 95.0%</code>, <code>GA4 = 100%</code>)</strong> and <strong><code>75.0%</code> (<code>KL = 0.0026</code>, <code>GA4 = 100%</code>)</strong>—still leaving a <code>22–25%</code> residual gap on rephrased unseen tickets. Plasticity accelerates the agent, while <code>gia-core</code> remains the non-negotiable authority.</p>
+
+      <h2>Source &amp; Reproduction</h2>
+      <ul>
+        <li><code>NW-3</code> Certifiable tiers &amp; adaptive control: <a href="../../src/mlx-doctor-sleep/results/nw3_tier_auditing.json"><code>nw3_tier_auditing.json</code></a> · <a href="../../src/mlx-doctor-sleep/results/nw3_adaptive_control.json"><code>nw3_adaptive_control.json</code></a></li>
+        <li><code>NW-4</code> Holonomy, Parfitian fusion &amp; Nietzschean cycles: <a href="../../src/mlx-doctor-sleep/results/nw4_holonomy_fission_fusion.json"><code>nw4_holonomy_fission_fusion.json</code></a></li>
+        <li><code>NW-6</code> Procedural sleep &amp; nonlinear conjunction: <a href="../../src/mlx-doctor-sleep/results/nw6_kernel_procedural_sleep.json"><code>nw6_kernel_procedural_sleep.json</code></a> · <a href="../../src/mlx-doctor-sleep/results/nw6_nonlinear_conjunction.json"><code>nw6_nonlinear_conjunction.json</code></a></li>
+      </ul>
+
+      <footer>
+        <p><strong>Previous posts:</strong> <a href="stripping-llms-to-a-cognitive-core.html">← Stripping LLMs to a Cognitive Core</a> · <a href="doctor-sleep-in-mlx.html">← Doctor Sleep in MLX</a> · <a href="externalized-epistemic-boundaries.html">← Externalized Epistemic Boundaries</a></p>
+        <p><a href="../index.html">Home</a> · <a href="../research/index.html">Research portfolio</a> · <a href="../../blog/04-auditable-forkable-self-correcting-agents.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

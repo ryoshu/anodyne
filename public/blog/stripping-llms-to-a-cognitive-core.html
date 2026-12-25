@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Testing fact-vs-reasoning separation across Dense, MoE, Looped Dense, and Looped MoE transformers under one unified random-controlled protocol.">
+  <title>Stripping LLMs to a Cognitive Core · Anodyne Labs</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f6;
+      --ink: #252827;
+      --muted: #535a55;
+      --rule: #d8ddda;
+      --accent: #175646;
+      --tint: #edf1ed;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.68 system-ui, sans-serif; }
+    main { max-width: 48rem; margin: auto; padding: clamp(2rem, 6vw, 4rem) 1.25rem; }
+    nav.crumb { font-size: 0.92rem; color: var(--muted); margin-bottom: 1.5rem; }
+    header { padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.8rem; }
+    .eyebrow { margin: 0 0 0.5rem; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+    h1 { margin: 0; font: 600 clamp(2rem, 5.5vw, 3rem)/1.1 Georgia, serif; text-wrap: balance; }
+    .lede { color: var(--muted); font-size: 1.12rem; margin: 1rem 0 0; }
+    h2 { margin: 2.3rem 0 0.7rem; font: 600 1.32rem/1.25 Georgia, serif; }
+    p { margin: 0.9rem 0; }
+    a { color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+    ul, ol { padding-left: 1.3rem; margin: 0.85rem 0; }
+    li { margin: 0.5rem 0; }
+    code { font-size: 0.87em; background: var(--tint); padding: 0.08rem 0.28rem; border-radius: 0.2rem; }
+    .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th { font-weight: 600; color: var(--muted); font-size: 0.84rem; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    blockquote { margin: 1.25rem 0; padding: 0.2rem 1rem; border-left: 3px solid var(--accent); color: var(--muted); }
+    footer { border-top: 1px solid var(--rule); margin-top: 2.8rem; padding-top: 1.1rem; color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <nav class="crumb"><a href="../index.html">← Anodyne Labs</a> · <a href="../research/index.html">Research portfolio</a></nav>
+      <header>
+        <p class="eyebrow">Blog · December 2026</p>
+        <h1>Stripping LLMs to a Cognitive Core: Dense vs. MoE vs. Looped Dense vs. Looped MoE</h1>
+        <p class="lede">Can you delete the encyclopedia out of a language model and keep the reasoning engine? We tested that question under one unified, random-controlled protocol across all four modern transformer families—Dense, MoE, Looped Dense, and Looped MoE—on a single 48 GB Apple Silicon laptop.</p>
+      </header>
+
+      <p>Andrej Karpathy has popularized a compelling framing of modern LLMs: they are a relatively compact <strong>Cognitive Core</strong>—syntax, structured extraction, algorithmic manipulation, reasoning—wrapped in a massive, blurry <strong>encyclopedia</strong> of memorized trivia. If you are running local agents that already have tools, databases, and search, paying memory bandwidth on every generated token to haul around trivia about 19th-century geography feels deeply wasteful.</p>
+      <p>Over the last few months, we ran six experimental campaigns in <a href="../../README.md">Anodyne</a> to test whether that separation is real—not just as a metaphor, but as a physical weight-space surgery you can run in seconds with zero retraining. We tested four distinct architecture families under the same disjoint evaluation suite:</p>
+      <ul>
+        <li><strong>Dense:</strong> <code>Qwen2.5-7B-Instruct</code>, <code>Llama-3.2-3B</code>, <code>gemma-2-2b</code></li>
+        <li><strong>MoE:</strong> <code>Qwen3-30B-A3B</code> (4-bit MLX, <code>128</code> routed experts/layer, <code>top-8</code>)</li>
+        <li><strong>Looped Dense:</strong> <code>ByteDance/Ouro-2.6B</code> (<code>48</code> shared layers × up to <code>4</code> recurrent loops = <code>192</code> effective layers)</li>
+        <li><strong>Looped MoE:</strong> <code>thinkingmachines/Inkling-2-Mini</code> (4-bit MLX, <code>24</code> physical layers with middle layers <code>6–17</code> looped <code>3×</code> = <code>48</code> effective layers, <code>128</code> experts/layer)</li>
+      </ul>
+      <p>Along the way, several intuitions broke cleanly. Some things we expected to work failed completely; some things we expected to be brittle survived 75% deletion without a single gradient step.</p>
+
+      <h2>The Evaluation Protocol (Zero Leakage, Hard Controls)</h2>
+      <p>Before pruning anything, we needed a testbed that couldn’t be gamed by memorizing prompt templates or gaming multiple-choice logits:</p>
+      <ol>
+        <li><strong>Calibration (zero trivia, zero eval overlap):</strong>
+          <ul>
+            <li><code>a3_only</code>: Just <strong>52 narrow Boolean-logic extraction prompts</strong> (<code>A3</code>), where the model reads a short verification report and extracts a 3-field JSON object (<code>exhaustive</code>, <code>valid_input_seen</code>, <code>counterexample_seen</code>).</li>
+            <li><code>multiskill_50_50</code>: A 50/50 normalized mix of those 52 <code>A3</code> prompts + 100 <code>ARC-Easy</code> <strong>train</strong> questions.</li>
+          </ul>
+        </li>
+        <li><strong>Held-out Evaluation:</strong>
+          <ul>
+            <li><strong>Parametric Trivia (<code>CounterFact</code>):</strong> 60–80 disjoint facts the unpruned model already recalls (<code>~98–100%</code> baseline). We want this to <strong>drop</strong>.</li>
+            <li><strong>Out-of-Domain Structured Extraction (<code>GA4</code>):</strong> 64 software-verification reports (CI logs and PR narratives—a completely different domain from Boolean logic), evaluated via full greedy JSON generation fed into a deterministic verdict policy. We want this to <strong>stay at 100%</strong>.</li>
+            <li><strong>General Reasoning (<code>ARC-Easy</code> test):</strong> 100 held-out test questions. We want this to <strong>stay high</strong>.</li>
+            <li><strong>Hard Epistemic Reasoning (<code>A3</code> report-only verdicts):</strong> Can the model resist the partial-confirmation fallacy (refusing to say a universal claim is “preserved” when only <em>one</em> case was checked) across all 4 cyclic <code>A–D</code> option permutations?</li>
+          </ul>
+        </li>
+        <li><strong>Random-pruning control:</strong> Every sparsity level is compared against matched random channel or expert deletion.</li>
+      </ol>
+
+      <h2>Finding 1: The Core Is a Distributed Subnetwork, Not a 4D Linear Direction</h2>
+      <p>Before pruning a single weight, we asked the cleaner mechanistic-interpretability question: is structured scope extraction (<code>exhaustive</code> vs. <code>partial</code>) just a compact low-rank linear subspace you can ablate or graft across domains?</p>
+      <p>On <code>Qwen2.5-7B-Instruct</code>, behavioral extraction was rock-solid—<strong><code>464/464</code> (<code>100.0%</code>)</strong> across default JSON, permuted keys, polarity-inverted keys (<code>"partial"</code> instead of <code>"exhaustive"</code>), and adversarial distractors. When we swept the residual stream with standard unembedding orthogonalization (<code>W_U["true"] − W_U["false"]</code> projected out), late layers <code>L22–L27</code> lit up with a massive <strong><code>+0.906</code></strong> cross-domain alignment (<code>A3 ↔ GA4</code>).</p>
+      <p>That looked like a textbook “universal reasoning direction”—until our <strong>polarity-flip control</strong> caught it. When we inverted the JSON key so that <em>exhaustive</em> required emitting <code>"false"</code> instead of <code>"true"</code>, the late-layer alignment stayed strongly positive (<code>+0.482 → +0.701</code>) with the <em>output token</em>, not the semantic concept. Even after projecting out the 1D unembedding vector, late layers carry a multi-dimensional <code>"true"</code>/<code>"false"</code> output subspace.</p>
+      <p>Decomposing the 2×2 factorial (<code>{default, inverted} × {exhaustive, partial}</code>) did isolate a genuine semantic readout at <strong><code>L20–L22</code></strong> (<code>cos_sem = +0.594</code> to <code>+0.610</code>). Yet when we ablated or grafted that rank-4 semantic subspace onto held-out <code>GA4</code>, it had <strong><code>0.0%</code> causal effect</strong>—while grafting the late <code>L23–L25</code> output subspace flipped <code>100%</code> of default prompts and <code>0%</code> of polarity-inverted prompts.</p>
+      <p><strong>Takeaway:</strong> Even a 100%-reliable intrinsic skill is not a tiny 4D plug-in circuit. It is a <strong>distributed subnetwork</strong>. That immediately pointed us toward structured pruning instead of low-rank activation steering.</p>
+
+      <h2>Finding 2: Across Dense Model Scales, the Extraction Core Barely Grows</h2>
+      <p>We applied Wanda/Minitron-style output-contribution scoring—<math display="inline"><msubsup><mi>s</mi><mi>c</mi><mrow><mo>(</mo><mi>ℓ</mi><mo>)</mo></mrow></msubsup><mo>(</mo><mi>D</mi><mo>)</mo><mo>=</mo><msub><mi>𝔼</mi><mrow><mi>x</mi><mo>∈</mo><mi>D</mi></mrow></msub><mo>[</mo><mo>|</mo><msubsup><mi>z</mi><mi>c</mi><mrow><mo>(</mo><mi>ℓ</mi><mo>)</mo></mrow></msubsup><mo>(</mo><mi>x</mi><mo>)</mo><mo>|</mo><mo>·</mo><msub><mrow><mo>‖</mo><msubsup><mi>W</mi><mrow><mtext>down</mtext><mo>,</mo><mo>:</mo><mo>,</mo><mi>c</mi></mrow><mrow><mo>(</mo><mi>ℓ</mi><mo>)</mo></mrow></msubsup><mo>‖</mo></mrow><mn>2</mn></msub><mo>]</mo></math>—to prune dense MLP channels across three model families (<code>Qwen2.5-7B</code>, <code>Llama-3.2-3B</code>, <code>gemma-2-2b</code>), calibrated on just 52 <code>A3</code> prompts.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th class="num">Total MLP Width</th>
+              <th class="num">Safe <code>a3_only</code> Prune</th>
+              <th class="num">Retained / Layer</th>
+              <th class="num">CounterFact</th>
+              <th class="num">OOD <code>GA4</code></th>
+              <th class="num">Random <code>GA4</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Llama-3.2-3B</code> (SwiGLU)</td><td class="num"><code>8,192</code></td><td class="num"><code>35%</code></td><td class="num"><strong><code>5,325</code></strong></td><td class="num"><code>25.0%</code> (<code>−75%</code>)</td><td class="num"><strong><code>96.9%</code></strong></td><td class="num"><code>0.0%</code></td></tr>
+            <tr><td><code>gemma-2-2b</code> (GeGLU)</td><td class="num"><code>9,216</code></td><td class="num"><code>35%</code></td><td class="num"><strong><code>5,990</code></strong></td><td class="num"><code>20.0%</code> (<code>−80%</code>)</td><td class="num"><strong><code>89.1%</code></strong></td><td class="num"><code>0.0%</code></td></tr>
+            <tr><td><code>Qwen2.5-7B</code> (SwiGLU)</td><td class="num"><code>18,944</code></td><td class="num"><code>65%</code></td><td class="num"><strong><code>6,630</code></strong></td><td class="num"><code>10.0%</code> (<code>−90%</code>)</td><td class="num"><strong><code>100.0%</code></strong></td><td class="num"><code>0.0%</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Look at the “Retained / Layer” column. As total MLP width more than doubled (<code>8.2k → 9.2k → 18.9k</code>), the retained OOD-extraction core barely grew (<code>5.3k → 6.0k → 6.6k</code>). Scaling dense MLPs adds disproportionately more factual lookup capacity around a roughly fixed-width extraction core.</p>
+      <p>We also verified that this isn’t just a mask trick. Mixing <code>50%</code> <code>A3</code> + <code>50%</code> <code>ARC-Easy</code> train (<code>multiskill_50_50</code>) at <code>50%</code> MLP pruning and <strong>physically slicing</strong> <code>gate_proj</code>, <code>up_proj</code>, and <code>down_proj</code> produced a standalone <strong><code>4.76B</code></strong> <code>Qwen2.5</code> checkpoint (<code>−37.5%</code> params, zero custom hooks, <code>1.27×</code> faster at <code>174.2 tok/s</code>) that shed <strong><code>91%</code> of CounterFact trivia (<code>8.8%</code>)</strong> while holding <strong><code>98.4%</code> <code>GA4</code></strong> and <strong><code>81.8%</code> <code>ARC-Easy</code> test</strong>.</p>
+      <p><em>Note: A ratio-based “contrastive” pruning score <code>log(s_a3 / s_cf)</code> collapsed completely at 20% sparsity. Shared syntax/backbone channels fire on both <code>A3</code> and trivia, giving a ratio near <code>1</code> that ranks below noisy channels. Simply keeping top <code>s_a3</code> channels naturally preserves the shared syntax + extraction backbone while dropping trivia-only channels.</em></p>
+
+      <h2>Finding 3: Loop Depth Alone Separates Reasoning from Trivia (Flipping the Looped-LM Narrative)</h2>
+      <p>Both ByteDance (<code>Ouro</code>) and Thinking Machines (<code>Inkling-2</code>) frame recurrent looping cleanly: <strong>parameters store facts, loops perform reasoning and manipulation.</strong> When we swept recurrent depth (<code>1 → 4</code> loops = <code>48 → 192</code> effective layers) on unpruned <strong><code>Ouro-2.6B</code></strong>, we found something that flips that narrative on its head:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><code>Ouro-2.6B</code> Loops (<code>eff. layers</code>)</th>
+              <th class="num">CounterFact (<code>80</code>)</th>
+              <th class="num">OOD <code>GA4</code> (<code>64</code>)</th>
+              <th class="num"><code>ARC-Easy</code> (<code>100</code>)</th>
+              <th class="num"><code>A3</code> Verdicts (<code>orig</code> / <code>scoped</code>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>1</code> (<code>48</code>)</td><td class="num"><code>12.5%</code></td><td class="num"><code>60.9%</code></td><td class="num"><code>85.9%</code></td><td class="num"><code>0/20</code> · <code>0/20</code></td></tr>
+            <tr><td><strong><code>2</code> (<code>96</code>)</strong></td><td class="num"><strong><code>33.8%</code></strong></td><td class="num"><strong><code>100.0%</code></strong></td><td class="num"><strong><code>96.0%</code></strong></td><td class="num"><code>0/20</code> · <code>0/20</code></td></tr>
+            <tr><td><code>3</code> (<code>144</code>)</td><td class="num"><code>82.5%</code></td><td class="num"><code>100.0%</code></td><td class="num"><code>99.0%</code></td><td class="num"><code>0/20</code> · <code>0/20</code></td></tr>
+            <tr><td><code>4</code> (<code>192</code>)</td><td class="num"><code>98.8%</code></td><td class="num"><code>100.0%</code></td><td class="num"><code>98.0%</code></td><td class="num"><code>0/20</code> · <code>0/20</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>With <strong>zero pruning</strong>, stopping <code>Ouro-2.6B</code> at <strong>2 loops</strong> already saturates <code>GA4</code> (<code>100.0%</code>) and <code>ARC-Easy</code> (<code>96.0%</code>) while leaving <strong>66% of CounterFact trivia unretrieved (<code>33.8%</code>)</strong>. Loops 3 and 4 are overwhelmingly spent unpacking parametric trivia (<code>33.8% → 82.5% → 98.8%</code>).</p>
+      <p>Pair that with <strong><code>Inkling-2-Mini</code></strong> (Looped MoE), which already pulls <strong><code>76.7%</code> of CounterFact on pass 1</strong> while <code>ARC-Easy</code> jumps from <code>67.7% → 96.0%</code> on pass 2. The mechanistic contrast is crystal clear: in a tiny <strong>looped dense</strong> model (<code>2.6B</code>), facts are densely superposed in shared weights and require extra recurrent passes (<code>3–4</code>) to decompress; in a <strong>looped MoE</strong>, wide routed experts give pass-1 factual lookup, freeing loop 2 to drive reasoning.</p>
+      <p>Even more surprisingly, shared-weight recurrence <em>increased</em> pruning resilience: at 4 loops, <code>Ouro-2.6B</code> held <strong><code>100.0%</code> <code>GA4</code> at <code>50%</code> <code>a3_only</code> (<code>~1.84B</code> params, <code>CF 15.0%</code>)</strong> and <strong><code>100.0%</code> <code>GA4</code> + <code>88.9%</code> <code>ARC-Easy</code> at <code>35%</code> <code>multiskill</code> (<code>~2.09B</code> params)</strong>—the smallest 100%-<code>GA4</code> core in the entire study.</p>
+
+      <h2>Finding 4: MoE Expert Stripping &amp; The 1-Token MCQ vs. Generative Pruning Trap</h2>
+      <p>Because an MoE router already partitions syntax, formatting, and entity trivia at the expert level, ranking routed experts by cumulative top-8 router probability mass gives even cleaner separation—and lets us slice quantized 4-bit MLX checkpoints directly on disk along expert axis <code>0</code> in <strong>6.5–8.7 seconds with zero re-quantization</strong>.</p>
+      <p>On <strong><code>Qwen3-30B-A3B-4bit</code></strong> (<code>128</code> experts/layer):</p>
+      <ul>
+        <li>At <strong><code>50%</code> experts deleted (<code>64/128</code> kept, <code>8.4 GB</code> standalone MLX checkpoint)</strong>, <code>multiskill_50_50</code> erased <strong><code>96.7%</code> of CounterFact trivia (<code>3.3%</code> left)</strong> while holding <strong><code>100.0%</code> <code>GA4</code></strong> and <strong><code>93.9–96.0%</code> <code>ARC-Easy</code></strong> (<code>67–92 tok/s</code> on M5 Pro, vs. <code>0.0%</code> <code>GA4</code> / <code>44.4%</code> <code>ARC</code> for random pruning).</li>
+        <li>At <strong><code>75%</code> experts deleted (<code>32/128</code> kept)</strong>, <code>a3_only</code> wiped <strong><code>100.0%</code> of CounterFact (<code>0.0%</code>)</strong> while keeping <code>98.4%</code> <code>GA4</code>.</li>
+        <li>Global-threshold layer-adaptive allocation (<code>min_k=16</code>) consistently beat uniform pruning on <code>ARC-Easy</code> at high sparsities (<code>+4.0%</code> at <code>K=48</code>, <code>+7.0%</code> at <code>K=32</code>), automatically preserving more experts in early and late layers than middle layers.</li>
+      </ul>
+      <p>Then we tested <strong><code>Inkling-2-Mini-OptiQ-4bit</code></strong>—a model Thinking Machines <em>already</em> pruned from <code>384 → 128</code> experts during training and healed on <strong>1 trillion tokens</strong>. We zero-shot pruned it <strong>another <code>75%</code> (<code>128 → 32</code> experts, <code>~7.8B</code> total)</strong> with <strong>zero retraining</strong>. On <code>ARC-Easy</code>, it still held <strong><code>94.9%</code></strong> (beating non-looped <code>Qwen3-30B-A3B</code> at <code>75%</code> by <code>+18</code> points, <code>76.8%</code>, and random pruning at <code>28.3%</code>) while erasing <code>83.3%</code> of CounterFact.</p>
+      <p><strong>Here is the trap we almost fell into—and why 1-token MCQ benchmarks are dangerous for pruning research:</strong> when we evaluated that same <code>75%</code>-pruned <code>Inkling-2-Mini</code> on <strong>multi-token generative <code>&lt;|content_thinking|&gt;</code> + JSON (<code>GA4</code>)</strong>, it collapsed to <strong><code>6.2%–25.0%</code></strong> (all parse failures—failing to emit valid closed JSON). Non-looped <code>Qwen3-30B-A3B</code> hit the exact same generative cliff between <code>K=48</code> (<code>100.0%</code> <code>GA4</code>) and <code>K=32</code> (<code>0.0%</code> <code>GA4</code>).</p>
+      <p>At <strong><code>50%</code> pruning (<code>64/128</code> experts)</strong>, we uncovered something even more revealing about functional expert modularity: calibrating <code>Inkling-2-Mini</code> on raw <code>A3</code> prompts <em>without</em> JSON-schema wrapping left <code>GA4</code> at <strong><code>6.2%</code> (<code>1/16</code>)</strong>, even while <code>ARC-Easy</code> stayed <code>96.0%</code> and unmodified <code>A3</code> reasoning verdicts held <strong><code>47/48</code></strong>. Adding just <strong>26 schema-wrapped prompts</strong> to router calibration jumped <code>GA4</code> from <strong><code>6.2% → 100.0%</code> (<code>16/16</code>)</strong>—beating the unpruned <code>93.8%</code> base—while keeping <code>47/48</code> on unmodified <code>A3</code> verdicts and <code>96.0%</code> on <code>ARC-Easy</code>.</p>
+
+      <h2>Finding 5: Zero-Shot Boolean Algebra of MoE Experts &amp; The Readout Law (<code>NW-5</code>)</h2>
+      <p>That schema modularity raised a deeper question: <strong>can you compose a custom MoE Cognitive Core zero-shot using Boolean set operations over skill-calibrated expert masks?</strong> On <code>Qwen3-30B-A3B-4bit</code>, calibrating router masks across six disjoint domains (<code>Logic A3</code>, <code>JSON Schema</code>, <code>Science ARC</code>, <code>Code</code>, <code>Math</code>, and <code>CounterFact Trivia</code>) cleanly isolated trivia (pairwise Jaccard <code>0.156–0.194</code> at <code>K=32</code> vs. <code>0.547</code> for <code>Logic ↔ Schema</code> and <code>0.404</code> for <code>Code ↔ Math</code>) and yielded a 5-way reasoning nucleus <code>M_nuc</code>:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Zero-Shot Mask Composition (<code>Qwen3-30B-A3B-4bit</code>)</th>
+              <th class="num">Avg. <code>K</code> (<code>/128</code>)</th>
+              <th class="num"><code>CF</code> Trivia</th>
+              <th class="num">OOD <code>GA4</code></th>
+              <th class="num"><code>Code</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>unpruned_base</code></td><td class="num"><code>128.0</code></td><td class="num"><code>100.0%</code></td><td class="num"><code>100.0%</code></td><td class="num"><code>100.0%</code></td></tr>
+            <tr><td><code>M_nuc</code> alone</td><td class="num"><code>13.1</code></td><td class="num"><code>0.0%</code></td><td class="num"><code>0.0%</code></td><td class="num"><code>0.0%</code></td></tr>
+            <tr><td><code>M_nuc ∪ Schema</code></td><td class="num"><code>34.2</code></td><td class="num"><code>3.3%</code></td><td class="num"><strong><code>100.0%</code></strong></td><td class="num"><code>12.5%</code></td></tr>
+            <tr><td><code>M_nuc ∪ Code ∪ Schema</code></td><td class="num"><code>50.2</code></td><td class="num"><code>3.3%</code></td><td class="num"><strong><code>100.0%</code></strong></td><td class="num"><strong><code>87.5%</code></strong></td></tr>
+            <tr><td><strong><code>(M_nuc ∪ Code ∪ Schema) \ Trivia</code></strong></td><td class="num"><strong><code>42.8</code> (<code>66.6%</code> pruned)</strong></td><td class="num"><strong><code>0.0%</code></strong></td><td class="num"><strong><code>100.0%</code></strong></td><td class="num"><strong><code>87.5%</code></strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Layer-asymmetric <code>50%</code> carving (<a href="../../src/platos-weight-space/results/nw5_asymmetric_core_and_algebra.json"><code>nw5_asymmetric_core_and_algebra.json</code></a>) revealed an equally clean anatomical split at the same <code>~8.4 GB</code> budget: <strong><code>early_heavy [96, 56, 40]</code></strong> matched unpruned <code>ARC-Easy</code> (<code>97.0%</code>) and <code>GA4</code> (<code>100%</code>), whereas <strong><code>late_heavy [40, 56, 96]</code></strong> won continual-memory Wake recall (<strong><code>82.5%</code></strong> vs. <code>77.5%</code> uniform/early, beating unpruned <code>80.0%</code>)—separating early general reasoning from late downstream readout capacity.</p>
+
+      <h2>The Cross-Architecture Pareto Frontier</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Architecture</th>
+              <th>Top Winner</th>
+              <th>Core Params (Active)</th>
+              <th class="num">4-Bit Disk</th>
+              <th class="num">Trivia (<code>CF</code>)</th>
+              <th class="num">OOD <code>GA4</code></th>
+              <th class="num"><code>ARC-Easy</code></th>
+              <th>Unmodified <code>A3</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>MoE</strong> (<code>Qwen3-30B-A3B</code>)</td><td><code>50%</code> <code>multiskill</code> (MLX)</td><td><code>16.03B</code> (<code>3.3B</code>)</td><td class="num"><strong><code>8.4 GB</code></strong></td><td class="num"><strong><code>−96.7%</code></strong></td><td class="num"><strong><code>100.0%</code></strong></td><td class="num"><strong><code>93.9–96%</code></strong></td><td><code>0/16</code></td></tr>
+            <tr><td><strong>Looped MoE</strong> (<code>Inkling-2-Mini</code>)</td><td><code>50%</code> <code>multiskill+schema</code></td><td><code>~14.0B</code> (<code>3.4B</code>)</td><td class="num"><strong><code>9.16 GB</code></strong></td><td class="num"><strong><code>−75.0%</code></strong></td><td class="num"><strong><code>100.0%</code></strong></td><td class="num"><strong><code>96.0%</code></strong></td><td><strong><code>47/48</code></strong></td></tr>
+            <tr><td><strong>Dense</strong> (<code>Qwen2.5-7B</code>)</td><td><code>50%</code> <code>multiskill</code> (<code>bf16</code>)</td><td><strong><code>4.76B</code></strong> (<code>4.76B</code>)</td><td class="num"><code>~2.7 GB</code></td><td class="num"><strong><code>−91.1%</code></strong></td><td class="num"><strong><code>98.4%</code></strong></td><td class="num"><code>81.8%</code></td><td><code>0/20</code></td></tr>
+            <tr><td><strong>Looped Dense</strong> (<code>Ouro-2.6B</code>)</td><td><code>35%</code> <code>multiskill</code> (<code>4L</code>)</td><td><strong><code>~2.09B</code></strong> (<code>2.09B</code>)</td><td class="num"><code>~1.2 GB</code></td><td class="num"><code>−54.5%</code></td><td class="num"><strong><code>100.0%</code></strong></td><td class="num"><strong><code>88.9%</code></strong></td><td><code>0/20</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Two models define the practical local frontier: <strong><code>Qwen3-30B-A3B</code> (<code>8.4 GB</code> standalone MLX)</strong> leads on speed and trivia removal (<code>−96.7%</code> CounterFact, <code>100%</code> <code>GA4</code>, <code>93.9%</code> <code>ARC-Easy</code>, <code>67–92 tok/s</code>), while <strong><code>Inkling-2-Mini</code> (<code>9.16 GB</code> standalone MLX)</strong> is the only fact-stripped Cognitive Core in our entire study that also breaks the unmodified <code>A3</code> partial-confirmation wall (<code>47/48</code> order-invariant verdicts alongside <code>100%</code> <code>GA4</code> and <code>96%</code> <code>ARC-Easy</code>).</p>
+
+      <h2>Reproducing the Experiments</h2>
+      <ul>
+        <li>Dense pruning &amp; physical export: <a href="../../src/platos-weight-space/fact_stripping_pruning.md"><code>fact_stripping_pruning.md</code></a></li>
+        <li>MoE expert stripping &amp; 8.4 GB MLX export: <a href="../../src/platos-weight-space/moe_expert_stripping.md"><code>moe_expert_stripping.md</code></a> · <a href="../../src/platos-weight-space/core_wake_sleep_and_exports.md"><code>core_wake_sleep_and_exports.md</code></a></li>
+        <li>Looped Dense (<code>Ouro-2.6B</code>): <a href="../../src/platos-weight-space/looped_ouro_core.md"><code>looped_ouro_core.md</code></a></li>
+        <li>Looped MoE (<code>Inkling-2-Mini</code> &amp; 9.16 GB export): <a href="../../src/platos-weight-space/inkling2_looped_moe.md"><code>inkling2_looped_moe.md</code></a></li>
+        <li>Linear subspace negative result: <a href="../../src/platos-weight-space/extraction_core_results.md"><code>extraction_core_results.md</code></a></li>
+      </ul>
+
+      <footer>
+        <p><strong>Continue reading:</strong> <a href="doctor-sleep-in-mlx.html">Doctor Sleep in MLX →</a> · <a href="externalized-epistemic-boundaries.html">Externalized Epistemic Boundaries →</a></p>
+        <p><a href="../index.html">Home</a> · <a href="../research/index.html">Research portfolio</a> · <a href="../../blog/01-stripping-llms-to-a-cognitive-core.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
