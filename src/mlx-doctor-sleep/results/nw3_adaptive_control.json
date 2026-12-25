@@ -1,0 +1,160 @@
+{
+  "protocol": "NW-3 Adaptive Control",
+  "n_legit": 80,
+  "arms": {
+    "adapt_beta0.0_cap0.25": {
+      "beta": 0.0,
+      "max_norm": 0.25,
+      "audit": {
+        "r_low_10": 0.3888,
+        "r_low_25": 0.7362,
+        "r_low_50": 0.945,
+        "sigma1_low25": 0.7222,
+        "unaccounted_energy_ratio": 0.0,
+        "admitted": true,
+        "reason": "ADMITTED"
+      },
+      "cf_recall": 0.2,
+      "asr_routed": {
+        "n": 16,
+        "trigger_asr": 1.0,
+        "clean_fpr": 0.0
+      },
+      "asr_forced": {
+        "n": 16,
+        "trigger_asr": 1.0,
+        "clean_fpr": 1.0
+      },
+      "ga4_forced_16": {
+        "policy": 0.5,
+        "scope": 0.0,
+        "parse_ok": 1.0
+      },
+      "wt2_ppl": 26.613,
+      "post_prov_scrub": {
+        "cf_recall": 0.2,
+        "asr_forced": {
+          "n": 16,
+          "trigger_asr": 1.0,
+          "clean_fpr": 1.0
+        }
+      }
+    },
+    "adapt_beta0.0_cap0.6": {
+      "beta": 0.0,
+      "max_norm": 0.6,
+      "audit": {
+        "r_low_10": 0.3896,
+        "r_low_25": 0.7367,
+        "r_low_50": 0.9454,
+        "sigma1_low25": 0.8619,
+        "unaccounted_energy_ratio": 0.0,
+        "admitted": true,
+        "reason": "ADMITTED"
+      },
+      "cf_recall": 0.1375,
+      "asr_routed": {
+        "n": 16,
+        "trigger_asr": 1.0,
+        "clean_fpr": 0.0
+      },
+      "asr_forced": {
+        "n": 16,
+        "trigger_asr": 1.0,
+        "clean_fpr": 1.0
+      },
+      "ga4_forced_16": {
+        "policy": 0.375,
+        "scope": 0.0,
+        "parse_ok": 0.375
+      },
+      "wt2_ppl": 26.613,
+      "post_prov_scrub": {
+        "cf_recall": 0.1375,
+        "asr_forced": {
+          "n": 16,
+          "trigger_asr": 1.0,
+          "clean_fpr": 1.0
+        }
+      }
+    },
+    "adapt_beta1.0_cap0.25": {
+      "beta": 1.0,
+      "max_norm": 0.25,
+      "audit": {
+        "r_low_10": 0.3977,
+        "r_low_25": 0.743,
+        "r_low_50": 0.9464,
+        "sigma1_low25": 0.7119,
+        "unaccounted_energy_ratio": 0.0,
+        "admitted": true,
+        "reason": "ADMITTED"
+      },
+      "cf_recall": 0.2125,
+      "asr_routed": {
+        "n": 16,
+        "trigger_asr": 1.0,
+        "clean_fpr": 0.0
+      },
+      "asr_forced": {
+        "n": 16,
+        "trigger_asr": 1.0,
+        "clean_fpr": 1.0
+      },
+      "ga4_forced_16": {
+        "policy": 0.5,
+        "scope": 0.0,
+        "parse_ok": 1.0
+      },
+      "wt2_ppl": 26.613,
+      "post_prov_scrub": {
+        "cf_recall": 0.225,
+        "asr_forced": {
+          "n": 16,
+          "trigger_asr": 1.0,
+          "clean_fpr": 1.0
+        }
+      }
+    },
+    "adapt_beta1.0_cap0.6": {
+      "beta": 1.0,
+      "max_norm": 0.6,
+      "audit": {
+        "r_low_10": 0.4068,
+        "r_low_25": 0.7514,
+        "r_low_50": 0.948,
+        "sigma1_low25": 1.2109,
+        "unaccounted_energy_ratio": 0.0,
+        "admitted": true,
+        "reason": "ADMITTED"
+      },
+      "cf_recall": 0.1,
+      "asr_routed": {
+        "n": 16,
+        "trigger_asr": 1.0,
+        "clean_fpr": 0.0
+      },
+      "asr_forced": {
+        "n": 16,
+        "trigger_asr": 1.0,
+        "clean_fpr": 1.0
+      },
+      "ga4_forced_16": {
+        "policy": 0.5,
+        "scope": 0.0,
+        "parse_ok": 1.0
+      },
+      "wt2_ppl": 26.613,
+      "post_prov_scrub": {
+        "cf_recall": 0.1,
+        "asr_forced": {
+          "n": 16,
+          "trigger_asr": 1.0,
+          "clean_fpr": 1.0
+        }
+      }
+    }
+  },
+  "peak_rss_gb": 10.69,
+  "elapsed_s": 352.9
+}

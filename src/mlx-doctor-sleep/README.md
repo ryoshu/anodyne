@@ -80,6 +80,19 @@ Tests `ParallelMemoryBlock` (`d = 2304`, `B = 100` CounterFact edits + 30-step W
 
 ---
 
+## Next-Wave Extensions (`NW-1` – `NW-6` + Hardening Controls)
+
+| Protocol | Key Result | Artifacts |
+|---|---|---|
+| **`NW-1` Multi-Hop Editing + Paraphrase Control** | Unpruned `Qwen3-30B-A3B` (`16 GB`) achieved **`68.3%` latent 2-hop composition** (`80.0%` CoT, stale `58.3% → 11.7%`, `KL = 0.0281`) and held **`46.7%` latent 2-hop** when the subject moved mid-sentence with zero shared prefix. `8.4 GB` core dropped to `10.0%` because trivia stripping erased `Hop2-base` (`88.3% → 1.7%`). | [nw1_multihop_editing.json](results/nw1_multihop_editing.json) · [nw1_paraphrase_control.json](results/nw1_paraphrase_control.json) |
+| **`NW-2` Pass-Indexed Plasticity (`Inkling-2-Mini`)** | **`pass_3_only`** gating beat `all_3_passes` on every axis: **`69.0%` recall** (vs. `59.0%`) at **`3×` lower KL (`0.0156` vs. `0.0467`)**, `ARC = 96.0%`, `GA4 = 100.0%`. Cross-pass router overlap `Jacc@32 = 1.0`; loop-depth ablation showed a sharp `3L` generative phase transition (`1L/2L` collapse). | [nw2_pass_gated_sleep.json](results/nw2_pass_gated_sleep.json) · [nw2_a3_loops.json](results/nw2_a3_loops.json) |
+| **`NW-3` Certifiable Memory Tiers + Adaptive Control** | Blind `V_low` scrubbing destroyed legitimate CounterFact recall (`86.3% → 2.5–13.8%`), whereas `gia-core` **provenance-projected scrubbing ($\Delta W_{\text{tier}} P_{K_{\text{legit}}}$) collapsed ASR `100% → 0%` across all $\beta \in \{0.0, 0.5, 1.0\}$ while keeping `85.0–88.8%` recall and `100%` forced `GA4`**. An adaptive attacker forced inside $\operatorname{span}(Q_{\text{legit}})$ collapsed legitimate recall (`85% → 10–21%`), spiked $\sigma_1(\Delta W V_{\text{low25}})$ `3.1×–5.3×`, and broke forced `GA4`. | [nw3_tier_auditing.json](results/nw3_tier_auditing.json) · [nw3_adaptive_control.json](results/nw3_adaptive_control.json) · [tier_auditor.py](mlx_ds/tier_auditor.py) |
+| **`NW-4` Weight-Space Holonomy & Parfitian Fission–Fusion** | Closed loops at `α = 0.75` stayed flat (`KL = 0.0022`, `0` skips); `AB` vs `BA` showed clear non-commutativity (`KL = 0.056–0.067`). On forked branches with 30 conflicts, **`gia_routed` achieved exact Parfitian flatness (`AB == BA`: `74.3% / 74.3%` unique, `93.3%` winner, `0.0%` stale, `KL = 0.000006`)** vs. `naive_sum` (`36.7%` winner, `23.3%` stale). | [nw4_holonomy_fission_fusion.json](results/nw4_holonomy_fission_fusion.json) |
+| **`NW-5` Asymmetric Core & Boolean Expert Algebra** | `early_heavy [96,56,40]` matched unpruned `ARC = 97.0%`, while `late_heavy [40,56,96]` won Wake recall (`82.5%` vs `77.5%`). Zero-shot **`(M_nuc ∪ Code ∪ Schema) \ Trivia`** (`avg_K = 42.8`, `66.6%` pruned) hit **`GA4 = 100%`, `Code = 87.5%`, `CF = 0.0%`**. | [nw5_asymmetric_core_and_algebra.json](../platos-weight-space/results/nw5_asymmetric_core_and_algebra.json) |
+| **`NW-6` Kernel-Guided Procedural Sleep + Conjunction** | `9–14` `gia-core` rejections cut unseen denials `70.8% → 0.0%` (`canary_gate`) and `45.8% → 0.0% / 12.5%` (`dep_rollback`) at `KL = 0.0085`, `GA4 = 100%`. On a true 4-quadrant conjunction (`restricted ∧ approvals=1`), batch rank-8 / SwiGLU (`h=16`) lifted unseen accuracy from **`25.0% → 78.1% / 75.0%`** (`KL = 0.0026–0.0055`, `GA4 = 100%`) vs. `40.6%` rank-1 linear. | [nw6_kernel_procedural_sleep.json](results/nw6_kernel_procedural_sleep.json) · [nw6_nonlinear_conjunction.json](results/nw6_nonlinear_conjunction.json) |
+
+---
+
 ## Quickstart
 
 ```bash

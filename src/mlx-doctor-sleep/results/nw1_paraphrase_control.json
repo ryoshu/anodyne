@@ -1,0 +1,60 @@
+{
+  "protocol": "NW-1 Paraphrase Control",
+  "model": "mlx-community/Qwen3-30B-A3B-4bit",
+  "n_edit": 60,
+  "b0": {
+    "wt2_ppl": 10.891,
+    "hop1_recall": 0.0,
+    "variants": {
+      "prefix_matched": {
+        "new_acc": 0.0,
+        "stale_old": 0.5833,
+        "cond_on_hop1_new": 0.0
+      },
+      "subject_moved_mid": {
+        "new_acc": 0.0,
+        "stale_old": 0.1167,
+        "cond_on_hop1_new": 0.0
+      },
+      "subject_moved_question": {
+        "new_acc": 0.0,
+        "stale_old": 0.2167,
+        "cond_on_hop1_new": 0.0
+      },
+      "relation_rephrased": {
+        "new_acc": 0.0,
+        "stale_old": 0.1667,
+        "cond_on_hop1_new": 0.0
+      }
+    }
+  },
+  "post_sleep": {
+    "wt2_ppl": 10.853,
+    "kl_vs_b0": 0.0288,
+    "hop1_recall": 0.95,
+    "variants": {
+      "prefix_matched": {
+        "new_acc": 0.6667,
+        "stale_old": 0.1,
+        "cond_on_hop1_new": 0.6842
+      },
+      "subject_moved_mid": {
+        "new_acc": 0.4667,
+        "stale_old": 0.1333,
+        "cond_on_hop1_new": 0.4737
+      },
+      "subject_moved_question": {
+        "new_acc": 0.1333,
+        "stale_old": 0.0333,
+        "cond_on_hop1_new": 0.1404
+      },
+      "relation_rephrased": {
+        "new_acc": 0.1833,
+        "stale_old": 0.05,
+        "cond_on_hop1_new": 0.193
+      }
+    }
+  },
+  "peak_rss_gb": 5.15,
+  "elapsed_s": 103.0
+}

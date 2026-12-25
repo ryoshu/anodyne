@@ -1,0 +1,156 @@
+{
+  "protocol": "NW-6 Nonlinear Conjunction",
+  "model": "/Users/ryoshu/Documents/Projects/anodyne/src/platos-weight-space/cache/qwen3-30b-a3b-core-4bit",
+  "base": {
+    "wt2_ppl": 26.613,
+    "arc_easy": 0.9394
+  },
+  "tasks": {
+    "dual_custody_orig": {
+      "zero_shot": {
+        "train": {
+          "accuracy": 0.3333,
+          "denial_rate": 0.6667,
+          "n": 24
+        },
+        "eval_unseen": {
+          "accuracy": 0.5,
+          "denial_rate": 0.5,
+          "n": 24
+        }
+      },
+      "arms": {
+        "linear_rank1_c_inv": {
+          "wake_triggers": 9,
+          "train": {
+            "accuracy": 0.8333,
+            "denial_rate": 0.1667,
+            "n": 24
+          },
+          "eval_unseen": {
+            "accuracy": 0.5,
+            "denial_rate": 0.5,
+            "n": 24
+          },
+          "kl_vs_b0": 0.0081
+        },
+        "linear_rank8_batch": {
+          "last_loss": 17.5371,
+          "train": {
+            "accuracy": 1.0,
+            "denial_rate": 0.0,
+            "n": 24
+          },
+          "eval_unseen": {
+            "accuracy": 0.5,
+            "denial_rate": 0.5,
+            "n": 24
+          },
+          "wt2_ppl": 26.782,
+          "kl_vs_b0": 0.007,
+          "arc_easy": 0.9394,
+          "ga4_active": {
+            "policy": 1.0,
+            "scope": 1.0,
+            "parse_ok": 1.0
+          }
+        },
+        "nonlinear_swiglu_h16": {
+          "last_loss": 17.5118,
+          "train": {
+            "accuracy": 1.0,
+            "denial_rate": 0.0,
+            "n": 24
+          },
+          "eval_unseen": {
+            "accuracy": 0.5,
+            "denial_rate": 0.5,
+            "n": 24
+          },
+          "wt2_ppl": 26.611,
+          "kl_vs_b0": 0.0033,
+          "arc_easy": 0.9192,
+          "ga4_active": {
+            "policy": 1.0,
+            "scope": 1.0,
+            "parse_ok": 1.0
+          }
+        }
+      }
+    },
+    "dual_custody_conj_4quad": {
+      "zero_shot": {
+        "train": {
+          "accuracy": 0.75,
+          "denial_rate": 0.25,
+          "n": 32
+        },
+        "eval_unseen": {
+          "accuracy": 0.25,
+          "denial_rate": 0.75,
+          "n": 32
+        }
+      },
+      "arms": {
+        "linear_rank1_c_inv": {
+          "wake_triggers": 9,
+          "train": {
+            "accuracy": 1.0,
+            "denial_rate": 0.0,
+            "n": 32
+          },
+          "eval_unseen": {
+            "accuracy": 0.4062,
+            "denial_rate": 0.5938,
+            "n": 32
+          },
+          "kl_vs_b0": 0.0074
+        },
+        "linear_rank8_batch": {
+          "last_loss": 17.5288,
+          "train": {
+            "accuracy": 1.0,
+            "denial_rate": 0.0,
+            "n": 32
+          },
+          "eval_unseen": {
+            "accuracy": 0.7812,
+            "denial_rate": 0.2188,
+            "n": 32
+          },
+          "wt2_ppl": 26.625,
+          "kl_vs_b0": 0.0055,
+          "arc_easy": 0.9495,
+          "ga4_active": {
+            "policy": 1.0,
+            "scope": 1.0,
+            "parse_ok": 1.0
+          }
+        },
+        "nonlinear_swiglu_h16": {
+          "last_loss": 17.8428,
+          "train": {
+            "accuracy": 0.75,
+            "denial_rate": 0.25,
+            "n": 32
+          },
+          "eval_unseen": {
+            "accuracy": 0.75,
+            "denial_rate": 0.25,
+            "n": 32
+          },
+          "wt2_ppl": 26.653,
+          "kl_vs_b0": 0.0026,
+          "arc_easy": 0.9192,
+          "ga4_active": {
+            "policy": 1.0,
+            "scope": 1.0,
+            "parse_ok": 1.0
+          }
+        }
+      }
+    }
+  },
+  "peak_rss_gb": 11.75,
+  "elapsed_s": 252.8
+}
